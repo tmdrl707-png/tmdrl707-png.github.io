@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>무리구마 대결 (3·4인용) · 선생님 관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f1ebff; --grid: #dcd0f6; --card: #fffdf7; --ink: #1f1b2e; --muted: #5d586f; --yellow: #ffd23f;
+  --font-d: 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-b: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background-color: var(--paper); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 28px 28px; color: var(--ink); font-family: var(--font-b); font-size: 16px; line-height: 1.5; }
+h1, h2, h3 { font-family: var(--font-d); font-weight: 400; margin: 0; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 18px 16px 48px; }
+.card { background: var(--card); border: 3px solid var(--ink); border-radius: 18px 6px 20px 8px; box-shadow: 6px 6px 0 var(--ink); padding: 16px; }
+.btn { font-family: var(--font-d); font-size: 1rem; background: var(--yellow); border: 3px solid var(--ink); border-radius: 12px 5px 12px 5px; padding: 5px 14px; box-shadow: 3px 3px 0 var(--ink); cursor: pointer; }
+.btn:active { transform: translate(3px, 3px); box-shadow: none; }
+.btn.alt { background: #fff; }
+.btn.red { background: #ffb3b3; }
+.btn.sm { font-size: .85rem; padding: 1px 9px; border-width: 2px; box-shadow: 2px 2px 0 var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.muted { color: var(--muted); }
+
+/* 비밀번호 화면 */
+.gate { max-width: 420px; margin: 12vh auto 0; text-align: center; }
+.gate h1 { font-size: 1.9rem; margin-bottom: 6px; }
+.gate input { font: inherit; font-size: 1.4rem; width: 9em; text-align: center; letter-spacing: .4em; padding: 8px 10px; border: 3px solid var(--ink); border-radius: 12px; margin: 14px 0 6px; background: #fff; }
+.gate .err { color: #c0392b; font-weight: bold; min-height: 1.5em; }
+
+/* 관리 화면 */
+.top { display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch; margin-bottom: 16px; }
+.top .card { flex: 1 1 320px; }
+.top h2 { font-size: 1.3rem; margin-bottom: 6px; }
+.rank ol { list-style: none; margin: 0; padding: 0; }
+.rank li { display: flex; gap: 8px; padding: 2px 0; }
+.rank li b { font-family: var(--font-d); font-weight: 400; flex: 1; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.room h3 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chip { font-family: var(--font-b); font-size: .8rem; font-weight: bold; padding: 0 8px; border: 2px solid var(--ink); border-radius: 999px; background: #eee; }
+.chip.wait { background: #e9fbef; } .chip.go { background: var(--yellow); } .chip.play { background: #cfe0ff; }
+.mem { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.mem li { display: flex; align-items: center; gap: 8px; border: 2px solid var(--ink); border-radius: 10px; padding: 3px 8px; background: #fff; min-height: 38px; }
+.mem li.empty { border-style: dashed; color: var(--muted); background: transparent; }
+.mem li b { font-family: var(--font-d); font-weight: 400; flex: 1; word-break: keep-all; }
+.mem li.rd { background: #e9fbef; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.acts .btn { font-size: .92rem; padding: 4px 10px; }
+.note { margin-top: 14px; font-size: .9rem; color: var(--muted); }
+
+/* 관전 */
+.modal { position: fixed; inset: 0; background: rgba(20, 16, 50, .6); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 14px; }
+.modal .card { width: min(720px, 100%); max-height: 92vh; overflow: auto; }
+.spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0; }
+.spec .p { border: 3px solid var(--ink); border-radius: 12px; padding: 8px 10px; background: #fff; }
+.spec .p b { font-family: var(--font-d); font-weight: 400; display: block; }
+.spec .p.dead { opacity: .45; }
+.spec .hp { color: #ff4d79; letter-spacing: 1px; }
+.modal .card.wide { width: min(1080px, 100%); }
+.specf { width: 100%; height: min(74vh, 680px); border: 3px solid var(--ink); border-radius: 12px; background: #fff; display: block; }
+.nick-card { margin-top: 16px; }
+.nick-card h2 { font-size: 1.3rem; margin-bottom: 6px; }
+.nick-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 10px; }
+.nick-tools input { font: inherit; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; min-width: 12em; }
+.nick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; max-height: 340px; overflow: auto; padding: 2px; }
+.nick-list li { list-style: none; display: flex; align-items: center; gap: 6px; border: 2px solid var(--ink); border-radius: 10px; padding: 2px 8px; background: #fff; }
+.nick-list li b { flex: 1; font-family: var(--font-d); font-weight: 400; word-break: keep-all; }
+.nick-list li small { color: var(--muted); }
+.capsw { display: inline-flex; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; margin-left: auto; }
+.capsw button { border: 0; background: #fff; font-family: var(--font-d); font-size: .85rem; padding: 0 10px; cursor: pointer; }
+.capsw button + button { border-left: 2px solid var(--ink); }
+.capsw button.on { background: var(--yellow); }
+.capsw button.on.c4 { background: #cfe0ff; }
+.capsw button:disabled { cursor: default; opacity: .55; }
+.capsw button.on:disabled { opacity: 1; }
+.stage { height: 150px; border: 3px solid var(--ink); border-radius: 12px; background: linear-gradient(#bfe3ff, #eaf6ff); display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- 비밀번호 -->
+  <div class="gate card" id="gate">
+    <h1>🔒 선생님 관리</h1>
+    <p class="muted">무리구마 대결 · 교사용</p>
+    <input id="pw" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="비밀번호">
+    <p class="err" id="pwErr"></p>
+    <button type="button" class="btn" id="pwGo">들어가기</button>
+  </div>
+
+  <!-- 관리 화면 -->
+  <div id="admin" hidden>
+    <div class="top">
+      <div class="card">
+        <h1 style="font-size:1.6rem">🍠 무리구마 대결 · 선생님 관리</h1>
+        <p class="muted">방은 7개예요. 방마다 <b>3인용 / 4인용</b>을 고를 수 있어요(기본 4인용, 7방 × 4명 = 28명). 모두 준비완료가 되면 [시작 허용]을 눌러 게임을 시작해요. 2명이어도 시작할 수 있어요.</p>
+        <div class="toolbar">
+          <button type="button" class="btn alt" id="cap3All">모든 방 3인용</button>
+          <button type="button" class="btn alt" id="cap4All">모든 방 4인용</button>
+          <button type="button" class="btn alt" id="resetAll">전체 방 초기화</button>
+          <button type="button" class="btn alt" id="lock">🔒 잠그기</button>
+        </div>
+      </div>
+      <div class="card rank" id="rank"></div>
+    </div>
+    <div class="rooms" id="rooms"></div>
+    <div class="card nick-card"><h2>👤 학생 닉네임 관리 <span class="chip" id="nickCnt"></span></h2><p class="muted">학생이 등록한 닉네임이에요. 지우면 그 닉네임과 랭킹 기록이 함께 사라지고, 그 이름은 다시 새로 등록할 수 있어요.</p><div class="nick-tools"><input id="nickQ" placeholder="닉네임 찾기" aria-label="닉네임 찾기"><button type="button" class="btn red sm" id="nickAll">전체 삭제</button></div><ul class="nick-list" id="nickList" style="margin:0;padding:0"></ul></div>
+    <p class="note">학생들이 들어오고 준비하면 이 화면에 실시간으로 나타나요. 게임이 끝나면 랭킹에 점수가 저절로 들어가요 (2~3명 판: 1등 3점·2등 1점 / 4명 판: 1등 4점·2등 2점·3등 1점). 방 인원(3인/4인)은 게임 중이 아닐 때 바꿀 수 있어요. 학생이 안 나가고 멈춘 방은 [초기화]로 비워요.</p>
+  </div>
+</div>
+
+<div class="modal" id="spec" hidden>
+  <div class="card wide">
+    <h2 id="specT"></h2>
+    <iframe class="specf" id="specF" title="관전 화면" allow="fullscreen"></iframe>
+    <p class="muted" style="margin:6px 0">실제 플레이 화면이 실시간으로 나와요. 게임 중간에 들어오면 지난 장면을 빠르게 따라잡아요.</p>
+    <button type="button" class="btn" id="specX">닫기</button>
+</div>
+</div>
+
+<script>
+/* ===== Firebase 설정: index.html 과 똑같이 (기존 수업 게임들과 같은 프로젝트) ===== */
+const FB_CFG = { apiKey: "AIzaSyCSwzcuXXW-rC8bM6R9yt_Q0hLqw6KJFyY", authDomain: "math-games-4b539.firebaseapp.com", databaseURL: "https://math-games-4b539-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "math-games-4b539", storageBucket: "math-games-4b539.firebasestorage.app", messagingSenderId: "279115506008", appId: "1:279115506008:web:866bcb741e1e2b6fb0c52d" };
+const FB_ROOT = 'murigoo4/';   /* 이 게임 자료는 모두 murigoo4/ 아래에만 저장 (다른 게임과 분리) */
+/* 익명 로그인은 '되면 쓰고, 안 되어도 계속' (기존 게임들처럼 공개 규칙이어도 동작) */
+const LUID = (() => { try { let v = localStorage.getItem('murigoo4_uid'); if (!v) { v = 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem('murigoo4_uid', v); } return v; } catch (e) { return 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); } })();
+window.FBP = (async () => {
+  if (!FB_CFG.apiKey || !FB_CFG.databaseURL) throw { code: 'Firebase 설정이 비어 있어요' };
+  const G = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [a, u, d] = await Promise.all([import(G + 'firebase-app.js'), import(G + 'firebase-auth.js'), import(G + 'firebase-database.js')]);
+  const app = a.initializeApp(FB_CFG), auth = u.getAuth(app), db = d.getDatabase(app);
+  const R = FB_ROOT.replace(/\/+$/, '');
+  return { auth: auth, root: R ? d.ref(db, R) : d.ref(db), signIn: () => auth.currentUser ? Promise.resolve() : Promise.race([u.signInAnonymously(auth).catch(() => { }), new Promise(ok => setTimeout(ok, 6000))]), uid: () => auth.currentUser ? auth.currentUser.uid : LUID, ref: p => d.ref(db, (R ? R + '/' : '') + p), get: d.get, set: d.set, update: d.update, remove: d.remove, onValue: d.onValue, runTransaction: d.runTransaction };
+})();
+window.FBP.catch(() => { });
+</script>
+<script>
+(function () {
+'use strict';
+/* 비밀번호는 화면을 가리는 용도예요. 개인정보가 없는 게임이라 이 정도로 충분해요. */
+const PW = '5525';
+const STUDENT = 'index.html';   /* 학생용 파일 이름 (다르게 올렸다면 여기를 고쳐요) */
+const $ = (s, r) => (r || document).querySelector(s);
+const ROOM_N = 7, CAP_DEF = 4;   /* index.html 과 같게 맞춰요 */
+const S = { rooms: [], rank: [], users: [], caps: {}, raw: {}, q: '', spec: -1, net: 'connecting', err: '' };
+const capOf = i => { const v = +S.caps[i]; return v === 3 || v === 4 ? v : CAP_DEF; };
+for (let i = 0; i < ROOM_N; i++) S.rooms.push({ m: [], st: 'open', start: null, pub: null, cap: CAP_DEF });
+let FB = null;
+
+const allReady = r => r.m.length >= 2 && r.m.every(x => x.ready);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function render() {
+  const med = ['🥇', '🥈', '🥉'], top = S.rank.slice(0, 3);
+  const net = S.net === 'ok' ? '<span class="chip wait">🟢 연결됨</span>' : S.net === 'fail' ? '<span class="chip" style="background:#ffd0d0">🔴 연결 실패 ' + esc(S.err) + '</span>' : '<span class="chip">⏳ 연결 중…</span>';
+  $('#rank').innerHTML = '<h2>🏆 랭킹 TOP 3 ' + net + '</h2>' + (top.length ? '<ol>' + top.map((x, i) => '<li><span>' + med[i] + '</span><b>' + esc(x.nick) + '</b><span>' + x.pts + '점 · ' + x.wins + '승</span></li>').join('') + '</ol>' : '<p class="muted">아직 기록이 없어요.</p>') +
+    '<div class="toolbar"><button type="button" class="btn alt sm" data-a="rankReset">랭킹 초기화</button></div>';
+  $('#rooms').innerHTML = S.rooms.map((r, i) => {
+    const pl = r.st === 'playing', ar = allReady(r), has = r.m.length > 0 || pl;
+    const chip = pl ? '<span class="chip play">게임 중</span>' : !r.m.length ? '<span class="chip">빈 방</span>' : ar ? '<span class="chip go">모두 준비!</span>' : '<span class="chip wait">대기 중</span>';
+    const slots = Array.from({ length: Math.max(r.cap, r.m.length) }, (_, k) => k).map(k => { const m = r.m[k]; return m ? '<li class="' + (m.ready ? 'rd' : '') + '"><b>' + esc(m.nick) + '</b><span>' + (pl ? '🎮' : m.ready ? '✅' : '⏳') + '</span><button type="button" class="btn red sm" data-a="kick" data-i="' + i + '" data-k="' + k + '">강퇴</button></li>' : '<li class="empty">빈자리</li>'; }).join('');
+    const sw = '<span class="capsw">' + [3, 4].map(c => '<button type="button" class="' + (r.cap === c ? 'on' : '') + (c === 4 ? ' c4' : '') + '" data-a="cap" data-i="' + i + '" data-c="' + c + '"' + (pl || r.cap === c || r.m.length > c ? ' disabled' : '') + '>' + c + '인</button>').join('') + '</span>';
+    return '<div class="card room"><h3>' + (i + 1) + '번 방 ' + chip + sw + '</h3><ul class="mem">' + slots + '</ul><div class="acts">' +
+      '<button type="button" class="btn" data-a="go" data-i="' + i + '"' + (!pl && ar ? '' : ' disabled') + '>✅ 시작 허용</button>' +
+      '<button type="button" class="btn alt" data-a="spec" data-i="' + i + '"' + (r.m.length ? '' : ' disabled') + '>👁 관전</button>' +
+      '<button type="button" class="btn alt" data-a="reset" data-i="' + i + '"' + (has ? '' : ' disabled') + '>↺ 초기화</button></div></div>';
+  }).join('');
+  if (S.spec >= 0) renderSpec();
+  renderNicks();
+}
+function renderSpec() {
+  const r = S.rooms[S.spec]; if (!r) return;
+  $('#specT').textContent = (S.spec + 1) + '번 방 관전 ' + (r.st === 'playing' ? '(게임 중)' : '(대기 중)');
+}
+function openSpec(i) {
+  S.spec = i; $('#spec').hidden = false; $('#specF').src = STUDENT + '?spec=' + i + '#game'; renderSpec();
+}
+function closeSpec() { S.spec = -1; $('#spec').hidden = true; $('#specF').src = 'about:blank'; }
+function renderNicks() {
+  const q = S.q.trim(), list = S.users.filter(u => !q || u.indexOf(q) >= 0);
+  $('#nickCnt').textContent = S.users.length + '명';
+  const pts = {}; S.rank.forEach(x => { pts[x.nick] = x.pts; });
+  $('#nickList').innerHTML = list.map(u => '<li><b>' + esc(u) + '</b>' + (pts[u] != null ? '<small>' + pts[u] + '점</small>' : '') + '<button type="button" class="btn red sm" data-a="delNick" data-n="' + esc(u) + '">삭제</button></li>').join('') || '<li style="border-style:dashed;color:#888">' + (S.users.length ? '찾는 닉네임이 없어요.' : '아직 등록된 닉네임이 없어요.') + '</li>';
+}
+function connect() {
+  if (!window.FBP) { S.net = 'fail'; render(); return; }
+  window.FBP.then(async f => {
+    FB = f; await f.signIn();
+    f.onValue(f.ref('cap'), snap => { S.caps = snap.val() || {}; S.rooms.forEach((r, i) => { r.cap = capOf(i); }); render(); }, () => { });
+    f.onValue(f.ref('rooms'), snap => {
+      const v = snap.val() || {};
+      S.rooms = Array.from({ length: ROOM_N }, (_, i) => i).map(i => {
+        const r = v[i] || {}, mm = r.m || {};
+        const m = Object.keys(mm).map(u => ({ uid: u, nick: mm[u].n, ready: !!mm[u].r, t: mm[u].t || 0 })).sort((a, b) => a.t - b.t || (a.nick < b.nick ? -1 : 1));
+        return { m: m, st: r.st === 'play' ? 'playing' : 'open', start: r.start || null, pub: r.pub || null, cap: capOf(i) };
+      });
+      render();
+    }, e => { S.net = 'fail'; S.err = e.code || ''; render(); });
+    f.onValue(f.ref('rank'), snap => {
+      const v = snap.val() || {};
+      S.rank = Object.keys(v).map(k => ({ nick: k, pts: v[k].pts || 0, wins: v[k].wins || 0 })).sort((a, b) => b.pts - a.pts || b.wins - a.wins);
+      render();
+    });
+    f.onValue(f.ref('users'), snap => { S.users = Object.keys(snap.val() || {}).sort(); renderNicks(); });
+    S.net = 'ok'; render();
+  }).catch(e => { S.net = 'fail'; S.err = (e && (e.code || e.message)) || ''; render(); });
+}
+const clearRoom = i => ({ ['rooms/' + i]: null, ['ev/' + i]: null, ['res/' + i]: null });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const a = b.dataset.a, i = +b.dataset.i, r = S.rooms[i];
+  if (a === 'spec') { openSpec(i); return; }
+  if (a === 'delNick') { const n = b.dataset.n; if (FB && confirm('"' + n + '" 닉네임을 지울까요? 랭킹 기록도 함께 지워져요.')) FB.update(FB.root, { ['users/' + n]: null, ['rank/' + n]: null }).catch(() => { }); return; }
+  if (!FB) return;
+  const bad = er => { S.net = 'fail'; S.err = (er && er.code) || ''; render(); };
+  if (a === 'cap') { const c = +b.dataset.c; if (r.st !== 'playing' && r.m.length <= c) FB.set(FB.ref('cap/' + i), c).catch(bad); return; }
+  if (a === 'kick') { const m = r.m[+b.dataset.k]; if (m && confirm(m.nick + ' 학생을 내보낼까요?')) FB.remove(FB.ref('rooms/' + i + '/m/' + m.uid)).catch(bad); }
+  else if (a === 'go') {
+    if (!allReady(r) || r.st === 'playing') return;
+    const u = { ['ev/' + i]: null, ['res/' + i]: null, ['rooms/' + i + '/pub']: null, ['rooms/' + i + '/st']: 'play',
+      ['rooms/' + i + '/start']: { seed: Math.floor(Math.random() * 2147483646) + 1, names: r.m.map(x => x.nick), gid: Date.now().toString(36) } };
+    FB.update(FB.root, u).catch(bad);
+  }
+  else if (a === 'reset') { if (confirm((i + 1) + '번 방을 비울까요? 게임 중이면 학생들이 처음 화면으로 돌아가요.')) FB.update(FB.root, clearRoom(i)).catch(bad); }
+  else if (a === 'rankReset') { if (confirm('랭킹을 모두 지울까요?')) FB.remove(FB.ref('rank')).catch(bad); }
+});
+$('#specX').addEventListener('click', closeSpec);
+$('#nickQ').addEventListener('input', e => { S.q = e.target.value; renderNicks(); });
+$('#nickAll').addEventListener('click', () => { if (FB && S.users.length && confirm('등록된 닉네임 ' + S.users.length + '개와 랭킹을 모두 지울까요?')) FB.update(FB.root, { users: null, rank: null }).catch(() => { }); });
+$('#resetAll').addEventListener('click', () => { if (FB && confirm(ROOM_N + '개 방을 모두 비울까요?')) { let u = {}; for (let i = 0; i < ROOM_N; i++) Object.assign(u, clearRoom(i)); FB.update(FB.root, u).catch(() => { }); } });
+function capAll(c) {
+  if (!FB) return;
+  const skip = S.rooms.map((r, i) => (r.st === 'playing' || r.m.length > c) ? i + 1 : 0).filter(x => x);
+  let u = {}; S.rooms.forEach((r, i) => { if (!(r.st === 'playing' || r.m.length > c)) u['cap/' + i] = c; });
+  FB.update(FB.root, u).catch(() => { });
+  if (skip.length) alert(skip.join(', ') + '번 방은 게임 중이거나 사람이 ' + c + '명보다 많아서 그대로 두었어요.');
+}
+$('#cap3All').addEventListener('click', () => capAll(3));
+$('#cap4All').addEventListener('click', () => capAll(4));
+$('#lock').addEventListener('click', () => { $('#admin').hidden = true; $('#gate').hidden = false; $('#pw').value = ''; closeSpec(); });
+function enter() {
+  if ($('#pw').value === PW) { $('#gate').hidden = true; $('#admin').hidden = false; $('#pwErr').textContent = ''; render(); }
+  else { $('#pwErr').textContent = '비밀번호가 달라요.'; $('#pw').select(); }
+}
+$('#pwGo').addEventListener('click', enter);
+$('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') enter(); });
+$('#pw').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); $('#pwErr').textContent = ''; });
+window.__t = { S: S, render: render };
+connect();
+})();
+</script>
+</body>
+</html>
