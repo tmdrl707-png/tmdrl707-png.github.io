@@ -300,6 +300,78 @@ body.spec .wrap { padding-top: 4px; }
 @media (max-width: 640px) { .lb-wait { grid-template-columns: minmax(0, 1fr); } .lb-qrbox { max-width: 300px; margin: 0 auto; width: 100%; } }
 .lb-prac { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -6px 0 18px; }
 .lb-prac .lb-hint { margin-right: 4px; }
+
+.btn:disabled, .btn:disabled:hover { opacity: .45; cursor: default; transform: none; box-shadow: 1px 1px 0 var(--ink); filter: grayscale(.4); }
+/* 휴대폰 가로: 대기실·로비도 한 화면에 (QR이 잘리지 않게) */
+@media (orientation: landscape) and (max-height: 540px) {
+  .wrap { padding: 8px 12px 16px; }
+  .wrap > header { display: none; }
+  .lobby { padding: 10px 14px; }
+  .lobby h2 { font-size: 1.25rem; margin-bottom: 2px; }
+  .lb-sub { margin-bottom: 6px; font-size: .9rem; }
+  .lb-wait { grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
+  .lb-qrbox { padding: 6px 8px; box-shadow: 3px 3px 0 var(--ink); }
+  .lb-qrbox img, .lb-noqr { width: min(170px, calc(100vh - 150px)); width: min(170px, calc(100dvh - 150px)); max-width: none; margin: 0 auto; }
+  .lb-noqr { font-size: .75rem; }
+  .lb-code { font-size: 1.9rem; margin-top: 2px; }
+  .lb-code small { font-size: .7rem; }
+  .lb-qrbox .lb-hint { font-size: .7rem; line-height: 1.3; }
+  .lb-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
+  .lb-slot { min-height: 0; padding: 4px 8px; border-width: 2px; border-radius: 10px; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; }
+  .lb-slot b { font-size: .9rem; }
+  .lb-slot span:not(.me) { font-size: .75rem; color: var(--muted); white-space: nowrap; }
+  .lb-slot .btn.xs { margin: 0; }
+  .lb-state { margin: 4px 0; padding: 4px 10px; font-size: .82rem; border-width: 2px; }
+  .lb-row { margin-top: 6px; gap: 8px; }
+  .lb-wait .lb-b { font-size: 1.05rem; padding: 5px 16px; }
+  .lb-wait .btn { padding: 4px 14px; font-size: 1rem; }
+  .lb-capsw button { font-size: .85rem; padding: 1px 10px; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 700px) { .lb-slot > span:not(.me) { display: none; } }
+/* ===== 휴대폰: 게임은 가로 화면이 기본 ===== */
+.rotate { display: none; }
+@media (orientation: portrait) and (max-width: 600px) {
+  body.ingame:not(.portok) .rotate { display: flex; position: fixed; inset: 0; z-index: 10000; background: rgba(29, 22, 80, .96); color: #fff; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 24px; }
+  .rotate b { font-family: var(--font-d); font-weight: 400; font-size: 1.6rem; }
+  .rotate span { font-size: .95rem; opacity: .9; }
+  .rotate .btn { color: var(--ink); margin-top: 10px; font-size: .9rem; padding: 4px 14px; }
+  .rot-ph { font-size: 4rem; animation: rotph 1.8s ease-in-out infinite; }
+}
+@keyframes rotph { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
+@media (orientation: landscape) and (max-height: 540px) {
+  body.ingame { overflow: hidden; }
+  body.ingame .wrap > header { display: none; }
+  body.ingame .gcard { padding: 0; border: 0; box-shadow: none; background: none; }
+  body.ingame .gstage, body.ingame .gstage.full { position: fixed; inset: 0; z-index: 50; background: #bfe3ff; display: flex; align-items: center; justify-content: center; width: auto; height: auto;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  body.ingame .gbox, body.ingame .gstage.full .gbox { position: relative; width: min(100%, calc(100vh * 5 / 3)); width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 5 / 3)); }
+  body.ingame .gcv canvas { border: 0; border-radius: 0; }
+  body.ingame .gm-hud { position: absolute; top: 4px; left: 4px; right: 112px; z-index: 5; margin: 0; display: flex; flex-wrap: nowrap; gap: 4px; pointer-events: none; }
+  body.ingame .gpl, body.ingame .gm-hud.n4 .gpl { flex: 0 1 160px; min-width: 0; flex-direction: row; align-items: center; justify-content: flex-start; gap: 4px; padding: 1px 5px; border-width: 2px; border-radius: 9px; box-shadow: 1px 1px 0 var(--ink); opacity: .95; transform: none; }
+  body.ingame .gpl b { flex: 0 1 auto; min-width: 0; font-size: .7rem; padding: 0 4px; border-width: 1.5px; border-radius: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.ingame .gpl .hr { flex: none; max-width: none; flex-wrap: nowrap; }
+  body.ingame .gpl .hr i { font-size: .56rem; letter-spacing: 0; }
+  body.ingame .gpl.turn { background: #fff7c9; outline: 2px solid #ff5d8f; }
+  body.ingame .gtools { top: 4px; right: 4px; gap: 3px; }
+  body.ingame .gfs { font-size: .68rem; padding: 0 6px; border-width: 2px; box-shadow: 1px 1px 0 var(--ink); }
+  body.ingame .gm-msg { position: absolute; top: auto; bottom: 46px; left: 50%; transform: translateX(-50%); z-index: 5; max-width: 92%; margin: 0; padding: 0 10px; font-size: .74rem; line-height: 1.6; background: rgba(255,255,255,.6); border-radius: 10px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  body.ingame .gm-msg:empty { display: none; }
+  body.ingame .gm-msg { transition: opacity .6s; }
+  body.ingame .gm-msg.fade { opacity: 0; }
+  body.ingame .gm-panel, body.ingame .gstage.full .gm-panel { position: absolute; left: 4px; right: 4px; bottom: 4px; z-index: 5; display: block; padding: 3px 6px; border-width: 2px; border-radius: 10px; background: rgba(255,247,226,.94); }
+  body.ingame .gm-panel .gp-row { margin: 0; gap: 4px 6px; flex-wrap: nowrap; justify-content: center; }
+  body.ingame .gm-panel .gp-who { font-size: .72rem; padding: 0 5px; border-width: 1.5px; white-space: nowrap; max-width: 7em; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+  body.ingame .gm-panel .gp-hint { font-size: .78rem; white-space: nowrap; }
+  body.ingame .gp-f, body.ingame .gstage.full .gp-f { font-size: clamp(.62rem, 2.15cqw, .95rem); flex: 0 1 auto; }
+  body.ingame .gm-panel .stp .sv { height: 1.75em; width: 3em; min-width: 3em; }
+  body.ingame .gm-panel .opb { height: 1.75em; min-width: 1.75em; }
+  body.ingame .gl-cyc { white-space: nowrap; font-size: .7rem; padding: 1px 7px; flex: none; }
+  body.ingame .gm-panel .gtile { flex-direction: row; gap: 3px; min-width: 0; padding: 1px 7px; border-width: 2px; border-radius: 10px; box-shadow: 0 2px 0 var(--ink); margin-left: 0; flex: none; }
+  body.ingame .gm-panel .gtile .gt-ic { font-size: 16px; }
+  body.ingame .gm-panel .gtile .gt-nm { font-size: 10.5px; }
+  body.ingame .gm-panel .gfire { font-size: .8rem; padding: 2px 10px; border-width: 2px; box-shadow: 2px 2px 0 var(--ink); flex: none; }
+  body.ingame .gcv .gstart-c { font-size: 1.1rem; }
+}
 </style>
 </head>
 <body>
@@ -332,6 +404,12 @@ body.spec .wrap { padding-top: 4px; }
       </div>
     </section>
   </main>
+</div>
+<div class="rotate" id="rotate" role="dialog" aria-label="화면 돌리기 안내">
+  <div class="rot-ph" aria-hidden="true">📱</div>
+  <b>휴대폰을 가로로 돌려 주세요</b>
+  <span>가로 화면에서 좌표평면이 크게 보여요.<br>돌아가지 않으면 '화면 자동 회전'을 켜 주세요.</span>
+  <button type="button" class="btn alt" id="rotOk">그래도 세로로 볼래요</button>
 </div>
 
 <script>
@@ -606,7 +684,7 @@ function gmRollItem(force) {
   let pool = GITEMS.filter(it => it.id !== 'heal' || P.lives < GLIVES);
   let it = force ? GITEMS.filter(x => x.id === force)[0] : null;
   if (!it) { let r = Math.random() * pool.reduce((a, x) => a + x.w, 0); it = pool[pool.length - 1]; for (const x of pool) { r -= x.w; if (r < 0) { it = x; break; } } }
-  gm.item = it; gm.drawn = true;
+  gm.item = it; gm.drawn = true; gm.itemT = gm.t;
   if (it.id === 'warp') { const sp = gmFreeSpot(gm.turn); P.x = sp.x; P.y = sp.y; P.pop = 0; gmEnsure(gm.turn); gm.v.p = 0; gm.v.q = 0; }
   if (it.id === 'shield') P.shield = true;
   if (it.id === 'heal') P.lives = Math.min(GLIVES, P.lives + 1);
@@ -628,6 +706,11 @@ function gmEnsure(n) {
 }
 
 /* ----- 화면 만들기 (HTML) ----- */
+/* 휴대폰 가로 화면: 조절창을 한 줄로 줄여서 게임 화면이 한 화면에 다 들어오게 해요 */
+const PHQ = window.matchMedia ? matchMedia('(orientation: landscape) and (max-height: 540px)') : { matches: false };
+const isPh = () => PHQ.matches;
+const onPh = () => { if (!$('#gCard').hidden) { gmPanel(); gmHud(); gmDraw(); } };
+if (PHQ.addEventListener) PHQ.addEventListener('change', onPh); else if (PHQ.addListener) PHQ.addListener(onPh);
 function gst(id, val) {
   return '<span class="stp"><span class="sv" id="gv' + id + '">' + fmt(val) + '</span><span class="sb"><button type="button" data-gst="' + id + '" data-d="1">▲</button><button type="button" data-gst="' + id + '" data-d="-1">▼</button></span></span>';
 }
@@ -644,7 +727,7 @@ function gmPanel() {
   gmSync();
   const el = $('#gmPanel');
   const wc = $('#gWinC');
-  el.hidden = gm.phase === 'over';
+  el.hidden = gm.phase === 'over' || (isPh() && (gm.phase === 'wait' || gm.phase === 'spin'));   /* 휴대폰 가로: 룰렛 동안엔 조절창을 숨겨 화면을 가리지 않게 */
   if (wc) {
     wc.hidden = gm.phase !== 'over';
     if (gm.phase === 'over') {
@@ -662,6 +745,11 @@ function gmPanel() {
   }
   { const sb = $('#gStartC'); if (sb) sb.hidden = true; }
   const P = gm.players[gm.turn], busy = gm.phase !== 'aim' || !gmMine();
+  if (isPh() && !gmMine()) {
+    const tl = gm.item ? '<span class="gtile on"><span class="gt-ic">' + gm.item.icon + '</span><span class="gt-nm">' + gm.item.name + '</span></span>' : '';
+    el.innerHTML = '<div class="gp-row gp-frow"><span class="gp-who" style="background:' + P.k.col + '">' + P.k.name + '</span><span class="gp-hint">⏳ 식을 만들고 있어요…</span>' + tl + '</div>';
+    return;
+  }
   if (!gmMine()) {
     const tl = gm.item ? '<span class="gtile on" title="' + gm.item.desc + '"><span class="gt-ic">' + gm.item.icon + '</span><span class="gt-nm">' + gm.item.name + '</span></span>' : '';
     el.innerHTML = '<div class="gp-top"><span class="gp-who" style="background:' + P.k.col + '">' + P.k.name + '</span> 차례 · 위치 <b>(' + fmt(P.x) + ', ' + fmt(P.y) + ')</b></div><div class="gp-row gp-frow"><span class="gp-hint">⏳ ' + P.k.name + '이(가) 식을 만들고 있어요…</span>' + tl + '</div>';
@@ -674,11 +762,21 @@ function gmPanel() {
     ? '<span class="gtile on" title="' + gm.item.desc + '"><span class="gt-ic">' + gm.item.icon + '</span><span class="gt-nm">' + gm.item.name + '</span></span>'
     : '<button type="button" class="gtile gdraw" data-draw="1"' + (busy ? ' disabled' : '') + '><span class="gt-ic">🎁</span><span class="gt-nm">아이템 뽑기</span></button>';
   const chips = GLENS.map(o => '<button type="button" class="glc' + (Math.abs((gm.lm || 1) - o[0]) < 1e-6 ? ' on' : '') + '" data-glen="' + o[0] + '"' + (busy ? ' disabled' : '') + '>' + o[1] + '</button>').join('');
+  if (isPh()) {
+    const lo = GLENS.filter(o => Math.abs((gm.lm || 1) - o[0]) < 1e-6)[0] || GLENS[2];
+    el.innerHTML = '<div class="gp-row gp-frow"><span class="gp-who" style="background:' + P.k.col + '">' + P.k.name + '</span>' +
+      '<button type="button" class="glc on gl-cyc" data-glcyc="1"' + (busy ? ' disabled' : '') + ' title="궤적 길이 바꾸기">궤적 ' + lo[1] + '</button>' +
+      '<span class="math gp-f">' + formula + '</span>' + tile + '<button type="button" class="btn gfire" data-fire="1"' + (busy ? ' disabled' : '') + (gm.drawn ? '' : ' data-nodraw="1"') + '>🍠 발사!</button></div>';
+    return;
+  }
   let h = '<div class="gp-top"><span class="gp-who" style="background:' + P.k.col + '">' + P.k.name + '</span> 차례 · 내 위치 <b>(' + fmt(P.x) + ', ' + fmt(P.y) + ')</b><span class="gl-wrap"><span class="gl-lb">궤적 길이</span>' + chips + '</span></div>' +
     '<div class="gp-row gp-frow"><span class="gp-lb">식</span><span class="math gp-f">' + formula + '</span>' + tile + '<button type="button" class="btn gfire" data-fire="1"' + (busy ? ' disabled' : '') + (gm.drawn ? '' : ' data-nodraw="1"') + '>🍠 무리구마 발사!</button></div>';
   el.innerHTML = h;
 }
-function gmMsg() { const el = $('#gmMsg'); el.textContent = gm.msg; el.hidden = gm.phase === 'wait' || gm.phase === 'spin' || gm.phase === 'over'; }
+function gmMsg() {
+  const el = $('#gmMsg'), ch = el.textContent !== gm.msg; el.textContent = gm.msg; el.hidden = gm.phase === 'wait' || gm.phase === 'spin' || gm.phase === 'over';
+  if (ch) { el.classList.remove('fade'); clearTimeout(gm.msgTo); gm.msgTo = setTimeout(() => el.classList.add('fade'), 3500); }   /* 휴대폰 가로: 3.5초 뒤 흐려져서 땅 위 친구를 가리지 않아요 */
+}
 function gmRender() { gmHud(); gmPanel(); gmMsg(); gmDraw(); if (gm.net) netPub(); }
 
 /* ----- 그리기 ----- */
@@ -693,8 +791,9 @@ function gmCloud(c, X, Y, S, cx, cy) {
 }
 function gmKid(c, K, fxp, fyp, u, o) {
   const face = o.face || 1, mood = o.mood || 'n';
+  const kq = Math.max(0.4, Math.min(1, u / 18));   /* 작은 화면(휴대폰)에서는 테두리를 얇게: 얼굴이 까맣게 뭉개지지 않게 */
   c.save(); c.translate(fxp, fyp); c.scale(face * u, -u); c.globalAlpha = o.alpha == null ? 1 : o.alpha;
-  c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = 2.6 / u; c.strokeStyle = GINK;
+  c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = 2.6 * kq / u; c.strokeStyle = GINK;
   const skin = '#ffe0c2', fill = col => { c.fillStyle = col; c.fill(); c.stroke(); };
   /* 그림자 */
   c.save(); c.scale(1, 1); c.fillStyle = 'rgba(31,27,46,.18)'; c.beginPath(); c.ellipse(0, -0.02, 0.62, 0.13, 0, 0, 7); c.fill(); c.restore();
@@ -720,21 +819,21 @@ function gmKid(c, K, fxp, fyp, u, o) {
     c.lineTo(0.5, 1.72); c.lineTo(0.26, 1.58); c.lineTo(0.02, 1.74); c.lineTo(-0.24, 1.58); c.lineTo(-0.48, 1.72); c.closePath(); fill(K.hair);
   }
   /* 얼굴: 굵은 눈썹, 점 눈, 볼터치 */
-  c.lineWidth = 3.6 / u;
+  c.lineWidth = 3.6 * kq / u;
   c.beginPath(); c.moveTo(-0.4, mood === 'h' ? 1.44 : 1.5); c.lineTo(-0.12, mood === 'h' ? 1.52 : 1.5); c.moveTo(0.4, mood === 'h' ? 1.44 : 1.5); c.lineTo(0.12, mood === 'h' ? 1.52 : 1.5); c.stroke();
-  c.lineWidth = 2.6 / u;
+  c.lineWidth = 2.6 * kq / u;
   c.fillStyle = 'rgba(255,120,140,.45)'; [-1, 1].forEach(sg => { c.beginPath(); c.ellipse(sg * 0.36, 1.2, 0.12, 0.07, 0, 0, 7); c.fill(); });
   c.fillStyle = GINK;
   if (mood === 'h') {          /* 맞았을 때: > < 눈 */
-    c.lineWidth = 3 / u; c.beginPath();
+    c.lineWidth = 3 * kq / u; c.beginPath();
     c.moveTo(-0.34, 1.46); c.lineTo(-0.16, 1.36); c.lineTo(-0.34, 1.26); c.moveTo(0.34, 1.46); c.lineTo(0.16, 1.36); c.lineTo(0.34, 1.26); c.stroke();
-    c.beginPath(); c.ellipse(0, 1.1, 0.12, 0.15, 0, 0, 7); c.fillStyle = '#c4455f'; c.fill(); c.lineWidth = 2.4 / u; c.stroke();
+    c.beginPath(); c.ellipse(0, 1.1, 0.12, 0.15, 0, 0, 7); c.fillStyle = '#c4455f'; c.fill(); c.lineWidth = 2.4 * kq / u; c.stroke();
   } else if (mood === 'w') {   /* 이겼을 때: ^ ^ 눈 */
-    c.lineWidth = 3 / u; c.beginPath(); c.arc(-0.24, 1.32, 0.11, 0.1, 3.04); c.moveTo(0.35, 1.32); c.arc(0.24, 1.32, 0.11, 0.1, 3.04); c.stroke();
+    c.lineWidth = 3 * kq / u; c.beginPath(); c.arc(-0.24, 1.32, 0.11, 0.1, 3.04); c.moveTo(0.35, 1.32); c.arc(0.24, 1.32, 0.11, 0.1, 3.04); c.stroke();
     c.beginPath(); c.arc(0, 1.2, 0.17, 3.3, 6.12); c.stroke();
   } else {
     c.beginPath(); c.arc(-0.24, 1.34, 0.075, 0, 7); c.fill(); c.beginPath(); c.arc(0.24, 1.34, 0.075, 0, 7); c.fill();
-    c.lineWidth = 2.6 / u; c.beginPath(); c.arc(0, 1.2, 0.13, 3.4, 6.02); c.stroke();
+    c.lineWidth = 2.6 * kq / u; c.beginPath(); c.arc(0, 1.2, 0.13, 3.4, 6.02); c.stroke();
   }
   c.restore();
 }
@@ -875,7 +974,9 @@ function gmDraw() {
   gm.fx.forEach(e => { const a = Math.max(0, 1 - e.t / e.life); gmStar(c, X(e.x + e.vx * e.t), Y(e.y + e.vy * e.t - 4 * e.t * e.t), (0.3 + 0.3 * a) * S + 2, e.col); });
   gm.texts.forEach(e => { c.globalAlpha = Math.max(0, 1 - e.t / e.life); halo(c, e.s, X(e.x), Y(e.y + e.t * 1.6), 'bold ' + Math.round(Math.max(13, Math.min(30, S * (e.big ? 1.3 : 0.9)))) + 'px sans-serif', e.col); c.globalAlpha = 1; });
   c.restore();
-  if (gm.item && (gm.phase === 'aim' || gm.phase === 'fly')) {
+  const itA = gm.item ? Math.max(0, Math.min(1, (2.8 - (gm.t - (gm.itemT || 0))) / 0.6)) : 0;   /* 뽑고 2.2초 뒤 0.6초 동안 사라져요: 높은 구름 위 친구를 가리지 않게 */
+  if (gm.item && itA > 0 && (gm.phase === 'aim' || gm.phase === 'fly')) {
+    c.save(); c.globalAlpha = itA;
     const it = gm.item, fs = Math.max(16, Math.min(34, W * 0.036)), ty = Math.max(H * 0.16, fs * 2.4);
     c.save(); c.font = 'bold ' + fs + 'px Jua, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
     const t1 = it.icon + ' ' + it.name, w1 = c.measureText(t1).width;
@@ -886,7 +987,7 @@ function gmDraw() {
     c.fillStyle = 'rgba(255,248,210,.82)'; c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(31,27,46,.85)'; c.stroke();
     c.textAlign = 'center'; c.fillStyle = '#1d1650'; c.font = 'bold ' + fs + 'px Jua, sans-serif'; c.fillText(t1, W / 2, ty - fs * 0.38, bw - 10);
     c.font = Math.round(fs * 0.55) + 'px Jua, sans-serif'; c.fillStyle = 'rgba(29,22,80,.85)'; c.fillText(it.desc, W / 2, ty + fs * 0.62, bw - 10);
-    c.restore();
+    c.restore(); c.restore();
   }
   if (gm.phase === 'wait' || gm.phase === 'spin') gmRlDraw(c, W, H);
   if (gm.online && gm.phase === 'aim' && gmMine() && gm.idle >= 30) {
@@ -1020,8 +1121,9 @@ function gmStartLoop() {
   const loop = now => {
     gm.raf = requestAnimationFrame(loop); gmTick(now);
     const n = gm.net;
-    if (n && n.me < 0) {   /* 관전: 중간에 들어왔으면 지난 장면을 빠르게 따라잡아요 */
-      let k = 0; while (k < 14 && (n.q.length || (gm.phase === 'spin' && (Date.now() - n.t0) / 1000 - gm.t > 2))) { gmTick(gm.last + 50); k++; }
+    if (n && (n.me < 0 || n.catch || n.q.length >= 2)) {   /* 관전·다시 들어옴·화면이 꺼졌다 켜짐: 밀린 장면을 빠르게 따라잡아요 */
+      let k = 0; while (k < 14 && (n.q.length || (gm.phase === 'spin' && (n.me < 0 || n.catch) && (Date.now() - n.t0) / 1000 - (gm.t - n.gt0) > 2))) { gmTick(gm.last + 50); k++; }
+      if (n.catch && !n.q.length && gm.phase !== 'spin') n.catch = false;
       gm.last = now;
     }
   };
@@ -1070,18 +1172,19 @@ function lbParse(code, r) {
 function lbRooms(v) { const o = {}; Object.keys(v).forEach(c => { o[c] = lbParse(c, v[c]); }); LB.rooms = o; lbOnRooms(); }
 const lbR = c => LB.rooms[c] || lbParse(c, null);
 const lbFresh = r => Date.now() - (r.t || 0) < ROOM_TTL;
+function showCard(on) { $('#gLobby').hidden = on; $('#gCard').hidden = !on; document.body.classList.toggle('ingame', on); if (on) setTimeout(() => { gmPanel(); gmDraw(); }, 30); }
 function lbStopNet() { gmStopLoop(); if (gm.net && gm.net.off) { try { gm.net.off(); } catch (e) { } } gm.net = null; }
 function lbSpecStart(R) {
-  const st = R.start; lbStopNet(); gmMode = 'play'; $('#gLobby').hidden = true; $('#gCard').hidden = false;
+  const st = R.start; lbStopNet(); gmMode = 'play'; showCard(true);
   gmNew(st.names, st.seed);
-  const n = gm.net = { room: SPEC, gid: st.gid, me: -1, seq: 0, q: [], busy: 0, off: null, t0: parseInt(st.gid, 36) || Date.now() };
+  const n = gm.net = { room: SPEC, gid: st.gid, me: -1, seq: 0, q: [], busy: 0, off: null, t0: parseInt(st.gid, 36) || Date.now(), gt0: gm.t };
   n.off = FB.onChildAdded(FB.ref('ev/' + SPEC + '/' + st.gid), snap => { n.q.push({ k: +snap.key, v: snap.val() }); n.q.sort((a, b) => a.k - b.k); });
   gmRender(); gmStartLoop(); gmStart();
 }
 function lbSpecCheck() {
   const R = lbR(SPEC);
   if (gmMode === 'play' && gm.net) {
-    if (!R.start || R.start.gid !== gm.net.gid) { lbStopNet(); gmMode = 'lobby'; $('#gCard').hidden = true; $('#gLobby').hidden = false; lbRender(); lbSpecCheck(); }
+    if (!R.start || R.start.gid !== gm.net.gid) { lbStopNet(); gmMode = 'lobby'; showCard(false); lbRender(); lbSpecCheck(); }
     return;
   }
   if (R.st === 'playing' && R.start) { lbSpecStart(R); return; }
@@ -1091,7 +1194,7 @@ function lbArm(code) { try { FB.onDisconnect(FB.ref('rooms/' + code + '/m/' + LB
 function lbToWait() {
   lbStopNet(); if ($('#gStage').classList.contains('full')) gmFs(false);
   gmMode = 'lobby'; gm.online = false; gm.phase = 'wait';
-  $('#gCard').hidden = true; $('#gLobby').hidden = false; LB.screen = 'wait'; LB.err = ''; lbArm(LB.room); lbRender();
+  showCard(false); LB.screen = 'wait'; LB.err = ''; lbArm(LB.room); lbRender();
 }
 function lbOnRooms() {
   if (SPEC) { lbSpecCheck(); return; }
@@ -1162,7 +1265,7 @@ function lbRender() {
       '<div class="lb-row" style="align-items:center"><input id="lbCode" class="lb-codein" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="방 코드"><button type="button" class="btn" data-lb="joincode"' + (LB.busy ? ' disabled' : '') + '>들어가기</button></div></div>' +
       '</div>' +
       (open.length ? '<h3 style="margin-top:16px">🚪 지금 열려 있는 방</h3><div class="lb-rooms">' + open.map(r => '<button type="button" class="lb-room open" data-lb="room" data-c="' + r.code + '"><b>' + r.code + '<span class="lb-cap' + (r.cap === 4 ? ' c4' : '') + '">' + r.cap + '인용</span></b><span>👑 ' + lbEsc(r.m[0].nick) + '</span><em>👤 ' + r.m.length + '/' + r.cap + '</em></button>').join('') + '</div>' : '') +
-      '<div class="lb-row"><button type="button" class="btn alt" data-lb="home">← 처음으로</button></div>';
+      '<div class="lb-row"><button type="button" class="btn alt" data-lb="top">← 처음으로</button></div>';
   } else if (LB.screen === 'wait') {
     const R = lbR(LB.room), host = R.m[0], amHost = !!(host && host.me), src = lbQrSrc(R.code);
     h = '<div class="lb-wait"><div class="lb-qrbox">' + (src ? '<img src="' + src + '" alt="방 입장 QR">' : '<div class="lb-noqr">QR을 불러오지 못했어요<br>코드를 알려 주세요</div>') +
@@ -1223,7 +1326,9 @@ async function lbJoin(code) {
     if (R.m.length >= R.cap && !mine) return bad(code + '번 방이 가득 찼어요 (' + R.cap + '인용).');
     const res = await FB.runTransaction(FB.ref('rooms/' + code + '/m'), c => { if (c == null) return; if (!c[LB.uid] && Object.keys(c).length >= R.cap) return; c[LB.uid] = { n: LB.me, t: (c[LB.uid] && c[LB.uid].t) || Date.now() }; return c; });
     if (!res.committed) return bad(code + '번 방에 들어가지 못했어요 (가득 찼거나 없어졌어요).');
-    lbArm(code); LB.room = code; LB.screen = 'wait'; LB.busy = 0; lbRender();
+    if (R.st === 'open') lbArm(code);   /* 게임 중인 방에 다시 들어온 거면 나가도 자리를 지켜요 */
+    try { LB.rooms[code] = lbParse(code, (await FB.get(FB.ref('rooms/' + code))).val()); } catch (e) { }   /* 방금 들어간 내 자리가 반영된 방 정보로 */
+    LB.room = code; LB.screen = 'wait'; LB.busy = 0; lbRender(); if (LB.rooms[code] && LB.rooms[code].m.some(x => x.me)) lbOnRooms();
   } catch (e) { bad('들어가지 못했어요. 잠시 뒤에 다시 해 보세요.'); }
 }
 async function lbLogin() {
@@ -1239,6 +1344,8 @@ async function lbLogin() {
     if (s.exists()) { if (s.val().h !== h) return bad('이 닉네임의 비밀번호가 달라요.'); }
     else await FB.set(ur, { h: h, t: Date.now() });
     LB.me = n; LB.err = ''; LB.screen = 'rooms';
+    const back = Object.values(LB.rooms).filter(r => lbFresh(r) && r.m.some(x => x.me) && (r.st === 'open' || (r.start && r.start.names.indexOf(n) >= 0)))[0];
+    if (back) { LB.want = ''; lbRender(); lbJoin(back.code); return; }   /* 새로고침·화면 꺼짐으로 나갔다 와도 하던 방으로 돌아가요 */
     if (LB.want) { const w = LB.want; LB.want = ''; try { history.replaceState(null, '', location.pathname); } catch (e) { } lbRender(); lbJoin(w); return; }
     lbRender();
   } catch (e) { bad('서버와 통신하지 못했어요. 다시 해 보세요.'); }
@@ -1257,17 +1364,18 @@ function lbBegin(R) {
   const st = R.start, c = R.code;
   lbStopNet();
   try { FB.onDisconnect(FB.ref('rooms/' + c + '/m/' + LB.uid)).cancel(); } catch (e) { }
-  gmMode = 'play'; $('#gLobby').hidden = true; $('#gCard').hidden = false;
+  gmMode = 'play'; showCard(true);
   gmNew(st.names, st.seed);
-  const n = gm.net = { room: c, gid: st.gid, me: st.names.indexOf(LB.me), seq: 0, q: [], busy: 0, off: null };
+  const t0 = parseInt(st.gid, 36) || Date.now();
+  const n = gm.net = { room: c, gid: st.gid, me: st.names.indexOf(LB.me), seq: 0, q: [], busy: 0, off: null, t0: t0, gt0: gm.t, catch: Date.now() - t0 > 8000 };   /* 시작하고 한참 뒤에 들어왔으면(새로고침 등) 따라잡기 */
   n.off = FB.onChildAdded(FB.ref('ev/' + c + '/' + st.gid), snap => { n.q.push({ k: +snap.key, v: snap.val() }); n.q.sort((a, b) => a.k - b.k); });
   gmRender(); gmStartLoop(); gmStart();
 }
-function lbShowGame() { gmMode = 'play'; $('#gLobby').hidden = true; $('#gCard').hidden = false; }
+function lbShowGame() { gmMode = 'play'; showCard(true); }
 function lbHome(msg) {
   if ($('#gStage').classList.contains('full')) gmFs(false);
   lbStopNet(); lbLeaveRoom(); gmMode = 'lobby'; gm.online = false; gm.phase = 'wait';
-  $('#gCard').hidden = true; $('#gLobby').hidden = false; LB.screen = LB.me ? 'rooms' : 'home'; LB.err = typeof msg === 'string' ? msg : ''; lbRender();
+  showCard(false); LB.screen = LB.me ? 'rooms' : 'home'; LB.err = typeof msg === 'string' ? msg : ''; lbRender();
 }
 function lbPlay(names, cnt) { lbShowGame(); gmNew(names, null, cnt); gmStartLoop(); if (names) gmStart(); }
 /* 게임 진행: 모든 입력은 '이벤트'로 서버에 쌓이고, 모든 기기가 같은 순서로 똑같이 실행해요 */
@@ -1308,7 +1416,8 @@ window.__lbWin = g => {
 $('#tab-game').addEventListener('click', e => {
   const b = e.target.closest('[data-lb]'); if (!b || b.disabled) return;
   const a = b.dataset.lb;
-  if (a === 'enter') { LB.screen = 'nick'; LB.err = ''; lbRender(); }
+  if (a === 'enter') { LB.err = ''; if (LB.me) { LB.screen = 'rooms'; lbRender(); if (LB.want) { const w = LB.want; LB.want = ''; lbJoin(w); } } else { LB.screen = 'nick'; lbRender(); } }
+  else if (a === 'top') { LB.screen = 'home'; LB.err = ''; lbRender(); }
   else if (a === 'practice') lbPlay(null, +b.dataset.n || 3);
   else if (a === 'home') lbHome();
   else if (a === 'rand') { LB.pa = lbRnd(NICK_A.length); LB.pn = lbRnd(NICK_N.length); LB.num = String(1 + lbRnd(100)); lbRender(); }
@@ -1366,6 +1475,7 @@ $('#tab-game').addEventListener('click', e => {
     if (e.detail !== 0) return;   /* 마우스·터치는 pointerdown 에서 처리 (키보드 클릭만 여기서) */
     gmStep(b.dataset.gst, +b.dataset.d);
   } else if (b.dataset.gsg) { if (gm.phase === 'aim' && gmMine()) { gm.v.s = -gm.v.s; b.textContent = gm.v.s > 0 ? '+' : M; } }
+  else if (b.dataset.glcyc) { if (gm.phase === 'aim' && gmMine()) { const i = GLENS.findIndex(o => Math.abs((gm.lm || 1) - o[0]) < 1e-6); gm.lm = GLENS[(i + 1) % GLENS.length][0]; gmPanel(); gmDraw(); } }
   else if (b.dataset.glen) { if (gm.phase === 'aim' && gmMine()) { gm.lm = parseFloat(b.dataset.glen); gmPanel(); gmDraw(); } }
   else if (b.dataset.gstart) gmStart();
   else if (b.dataset.draw) { if (gm.net) { if (gmMine() && gm.phase === 'aim' && !gm.drawn) netSend({ t: 'draw', it: gmPickId() }); } else gmRollItem(); }
@@ -1381,7 +1491,7 @@ function gmFs(on) {
   if (on) {
     st.classList.add('full');
     const rq = st.requestFullscreen || st.webkitRequestFullscreen;
-    if (rq) { try { Promise.resolve(rq.call(st)).catch(() => { st.classList.add('pfs'); gmFsLabel(); }); } catch (err) { st.classList.add('pfs'); } }
+    if (rq) { try { Promise.resolve(rq.call(st)).then(() => { try { screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } }).catch(() => { st.classList.add('pfs'); gmFsLabel(); }); } catch (err) { st.classList.add('pfs'); } }
     else st.classList.add('pfs');
   } else {
     st.classList.remove('full', 'pfs');
@@ -1396,6 +1506,7 @@ function gmFs(on) {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#gStage').classList.contains('pfs')) gmFs(false); });
 $('#gFs').addEventListener('click', () => gmFs());
 
+document.getElementById('rotOk').addEventListener('click', () => { document.body.classList.add('portok'); setTimeout(() => { gmPanel(); gmDraw(); }, 30); });
 /* ---------- 시작 ---------- */
 window.addEventListener('resize', () => { if (gmMode === 'play') gmDraw(); });
 gmEnter();
