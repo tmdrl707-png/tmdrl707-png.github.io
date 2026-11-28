@@ -102,19 +102,20 @@ button { font: inherit; color: inherit; }
     <div class="top">
       <div class="card">
         <h1 style="font-size:1.6rem">🍠 무리구마 대결 · 선생님 관리</h1>
-        <p class="muted">방은 7개예요. 방마다 <b>3인용 / 4인용</b>을 고를 수 있어요(기본 4인용, 7방 × 4명 = 28명). 모두 준비완료가 되면 [시작 허용]을 눌러 게임을 시작해요. 2명이어도 시작할 수 있어요.</p>
+        <p class="muted">학생이 직접 방을 만들고(3인용/4인용), 친구들은 QR이나 4자리 방 코드로 들어가요. 방장이 [게임 시작]을 눌러요. 이 화면에서는 모든 방을 지켜보고, 관전하고, 내보내거나 방을 없앨 수 있어요.</p>
+        <p class="muted" id="joinInfo" style="margin-top:6px"></p>
         <div class="toolbar">
-          <button type="button" class="btn alt" id="cap3All">모든 방 3인용</button>
-          <button type="button" class="btn alt" id="cap4All">모든 방 4인용</button>
-          <button type="button" class="btn alt" id="resetAll">전체 방 초기화</button>
+          <button type="button" class="btn alt" id="oldAll">끝난·오래된 방 정리</button>
+          <button type="button" class="btn alt" id="resetAll">모든 방 없애기</button>
           <button type="button" class="btn alt" id="lock">🔒 잠그기</button>
         </div>
       </div>
       <div class="card rank" id="rank"></div>
     </div>
+    <h2 style="margin:4px 0 10px;font-size:1.3rem">🚪 지금 있는 방 <span class="chip" id="roomCnt"></span></h2>
     <div class="rooms" id="rooms"></div>
     <div class="card nick-card"><h2>👤 학생 닉네임 관리 <span class="chip" id="nickCnt"></span></h2><p class="muted">학생이 등록한 닉네임이에요. 지우면 그 닉네임과 랭킹 기록이 함께 사라지고, 그 이름은 다시 새로 등록할 수 있어요.</p><div class="nick-tools"><input id="nickQ" placeholder="닉네임 찾기" aria-label="닉네임 찾기"><button type="button" class="btn red sm" id="nickAll">전체 삭제</button></div><ul class="nick-list" id="nickList" style="margin:0;padding:0"></ul></div>
-    <p class="note">학생들이 들어오고 준비하면 이 화면에 실시간으로 나타나요. 게임이 끝나면 랭킹에 점수가 저절로 들어가요 (2~3명 판: 1등 3점·2등 1점 / 4명 판: 1등 4점·2등 2점·3등 1점). 방 인원(3인/4인)은 게임 중이 아닐 때 바꿀 수 있어요. 학생이 안 나가고 멈춘 방은 [초기화]로 비워요.</p>
+    <p class="note">방이 생기고 학생이 들어오면 이 화면에 실시간으로 나타나요. 게임이 끝나면 랭킹에 점수가 저절로 들어가요 (2~3명 판: 1등 3점·2등 1점 / 4명 판: 1등 4점·2등 2점·3등 1점). 3시간이 지난 방은 학생 화면 목록에서 숨겨지고, 그 코드는 새 방에 다시 쓰여요.</p>
   </div>
 </div>
 
@@ -150,40 +151,40 @@ window.FBP.catch(() => { });
 const PW = '5525';
 const STUDENT = 'index.html';   /* 학생용 파일 이름 (다르게 올렸다면 여기를 고쳐요) */
 const $ = (s, r) => (r || document).querySelector(s);
-const ROOM_N = 7, CAP_DEF = 4;   /* index.html 과 같게 맞춰요 */
-const S = { rooms: [], rank: [], users: [], caps: {}, raw: {}, q: '', spec: -1, net: 'connecting', err: '' };
-const capOf = i => { const v = +S.caps[i]; return v === 3 || v === 4 ? v : CAP_DEF; };
-for (let i = 0; i < ROOM_N; i++) S.rooms.push({ m: [], st: 'open', start: null, pub: null, cap: CAP_DEF });
+const ROOM_TTL = 3 * 60 * 60 * 1000;
+const S = { rooms: [], rank: [], users: [], q: '', spec: '', net: 'connecting', err: '' };
 let FB = null;
 
-const allReady = r => r.m.length >= 2 && r.m.every(x => x.ready);
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ago = t => { const m = Math.floor((Date.now() - (t || 0)) / 60000); return m < 1 ? '방금' : m < 60 ? m + '분 전' : Math.floor(m / 60) + '시간 전'; };
 function render() {
   const med = ['🥇', '🥈', '🥉'], top = S.rank.slice(0, 3);
   const net = S.net === 'ok' ? '<span class="chip wait">🟢 연결됨</span>' : S.net === 'fail' ? '<span class="chip" style="background:#ffd0d0">🔴 연결 실패 ' + esc(S.err) + '</span>' : '<span class="chip">⏳ 연결 중…</span>';
   $('#rank').innerHTML = '<h2>🏆 랭킹 TOP 3 ' + net + '</h2>' + (top.length ? '<ol>' + top.map((x, i) => '<li><span>' + med[i] + '</span><b>' + esc(x.nick) + '</b><span>' + x.pts + '점 · ' + x.wins + '승</span></li>').join('') + '</ol>' : '<p class="muted">아직 기록이 없어요.</p>') +
     '<div class="toolbar"><button type="button" class="btn alt sm" data-a="rankReset">랭킹 초기화</button></div>';
-  $('#rooms').innerHTML = S.rooms.map((r, i) => {
-    const pl = r.st === 'playing', ar = allReady(r), has = r.m.length > 0 || pl;
-    const chip = pl ? '<span class="chip play">게임 중</span>' : !r.m.length ? '<span class="chip">빈 방</span>' : ar ? '<span class="chip go">모두 준비!</span>' : '<span class="chip wait">대기 중</span>';
-    const slots = Array.from({ length: Math.max(r.cap, r.m.length) }, (_, k) => k).map(k => { const m = r.m[k]; return m ? '<li class="' + (m.ready ? 'rd' : '') + '"><b>' + esc(m.nick) + '</b><span>' + (pl ? '🎮' : m.ready ? '✅' : '⏳') + '</span><button type="button" class="btn red sm" data-a="kick" data-i="' + i + '" data-k="' + k + '">강퇴</button></li>' : '<li class="empty">빈자리</li>'; }).join('');
-    const sw = '<span class="capsw">' + [3, 4].map(c => '<button type="button" class="' + (r.cap === c ? 'on' : '') + (c === 4 ? ' c4' : '') + '" data-a="cap" data-i="' + i + '" data-c="' + c + '"' + (pl || r.cap === c || r.m.length > c ? ' disabled' : '') + '>' + c + '인</button>').join('') + '</span>';
-    return '<div class="card room"><h3>' + (i + 1) + '번 방 ' + chip + sw + '</h3><ul class="mem">' + slots + '</ul><div class="acts">' +
-      '<button type="button" class="btn" data-a="go" data-i="' + i + '"' + (!pl && ar ? '' : ' disabled') + '>✅ 시작 허용</button>' +
-      '<button type="button" class="btn alt" data-a="spec" data-i="' + i + '"' + (r.m.length ? '' : ' disabled') + '>👁 관전</button>' +
-      '<button type="button" class="btn alt" data-a="reset" data-i="' + i + '"' + (has ? '' : ' disabled') + '>↺ 초기화</button></div></div>';
-  }).join('');
-  if (S.spec >= 0) renderSpec();
+  const list = S.rooms.filter(r => r.m.length || r.st === 'playing');
+  $('#roomCnt').textContent = list.length + '개';
+  $('#rooms').innerHTML = list.map(r => {
+    const pl = r.st === 'playing', old = Date.now() - r.t > ROOM_TTL;
+    const chip = (pl ? '<span class="chip play">게임 중</span>' : '<span class="chip wait">대기 중</span>') + '<span class="chip' + (r.cap === 4 ? ' play' : '') + '">' + r.cap + '인용</span>' + (old ? '<span class="chip" style="background:#ffd0d0">오래됨</span>' : '');
+    const slots = Array.from({ length: Math.max(r.cap, r.m.length) }, (_, k) => k).map(k => { const m = r.m[k]; return m ? '<li class="rd"><b>' + (k === 0 ? '👑 ' : '') + esc(m.nick) + '</b><span>' + (pl ? '🎮' : '') + '</span><button type="button" class="btn red sm" data-a="kick" data-c="' + r.code + '" data-u="' + esc(m.uid) + '">내보내기</button></li>' : '<li class="empty">빈자리</li>'; }).join('');
+    return '<div class="card room"><h3>' + r.code + '번 방 ' + chip + '<small class="muted" style="margin-left:auto;font-size:.8rem">' + ago(r.t) + '</small></h3><ul class="mem">' + slots + '</ul><div class="acts">' +
+      '<button type="button" class="btn alt" data-a="spec" data-c="' + r.code + '">👁 관전</button>' +
+      '<button type="button" class="btn alt" data-a="reset" data-c="' + r.code + '">🗑 방 없애기</button></div></div>';
+  }).join('') || '<p class="muted">아직 만들어진 방이 없어요. 학생이 [방 만들기]를 누르면 여기에 나타나요.</p>';
+  const url = new URL(STUDENT, location.href).href;
+  $('#joinInfo').innerHTML = '학생 주소: <b>' + esc(url) + '</b>';
+  if (S.spec) renderSpec();
   renderNicks();
 }
 function renderSpec() {
-  const r = S.rooms[S.spec]; if (!r) return;
-  $('#specT').textContent = (S.spec + 1) + '번 방 관전 ' + (r.st === 'playing' ? '(게임 중)' : '(대기 중)');
+  const r = S.rooms.find(x => x.code === S.spec);
+  $('#specT').textContent = S.spec + '번 방 관전 ' + (!r ? '(방이 없어졌어요)' : r.st === 'playing' ? '(게임 중)' : '(대기 중)');
 }
-function openSpec(i) {
-  S.spec = i; $('#spec').hidden = false; $('#specF').src = STUDENT + '?spec=' + i + '#game'; renderSpec();
+function openSpec(c) {
+  S.spec = c; $('#spec').hidden = false; $('#specF').src = STUDENT + '?spec=' + c + '#game'; renderSpec();
 }
-function closeSpec() { S.spec = -1; $('#spec').hidden = true; $('#specF').src = 'about:blank'; }
+function closeSpec() { S.spec = ''; $('#spec').hidden = true; $('#specF').src = 'about:blank'; }
 function renderNicks() {
   const q = S.q.trim(), list = S.users.filter(u => !q || u.indexOf(q) >= 0);
   $('#nickCnt').textContent = S.users.length + '명';
@@ -194,14 +195,13 @@ function connect() {
   if (!window.FBP) { S.net = 'fail'; render(); return; }
   window.FBP.then(async f => {
     FB = f; await f.signIn();
-    f.onValue(f.ref('cap'), snap => { S.caps = snap.val() || {}; S.rooms.forEach((r, i) => { r.cap = capOf(i); }); render(); }, () => { });
     f.onValue(f.ref('rooms'), snap => {
       const v = snap.val() || {};
-      S.rooms = Array.from({ length: ROOM_N }, (_, i) => i).map(i => {
-        const r = v[i] || {}, mm = r.m || {};
-        const m = Object.keys(mm).map(u => ({ uid: u, nick: mm[u].n, ready: !!mm[u].r, t: mm[u].t || 0 })).sort((a, b) => a.t - b.t || (a.nick < b.nick ? -1 : 1));
-        return { m: m, st: r.st === 'play' ? 'playing' : 'open', start: r.start || null, pub: r.pub || null, cap: capOf(i) };
-      });
+      S.rooms = Object.keys(v).map(c => {
+        const r = v[c] || {}, mm = r.m || {};
+        const m = Object.keys(mm).map(u => ({ uid: u, nick: mm[u].n, t: mm[u].t || 0 })).sort((a, b) => a.t - b.t || (a.nick < b.nick ? -1 : 1));
+        return { code: c, m: m, st: r.st === 'play' ? 'playing' : 'open', cap: +r.cap === 3 ? 3 : 4, t: r.t || 0 };
+      }).sort((a, b) => b.t - a.t);
       render();
     }, e => { S.net = 'fail'; S.err = e.code || ''; render(); });
     f.onValue(f.ref('rank'), snap => {
@@ -213,38 +213,29 @@ function connect() {
     S.net = 'ok'; render();
   }).catch(e => { S.net = 'fail'; S.err = (e && (e.code || e.message)) || ''; render(); });
 }
-const clearRoom = i => ({ ['rooms/' + i]: null, ['ev/' + i]: null, ['res/' + i]: null });
+const clearRoom = c => ({ ['rooms/' + c]: null, ['ev/' + c]: null, ['res/' + c]: null });
 document.addEventListener('click', e => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
-  const a = b.dataset.a, i = +b.dataset.i, r = S.rooms[i];
-  if (a === 'spec') { openSpec(i); return; }
+  const a = b.dataset.a, c = b.dataset.c;
+  if (a === 'spec') { openSpec(c); return; }
   if (a === 'delNick') { const n = b.dataset.n; if (FB && confirm('"' + n + '" 닉네임을 지울까요? 랭킹 기록도 함께 지워져요.')) FB.update(FB.root, { ['users/' + n]: null, ['rank/' + n]: null }).catch(() => { }); return; }
   if (!FB) return;
   const bad = er => { S.net = 'fail'; S.err = (er && er.code) || ''; render(); };
-  if (a === 'cap') { const c = +b.dataset.c; if (r.st !== 'playing' && r.m.length <= c) FB.set(FB.ref('cap/' + i), c).catch(bad); return; }
-  if (a === 'kick') { const m = r.m[+b.dataset.k]; if (m && confirm(m.nick + ' 학생을 내보낼까요?')) FB.remove(FB.ref('rooms/' + i + '/m/' + m.uid)).catch(bad); }
-  else if (a === 'go') {
-    if (!allReady(r) || r.st === 'playing') return;
-    const u = { ['ev/' + i]: null, ['res/' + i]: null, ['rooms/' + i + '/pub']: null, ['rooms/' + i + '/st']: 'play',
-      ['rooms/' + i + '/start']: { seed: Math.floor(Math.random() * 2147483646) + 1, names: r.m.map(x => x.nick), gid: Date.now().toString(36) } };
-    FB.update(FB.root, u).catch(bad);
-  }
-  else if (a === 'reset') { if (confirm((i + 1) + '번 방을 비울까요? 게임 중이면 학생들이 처음 화면으로 돌아가요.')) FB.update(FB.root, clearRoom(i)).catch(bad); }
+  const r = S.rooms.find(x => x.code === c);
+  if (a === 'kick') { const m = r && r.m.find(x => x.uid === b.dataset.u); if (m && confirm(m.nick + ' 학생을 내보낼까요?')) FB.remove(FB.ref('rooms/' + c + '/m/' + m.uid)).catch(bad); }
+  else if (a === 'reset') { if (confirm(c + '번 방을 없앨까요? 게임 중이면 학생들이 처음 화면으로 돌아가요.')) FB.update(FB.root, clearRoom(c)).catch(bad); }
   else if (a === 'rankReset') { if (confirm('랭킹을 모두 지울까요?')) FB.remove(FB.ref('rank')).catch(bad); }
 });
 $('#specX').addEventListener('click', closeSpec);
 $('#nickQ').addEventListener('input', e => { S.q = e.target.value; renderNicks(); });
 $('#nickAll').addEventListener('click', () => { if (FB && S.users.length && confirm('등록된 닉네임 ' + S.users.length + '개와 랭킹을 모두 지울까요?')) FB.update(FB.root, { users: null, rank: null }).catch(() => { }); });
-$('#resetAll').addEventListener('click', () => { if (FB && confirm(ROOM_N + '개 방을 모두 비울까요?')) { let u = {}; for (let i = 0; i < ROOM_N; i++) Object.assign(u, clearRoom(i)); FB.update(FB.root, u).catch(() => { }); } });
-function capAll(c) {
+$('#resetAll').addEventListener('click', () => { if (FB && confirm('모든 방(' + S.rooms.length + '개)을 없앨까요? 게임 중인 학생들도 처음 화면으로 돌아가요.')) FB.update(FB.root, { rooms: null, ev: null, res: null }).catch(() => { }); });
+$('#oldAll').addEventListener('click', () => {
   if (!FB) return;
-  const skip = S.rooms.map((r, i) => (r.st === 'playing' || r.m.length > c) ? i + 1 : 0).filter(x => x);
-  let u = {}; S.rooms.forEach((r, i) => { if (!(r.st === 'playing' || r.m.length > c)) u['cap/' + i] = c; });
-  FB.update(FB.root, u).catch(() => { });
-  if (skip.length) alert(skip.join(', ') + '번 방은 게임 중이거나 사람이 ' + c + '명보다 많아서 그대로 두었어요.');
-}
-$('#cap3All').addEventListener('click', () => capAll(3));
-$('#cap4All').addEventListener('click', () => capAll(4));
+  const old = S.rooms.filter(r => !r.m.length || Date.now() - r.t > ROOM_TTL);
+  if (!old.length) { alert('정리할 방이 없어요.'); return; }
+  let u = {}; old.forEach(r => Object.assign(u, clearRoom(r.code))); FB.update(FB.root, u).catch(() => { });
+});
 $('#lock').addEventListener('click', () => { $('#admin').hidden = true; $('#gate').hidden = false; $('#pw').value = ''; closeSpec(); });
 function enter() {
   if ($('#pw').value === PW) { $('#gate').hidden = true; $('#admin').hidden = false; $('#pwErr').textContent = ''; render(); }

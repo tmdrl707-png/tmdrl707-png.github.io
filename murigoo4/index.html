@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root {
   /* 구성: 방안지 위에 굵은 테두리의 만화 컷 같은 카드를 배치한다 (색감만 라벤더/민트/코랄로 변경) */
@@ -277,6 +278,26 @@ body.spec .wrap { padding-top: 4px; }
 .gstage.full .gm-hud.n4 .gpl { flex-direction: row; align-items: center; }
 .gw-r { font-family: var(--font-d); font-size: clamp(.95rem, 2.6cqi, 1.3rem); color: #1d1650; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; }
 .gw-r span { white-space: nowrap; }
+.lb-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 10px 0 4px; }
+.lb-box { border: 3px solid var(--ink); border-radius: 14px; padding: 12px 14px; background: #fff; }
+.lb-box h3 { font-size: 1.2rem; margin-bottom: 2px; }
+.lb-box .lb-b { font-size: 1.15rem; padding: 8px 20px; }
+.lb-codein { font: inherit; font-size: 1.5rem; width: 6em; text-align: center; letter-spacing: .35em; padding: 4px 8px; border: 3px solid var(--ink); border-radius: 10px; background: #fff; }
+.lb-capsw { display: inline-flex; border: 2.5px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.lb-capsw button { border: 0; background: #fff; font-family: var(--font-d); font-size: 1rem; padding: 3px 14px; cursor: pointer; }
+.lb-capsw button + button { border-left: 2.5px solid var(--ink); }
+.lb-capsw button.on { background: var(--yellow); }
+.lb-capsw button.on.c4 { background: #cfe0ff; }
+.lb-capsw button:disabled { cursor: default; opacity: .5; }
+.lb-capsw button.on:disabled { opacity: 1; }
+.lb-wait { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.lb-qrbox { text-align: center; border: 3px solid var(--ink); border-radius: 16px; background: #fff; padding: 12px; box-shadow: 4px 4px 0 var(--ink); }
+.lb-qrbox img { width: 100%; max-width: 230px; aspect-ratio: 1; display: block; margin: 0 auto; image-rendering: pixelated; }
+.lb-noqr { aspect-ratio: 1; display: grid; place-items: center; color: var(--muted); border: 2px dashed #b9b4c9; border-radius: 10px; }
+.lb-code { font-family: var(--font-d); font-size: 3rem; line-height: 1.1; letter-spacing: .12em; margin-top: 6px; }
+.lb-code small { display: block; font-size: .9rem; letter-spacing: 0; color: var(--muted); }
+.lb-slot .btn.xs { align-self: flex-start; margin-top: 4px; font-size: .8rem; padding: 1px 8px; }
+@media (max-width: 640px) { .lb-wait { grid-template-columns: minmax(0, 1fr); } .lb-qrbox { max-width: 300px; margin: 0 auto; width: 100%; } }
 .lb-prac { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -6px 0 18px; }
 .lb-prac .lb-hint { margin-right: 4px; }
 </style>
@@ -375,7 +396,7 @@ const GKIDS = [
   { name: '별이', col: '#7cb8ff', shirt: '#7cb8ff', hair: '#5b3a8c', kind: 'pony' }
 ];
 const GMAXP = 4;   /* 한 판 최대 인원 */
-const ROOM_N = 7, CAP_DEF = 4;   /* 방 개수, 방 인원 기본값(선생님 화면에서 방마다 3인/4인으로 바꿀 수 있어요) */
+const CAP_DEF = 4;   /* 방 만들 때 기본 인원 (방장이 3인용/4인용 선택) */
 const GLIVES = 5, GV0 = 22, GGRAV = 28, GHIT = 1.0, GDT = 1 / 120;
 const GK = 0.68, GFOOT = 0.68, GX = 20, GY = 12, GAMAX = 9, GLEN = 8, GRATE = 0.55;   /* GRATE: 무리구마 날아가는 화면 속도(1 = 원래 속도) */   /* 캐릭터 크기 배율, 발~몸 높이, 좌표 범위 ±GX, ±GY */
 const gm = { players: [], turn: 0, target: 1, phase: 'aim', g: {}, clouds: [], spots: [], tufts: [], v: { s: 1, a: 1, p: 0, q: 0 }, fl: null, item: null, drawn: false, fx: [], texts: [], msg: '', t: 0, raf: 0, last: 0, shake: 0, winner: -1, hills: [0, 0] };
@@ -630,7 +651,7 @@ function gmPanel() {
       const w = gm.players[gm.winner];
       const od = gm.dead.slice().reverse(), med = ['🥈', '🥉', '4등'];
       const rk = od.length >= 1 && gm.players.filter(p => !p.out).length >= 3 ? '<div class="gw-r">' + od.map((d, i) => '<span>' + med[i] + ' ' + gm.players[d].k.name + '</span>').join('') + '</div>' : '';
-      wc.innerHTML = '<div class="gw-t"><span class="gp-who" style="background:' + w.k.col + '">' + w.k.name + '</span> 승리! 🎉</div>' + rk + '<div class="gw-b">' + (gm.online ? '' : '<button type="button" class="btn" data-gnew="1">다시 하기</button>') + '<button type="button" class="btn alt" data-lb="home">🏠 처음으로</button></div>';
+      wc.innerHTML = '<div class="gw-t"><span class="gp-who" style="background:' + w.k.col + '">' + w.k.name + '</span> 승리! 🎉</div>' + rk + '<div class="gw-b">' + (gm.online ? (gm.net && gm.net.me >= 0 ? '<button type="button" class="btn" data-lb="again">🔁 이 방에서 한 판 더</button>' : '') : '<button type="button" class="btn" data-gnew="1">다시 하기</button>') + '<button type="button" class="btn alt" data-lb="home">🏠 처음으로</button></div>';
     }
   }
   if (gm.phase === 'over') return;
@@ -1007,18 +1028,21 @@ function gmStartLoop() {
   gm.last = performance.now(); gm.raf = requestAnimationFrame(loop);
 }
 function gmStopLoop() { if (gm.raf) cancelAnimationFrame(gm.raf); gm.raf = 0; }
-/* ===== 로비 · Firebase 실시간 연결 ===== */
+/* ===== 로비 · Firebase 실시간 연결 =====
+   한 명이 [방 만들기] → 4자리 방 코드와 QR이 나와요 → 친구들은 QR을 찍거나 코드를 입력해 들어와요 → 방장이 [게임 시작] */
 let gmMode = 'lobby';
 const NICK_A = ['용감한', '졸린', '빠른', '느긋한', '반짝이는', '배고픈', '씩씩한', '엉뚱한', '똑똑한', '수줍은', '날쌘', '포근한', '당당한', '장난꾸러기', '따뜻한', '상큼한', '든든한', '말랑한', '신나는', '조용한'];
 const NICK_N = ['고구마', '감자', '루트', '포물선', '구름', '곰돌이', '번개', '별똥별', '도토리', '호박', '로켓', '수박', '펭귄', '알밤', '토마토', '주먹밥', '꿀벌', '무지개', '눈사람', '함수', '집합', '명제', '정의역', '치역', '역함수', '꼭짓점', '점근선', '제곱근', '원주율', '벡터', '가우스', '오일러', '피타고라스', '유클리드', '뉴턴', '페르마', '데카르트', '파스칼', '갈루아', '리만', '라마누잔', '튜링'];
-const SPEC = (() => { const m = (location.search || '').match(/[?&]spec=(\d)/); return m ? +m[1] : -1; })();   /* 선생님 관전 화면 (?spec=방번호) */
-if (SPEC >= 0) { document.body.classList.add('spec'); try { if (location.hash !== '#game') location.hash = '#game'; } catch (e) { } }
-const LB = { num: '', screen: 'home', me: null, room: -1, rooms: [], rank: [], caps: {}, raw: {}, pa: 0, pn: 0, err: '', net: 'connecting', uid: null, pvTok: 0 };
+const QS = location.search || '';
+const SPEC = (() => { const m = QS.match(/[?&]spec=(\d{4})/); return m ? m[1] : ''; })();   /* 선생님 관전 화면 (?spec=방코드) */
+const JOIN = (() => { const m = QS.match(/[?&]room=(\d{4})/); return m ? m[1] : ''; })();   /* QR로 들어온 방 코드 (?room=방코드) */
+if (SPEC) document.body.classList.add('spec');
+const ROOM_TTL = 3 * 60 * 60 * 1000;   /* 3시간 넘은 방은 목록에서 숨기고, 그 코드는 새 방에 다시 써요 */
+const LB = { num: '', screen: 'home', me: null, room: '', rooms: {}, rank: [], pa: 0, pn: 0, err: '', net: 'connecting', uid: null, pvTok: 0, want: JOIN, cap: CAP_DEF, busy: 0, qr: {} };
 const lbRnd = n => Math.floor(Math.random() * n);
-for (let i = 0; i < ROOM_N; i++) LB.rooms.push({ m: [], st: 'open', start: null, cap: CAP_DEF });
-const capOf = i => { const v = +LB.caps[i]; return v === 3 || v === 4 ? v : CAP_DEF; };
 LB.pa = lbRnd(NICK_A.length); LB.pn = lbRnd(NICK_N.length);
 let FB = null;
+const lbEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lbSha = async s => {
   try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }
   catch (e) { let h = 5381; for (const c of s) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return 'h' + h; }
@@ -1028,8 +1052,7 @@ function lbConnect() {
   if (!window.FBP) { LB.net = 'fail'; return; }
   window.FBP.then(async f => {
     FB = f; await f.signIn(); LB.uid = f.uid();
-    f.onValue(f.ref('cap'), snap => { LB.caps = snap.val() || {}; lbRooms(LB.raw); }, () => { });
-    f.onValue(f.ref('rooms'), snap => { LB.raw = snap.val() || {}; lbRooms(LB.raw); }, () => { LB.net = 'fail'; lbRefresh(); });
+    f.onValue(f.ref('rooms'), snap => lbRooms(snap.val() || {}), () => { LB.net = 'fail'; lbRefresh(); });
     f.onValue(f.ref('rank'), snap => {
       const v = snap.val() || {};
       LB.rank = Object.keys(v).map(k => ({ nick: k, pts: v[k].pts || 0, wins: v[k].wins || 0 })).sort((a, b) => b.pts - a.pts || b.wins - a.wins);
@@ -1038,42 +1061,52 @@ function lbConnect() {
     LB.net = 'ok'; lbRefresh();
   }).catch(e => { LB.net = 'fail'; LB.netErr = (e && (e.code || e.message)) || ''; lbRefresh(); });
 }
-function lbRefresh() { if (SPEC >= 0) return; if (cur === 'game' && gmMode === 'lobby' && ['home', 'rooms', 'wait'].indexOf(LB.screen) >= 0) lbRender(); }
-function lbRooms(v) {
-  LB.rooms = Array.from({ length: ROOM_N }, (_, i) => i).map(i => {
-    const r = v[i] || {}, mm = r.m || {};
-    const m = Object.keys(mm).map(u => ({ uid: u, nick: mm[u].n, ready: !!mm[u].r, t: mm[u].t || 0, me: u === LB.uid })).sort((a, b) => a.t - b.t || (a.nick < b.nick ? -1 : 1));
-    return { m: m, st: r.st === 'play' ? 'playing' : 'open', start: r.start || null, cap: capOf(i) };
-  });
-  lbOnRooms();
+function lbRefresh() { if (SPEC) return; if (gmMode === 'lobby' && ['home', 'rooms', 'wait'].indexOf(LB.screen) >= 0) lbRender(); }
+function lbParse(code, r) {
+  r = r || {}; const mm = r.m || {};
+  const m = Object.keys(mm).map(u => ({ uid: u, nick: mm[u].n, t: mm[u].t || 0, me: u === LB.uid })).sort((a, b) => a.t - b.t || (a.nick < b.nick ? -1 : 1));
+  return { code: code, m: m, st: r.st === 'play' ? 'playing' : 'open', start: r.start || null, cap: +r.cap === 3 ? 3 : 4, t: r.t || 0 };
 }
+function lbRooms(v) { const o = {}; Object.keys(v).forEach(c => { o[c] = lbParse(c, v[c]); }); LB.rooms = o; lbOnRooms(); }
+const lbR = c => LB.rooms[c] || lbParse(c, null);
+const lbFresh = r => Date.now() - (r.t || 0) < ROOM_TTL;
+function lbStopNet() { gmStopLoop(); if (gm.net && gm.net.off) { try { gm.net.off(); } catch (e) { } } gm.net = null; }
 function lbSpecStart(R) {
-  const st = R.start; gmMode = 'play'; $('#gLobby').hidden = true; $('#gCard').hidden = false;
+  const st = R.start; lbStopNet(); gmMode = 'play'; $('#gLobby').hidden = true; $('#gCard').hidden = false;
   gmNew(st.names, st.seed);
   const n = gm.net = { room: SPEC, gid: st.gid, me: -1, seq: 0, q: [], busy: 0, off: null, t0: parseInt(st.gid, 36) || Date.now() };
   n.off = FB.onChildAdded(FB.ref('ev/' + SPEC + '/' + st.gid), snap => { n.q.push({ k: +snap.key, v: snap.val() }); n.q.sort((a, b) => a.k - b.k); });
   gmRender(); gmStartLoop(); gmStart();
 }
 function lbSpecCheck() {
-  const R = LB.rooms[SPEC];
+  const R = lbR(SPEC);
   if (gmMode === 'play' && gm.net) {
-    if (!R.start || R.start.gid !== gm.net.gid) { gmStopLoop(); try { gm.net.off(); } catch (e) { } gm.net = null; gmMode = 'lobby'; $('#gCard').hidden = true; $('#gLobby').hidden = false; lbRender(); lbSpecCheck(); }
+    if (!R.start || R.start.gid !== gm.net.gid) { lbStopNet(); gmMode = 'lobby'; $('#gCard').hidden = true; $('#gLobby').hidden = false; lbRender(); lbSpecCheck(); }
     return;
   }
   if (R.st === 'playing' && R.start) { lbSpecStart(R); return; }
   const el = $('#specMsg'); if (el) el.textContent = R.m.length ? R.m.map(x => x.nick).join(', ') + ' 님이 대기 중이에요. 게임이 시작되면 자동으로 보여요.' : '아직 아무도 없어요. 게임이 시작되면 자동으로 보여요.';
 }
+function lbArm(code) { try { FB.onDisconnect(FB.ref('rooms/' + code + '/m/' + LB.uid)).remove(); } catch (e) { } }
+function lbToWait() {
+  lbStopNet(); if ($('#gStage').classList.contains('full')) gmFs(false);
+  gmMode = 'lobby'; gm.online = false; gm.phase = 'wait';
+  $('#gCard').hidden = true; $('#gLobby').hidden = false; LB.screen = 'wait'; LB.err = ''; lbArm(LB.room); lbRender();
+}
 function lbOnRooms() {
-  if (SPEC >= 0) { lbSpecCheck(); return; }
+  if (SPEC) { lbSpecCheck(); return; }
   if (gmMode === 'play' && gm.net) {
-    const R = LB.rooms[gm.net.room];
-    if (!R.start || R.start.gid !== gm.net.gid) { lbHome('선생님이 방을 초기화했어요.'); return; }
+    const R = lbR(gm.net.room);
     if (!R.m.some(x => x.me)) { lbHome('방에서 나오게 되었어요.'); return; }
+    if (!R.start || R.start.gid !== gm.net.gid) {
+      if (R.st === 'playing' && R.start) { if (R.start.names.indexOf(LB.me) >= 0) lbBegin(R); else lbHome('새 판이 시작됐는데 명단에 없어요.'); }
+      else lbToWait();   /* [이 방에서 한 판 더] → 다 같이 대기실로 */
+    }
     return;
   }
-  if (LB.screen === 'wait' && LB.room >= 0) {
-    const R = LB.rooms[LB.room];
-    if (!R.m.some(x => x.me)) { LB.room = -1; LB.screen = 'rooms'; LB.err = '방에서 나오게 되었어요 (선생님이 내보냈거나 방이 초기화됐어요).'; lbRender(); return; }
+  if (LB.screen === 'wait' && LB.room) {
+    const R = lbR(LB.room);
+    if (!R.m.some(x => x.me)) { LB.room = ''; LB.screen = 'rooms'; LB.err = '방에서 나오게 되었어요 (방장이 내보냈거나 방이 없어졌어요).'; lbRender(); return; }
     if (R.st === 'playing' && R.start) {
       if (R.start.names.indexOf(LB.me) >= 0) { lbBegin(R); return; }
       lbLeaveRoom(); LB.screen = 'rooms'; LB.err = '그 방은 이미 게임이 시작됐어요.'; lbRender(); return;
@@ -1083,17 +1116,29 @@ function lbOnRooms() {
 }
 function lbRankHtml() {
   const r = LB.rank.slice(0, 3), med = ['🥇', '🥈', '🥉'];
-  return '<div class="lb-rank"><h3>🏆 랭킹 TOP 3</h3>' + (r.length ? '<ol>' + r.map((x, i) => '<li><span>' + med[i] + '</span><b>' + x.nick + '</b><span>' + x.pts + '점</span></li>').join('') + '</ol>' : '<p class="muted">' + (LB.net === 'ok' ? '아직 기록이 없어요.' : LB.net === 'fail' ? '서버에 연결되면 보여요.' : '불러오는 중…') + '</p>') + '</div>';
+  return '<div class="lb-rank"><h3>🏆 랭킹 TOP 3</h3>' + (r.length ? '<ol>' + r.map((x, i) => '<li><span>' + med[i] + '</span><b>' + lbEsc(x.nick) + '</b><span>' + x.pts + '점</span></li>').join('') + '</ol>' : '<p class="muted">' + (LB.net === 'ok' ? '아직 기록이 없어요.' : LB.net === 'fail' ? '서버에 연결되면 보여요.' : '불러오는 중…') + '</p>') + '</div>';
 }
+function lbJoinUrl(code) { return location.origin + location.pathname + '?room=' + code; }
+function lbQrSrc(code) {
+  if (LB.qr[code]) return LB.qr[code];
+  if (typeof QRCode === 'undefined') return '';
+  try {
+    const d = document.createElement('div'); new QRCode(d, { text: lbJoinUrl(code), width: 360, height: 360, correctLevel: QRCode.CorrectLevel.M });
+    const c = d.querySelector('canvas'); LB.qr[code] = c ? c.toDataURL() : ((d.querySelector('img') || {}).src || '');
+  } catch (e) { return ''; }
+  return LB.qr[code];
+}
+const capChips = (sel, dis, act) => '<span class="lb-capsw">' + [3, 4].map(c => '<button type="button" class="' + (sel === c ? 'on' : '') + (c === 4 ? ' c4' : '') + '" data-lb="' + act + '" data-c="' + c + '"' + (dis(c) ? ' disabled' : '') + '>' + c + '인용</button>').join('') + '</span>';
 function lbRender() {
   const el2 = $('#gLobby'); if (!el2) return;
-  if (SPEC >= 0) { el2.innerHTML = '<h2>👁 ' + (SPEC + 1) + '번 방 관전</h2><p class="lb-sub" id="specMsg">연결하는 중…</p>'; if (LB.net === 'ok') lbSpecCheck(); return; }
+  if (SPEC) { el2.innerHTML = '<h2>👁 ' + SPEC + '번 방 관전</h2><p class="lb-sub" id="specMsg">연결하는 중…</p>'; if (LB.net === 'ok') lbSpecCheck(); return; }
   let h = '';
-  const err = LB.err ? '<p class="lb-err">' + LB.err + '</p>' : '';
+  const err = LB.err ? '<p class="lb-err">' + lbEsc(LB.err) + '</p>' : '';
   if (LB.screen === 'home') {
-    const st = LB.net === 'ok' ? '' : LB.net === 'fail' ? (LB.netErr === 'Firebase 설정이 비어 있어요' ? '<p class="lb-hint">ℹ️ 아직 서버(Firebase)가 연결되지 않아서 지금은 연습 모드만 쓸 수 있어요.</p>' : '<p class="lb-err">⚠️ 서버에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' + (LB.netErr ? ' (' + LB.netErr + ')' : '') + '</p>') : '<p class="lb-hint">서버에 연결하는 중…</p>';
+    const st = LB.net === 'ok' ? '' : LB.net === 'fail' ? '<p class="lb-err">⚠️ 서버에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' + (LB.netErr ? ' (' + lbEsc(LB.netErr) + ')' : '') + '</p>' : '<p class="lb-hint">서버에 연결하는 중…</p>';
     h = '<h2>🍠 무리구마 대결</h2><p class="lb-sub">무리함수 식을 만들어 고구마를 날리고, 친구를 맞혀서 끝까지 살아남아요!</p>' + st + err +
-      '<div class="lb-big"><button type="button" class="btn lb-b" data-lb="enter"' + (LB.net === 'ok' ? '' : ' disabled') + '>🎮 대결 입장</button></div>' +
+      '<div class="lb-big"><button type="button" class="btn lb-b" data-lb="enter"' + (LB.net === 'ok' ? '' : ' disabled') + '>' + (LB.want ? '🎮 ' + LB.want + '번 방 들어가기' : '🎮 대결 입장') + '</button></div>' +
+      (LB.want ? '<p class="lb-hint" style="margin:-6px 0 14px">QR로 들어왔어요. 닉네임만 고르면 ' + LB.want + '번 방으로 바로 들어가요.</p>' : '') +
       '<div class="lb-prac"><span class="lb-hint">🧪 연습 모드 (한 기기에서 돌아가며 해요)</span>' + [2, 3, 4].map(n => '<button type="button" class="btn sm alt" data-lb="practice" data-n="' + n + '">' + n + '인</button>').join('') + '</div>' + lbRankHtml();
   } else if (LB.screen === 'nick') {
     h = '<h2>닉네임 고르기</h2><p class="lb-sub">진짜 이름 대신 재미있는 닉네임을 골라요. 게임 속 이름으로 쓰여요.</p>' +
@@ -1104,17 +1149,29 @@ function lbRender() {
       '<label class="lb-pin">번호 (1~100) <input id="lbNum" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="1~100" value="' + LB.num + '"></label>' +
       '<label class="lb-pin">나만의 비밀번호 <input id="lbPin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"></label>' +
       '<p class="lb-hint">번호는 같은 닉네임인 친구와 겹치지 않게 1~100 중에 골라요. 비밀번호는 숫자 4자리예요. 처음 쓰는 닉네임이면 이 비밀번호로 등록되고, 다시 들어올 때 같은 것을 입력해요.</p>' +
-      '<p class="lb-err" id="lbErr">' + LB.err + '</p>' +
+      '<p class="lb-err" id="lbErr">' + lbEsc(LB.err) + '</p>' +
       '<div class="lb-row"><button type="button" class="btn alt" data-lb="home">← 뒤로</button><button type="button" class="btn" data-lb="go" id="lbGo">입장하기</button></div>';
   } else if (LB.screen === 'rooms') {
-    h = '<h2>방 고르기</h2><p class="lb-sub">내 닉네임: <b>' + LB.me + '</b> · 방마다 3인용, 4인용이 있어요.</p>' + err + '<div class="lb-rooms">' +
-      LB.rooms.map((r, i) => { const full = r.m.length >= r.cap, pl = r.st === 'playing'; return '<button type="button" class="lb-room' + (!full && !pl ? ' open' : '') + '" data-lb="room" data-i="' + i + '"' + (full || pl ? ' disabled' : '') + '><b>' + (i + 1) + '번 방<span class="lb-cap' + (r.cap === 4 ? ' c4' : '') + '">' + r.cap + '인용</span></b><span>👤 ' + r.m.length + '/' + r.cap + '</span><em>' + (pl ? '게임 중' : full ? '가득 참' : '대기 중') + '</em></button>'; }).join('') +
-      '</div><div class="lb-row"><button type="button" class="btn alt" data-lb="home">← 처음으로</button></div>';
+    const open = Object.values(LB.rooms).filter(r => r.m.length && r.st === 'open' && lbFresh(r) && r.m.length < r.cap).sort((a, b) => b.t - a.t).slice(0, 12);
+    h = '<h2>방 만들기 · 들어가기</h2><p class="lb-sub">내 닉네임: <b>' + lbEsc(LB.me) + '</b></p>' + err +
+      '<div class="lb-two">' +
+      '<div class="lb-box"><h3>➕ 방 만들기</h3><p class="lb-hint">내가 방장이 돼요. 방 코드와 QR이 나오면 친구에게 보여 줘요.</p>' +
+      '<div class="lb-row" style="align-items:center">' + capChips(LB.cap, () => false, 'cap0') + '</div>' +
+      '<div class="lb-row"><button type="button" class="btn lb-b" data-lb="create"' + (LB.busy ? ' disabled' : '') + '>➕ ' + LB.cap + '인용 방 만들기</button></div></div>' +
+      '<div class="lb-box"><h3>🔑 방 코드로 들어가기</h3><p class="lb-hint">친구 화면의 QR을 휴대폰 카메라로 찍으면 바로 들어가요. 노트북이면 4자리 코드를 입력해요.</p>' +
+      '<div class="lb-row" style="align-items:center"><input id="lbCode" class="lb-codein" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="방 코드"><button type="button" class="btn" data-lb="joincode"' + (LB.busy ? ' disabled' : '') + '>들어가기</button></div></div>' +
+      '</div>' +
+      (open.length ? '<h3 style="margin-top:16px">🚪 지금 열려 있는 방</h3><div class="lb-rooms">' + open.map(r => '<button type="button" class="lb-room open" data-lb="room" data-c="' + r.code + '"><b>' + r.code + '<span class="lb-cap' + (r.cap === 4 ? ' c4' : '') + '">' + r.cap + '인용</span></b><span>👑 ' + lbEsc(r.m[0].nick) + '</span><em>👤 ' + r.m.length + '/' + r.cap + '</em></button>').join('') + '</div>' : '') +
+      '<div class="lb-row"><button type="button" class="btn alt" data-lb="home">← 처음으로</button></div>';
   } else if (LB.screen === 'wait') {
-    const R = LB.rooms[LB.room], me = R.m.filter(x => x.me)[0], all = R.m.length >= 2 && R.m.every(x => x.ready);
-    h = '<h2>' + (LB.room + 1) + '번 방 대기실 <span class="lb-cap' + (R.cap === 4 ? ' c4' : '') + '">' + R.cap + '인용</span></h2><div class="lb-slots">' + Array.from({ length: Math.max(R.cap, R.m.length) }, (_, i) => i).map(i => { const m = R.m[i]; return m ? '<div class="lb-slot' + (m.ready ? ' ready' : '') + '"><b>' + m.nick + (m.me ? '<span class="me">나</span>' : '') + '</b><span>' + (m.ready ? '✅ 준비완료' : '⏳ 준비 중') + '</span></div>' : '<div class="lb-slot empty">빈자리</div>'; }).join('') + '</div>' +
-      '<div class="lb-state' + (all ? ' go' : '') + '">' + (R.m.length < 2 ? '친구를 기다리고 있어요 (2~' + R.cap + '명이 모여야 해요)' : all ? '모두 준비완료! 선생님이 시작을 허용하면 게임이 시작돼요 ⏳' : '준비가 되면 [준비완료]를 눌러요') + '</div>' +
-      '<div class="lb-row"><button type="button" class="btn" data-lb="ready">' + (me && me.ready ? '준비 취소' : '✅ 준비완료') + '</button><button type="button" class="btn alt" data-lb="leave">방 나가기</button></div>';
+    const R = lbR(LB.room), host = R.m[0], amHost = !!(host && host.me), src = lbQrSrc(R.code);
+    h = '<div class="lb-wait"><div class="lb-qrbox">' + (src ? '<img src="' + src + '" alt="방 입장 QR">' : '<div class="lb-noqr">QR을 불러오지 못했어요<br>코드를 알려 주세요</div>') +
+      '<div class="lb-code"><small>방 코드</small>' + R.code + '</div><p class="lb-hint">카메라로 QR을 찍거나<br>[대결 입장] → 코드 입력</p></div>' +
+      '<div class="lb-wmain"><h2>' + R.code + '번 방 대기실 <span class="lb-cap' + (R.cap === 4 ? ' c4' : '') + '">' + R.cap + '인용</span></h2>' +
+      (amHost ? '<div class="lb-row" style="align-items:center;margin:4px 0 0"><span class="lb-hint">인원</span>' + capChips(R.cap, c => R.m.length > c, 'cap') + '</div>' : '') +
+      '<div class="lb-slots">' + Array.from({ length: Math.max(R.cap, R.m.length) }, (_, i) => i).map(i => { const m = R.m[i]; return m ? '<div class="lb-slot ready"><b>' + (i === 0 ? '👑 ' : '') + lbEsc(m.nick) + (m.me ? '<span class="me">나</span>' : '') + '</b><span>' + (i === 0 ? '방장' : '입장 완료') + '</span>' + (amHost && !m.me ? '<button type="button" class="btn xs alt" data-lb="kick" data-u="' + m.uid + '">내보내기</button>' : '') + '</div>' : '<div class="lb-slot empty">빈자리</div>'; }).join('') + '</div>' +
+      '<div class="lb-state' + (R.m.length >= 2 ? ' go' : '') + '">' + (R.m.length < 2 ? '친구를 기다리고 있어요 — QR을 보여 주거나 코드 <b>' + R.code + '</b> 를 알려 줘요 (2~' + R.cap + '명)' : amHost ? R.m.length + '명이 모였어요! 다 모이면 [게임 시작]을 눌러요' : '👑 ' + lbEsc(host.nick) + '(방장)이 시작하면 게임이 시작돼요 ⏳') + '</div>' +
+      '<div class="lb-row">' + (amHost ? '<button type="button" class="btn lb-b" data-lb="start"' + (R.m.length >= 2 ? '' : ' disabled') + '>🎲 게임 시작 (' + R.m.length + '명)</button>' : '') + '<button type="button" class="btn alt" data-lb="leave">방 나가기</button></div></div></div>';
   }
   el2.innerHTML = h;
   if (LB.screen === 'nick') lbPrev();
@@ -1122,24 +1179,52 @@ function lbRender() {
 async function lbPrev() {
   const pv = $('#lbPrev'); if (!pv) return; const n = lbNick(); pv.textContent = n;
   if (!FB || !(+LB.num >= 1 && +LB.num <= 100)) return; const tok = ++LB.pvTok;
-  try { const s = await FB.get(FB.ref('users/' + n)); if (tok === LB.pvTok && s.exists() && $('#lbPrev')) $('#lbPrev').innerHTML = n + '<small>이미 쓰고 있는 닉네임이에요 · 번호가 맞으면 입장해요</small>'; } catch (e) { }
+  try { const s = await FB.get(FB.ref('users/' + n)); if (tok === LB.pvTok && s.exists() && $('#lbPrev')) $('#lbPrev').innerHTML = lbEsc(n) + '<small>이미 쓰고 있는 닉네임이에요 · 번호가 맞으면 입장해요</small>'; } catch (e) { }
 }
-function lbMaybeFree(i) { if (!FB) return; FB.get(FB.ref('rooms/' + i + '/m')).then(s => { if (!s.exists()) FB.remove(FB.ref('rooms/' + i)); }).catch(() => { }); }
+function lbMaybeFree(c) { if (!FB) return; FB.get(FB.ref('rooms/' + c + '/m')).then(s => { if (!s.exists()) FB.update(FB.root, { ['rooms/' + c]: null, ['ev/' + c]: null, ['res/' + c]: null }); }).catch(() => { }); }
 function lbLeaveRoom() {
-  const i = LB.room;
-  if (i >= 0 && FB && LB.uid) { const mr = FB.ref('rooms/' + i + '/m/' + LB.uid); try { FB.onDisconnect(mr).cancel(); } catch (e) { } FB.remove(mr).then(() => lbMaybeFree(i)).catch(() => { }); }
-  LB.room = -1;
+  const c = LB.room;
+  if (c && FB && LB.uid) { const mr = FB.ref('rooms/' + c + '/m/' + LB.uid); try { FB.onDisconnect(mr).cancel(); } catch (e) { } FB.remove(mr).then(() => lbMaybeFree(c)).catch(() => { }); }
+  LB.room = '';
 }
-async function lbJoin(i) {
-  const R = LB.rooms[i], cap = R.cap; if (!FB || R.st !== 'open' || R.m.length >= cap) return;
-  if (LB.rooms.some(r => r.m.some(x => x.nick === LB.me && !x.me))) { LB.err = '이 닉네임은 다른 기기에서 접속 중이에요.'; lbRender(); return; }
-  LB.err = '';
+function lbDupNick() { return Object.values(LB.rooms).some(r => lbFresh(r) && r.m.some(x => x.nick === LB.me && !x.me)); }
+async function lbCreate() {
+  if (!FB || LB.busy) return;
+  if (lbDupNick()) { LB.err = '이 닉네임은 다른 기기에서 접속 중이에요.'; lbRender(); return; }
+  LB.busy = 1; LB.err = ''; lbRender();
   try {
-    const res = await FB.runTransaction(FB.ref('rooms/' + i + '/m'), c => { c = c || {}; if (!c[LB.uid] && Object.keys(c).length >= cap) return; c[LB.uid] = { n: LB.me, r: false, t: Date.now() }; return c; });
-    if (!res.committed) { LB.err = '방이 가득 찼어요.'; lbRender(); return; }
-    try { FB.onDisconnect(FB.ref('rooms/' + i + '/m/' + LB.uid)).remove(); } catch (e) { }
-    LB.room = i; LB.screen = 'wait'; lbRender();
-  } catch (e) { LB.err = '입장하지 못했어요. 잠시 뒤에 다시 해 보세요.'; lbRender(); }
+    for (let k = 0; k < 15; k++) {
+      const code = String(1000 + lbRnd(9000)), now = Date.now();
+      const res = await FB.runTransaction(FB.ref('rooms/' + code), c => {
+        if (c && c.m && now - (c.t || 0) < ROOM_TTL) return;   /* 쓰고 있는 코드면 다른 코드로 */
+        return { t: now, cap: LB.cap, m: { [LB.uid]: { n: LB.me, t: now } } };
+      });
+      if (res.committed) {
+        FB.update(FB.root, { ['ev/' + code]: null, ['res/' + code]: null }).catch(() => { });
+        lbArm(code); LB.room = code; LB.screen = 'wait'; LB.busy = 0; lbRender(); return;
+      }
+    }
+    LB.err = '방을 만들지 못했어요. 다시 눌러 주세요.';
+  } catch (e) { LB.err = '방을 만들지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
+  LB.busy = 0; lbRender();
+}
+async function lbJoin(code) {
+  code = String(code || '').replace(/\D/g, '');
+  const bad = t => { LB.err = t; LB.busy = 0; LB.screen = 'rooms'; lbRender(); };
+  if (!FB) return;
+  if (!/^\d{4}$/.test(code)) return bad('방 코드 4자리를 입력해요.');
+  if (lbDupNick()) return bad('이 닉네임은 다른 기기에서 접속 중이에요.');
+  LB.busy = 1; LB.err = '';
+  try {
+    const R = lbParse(code, (await FB.get(FB.ref('rooms/' + code))).val());
+    if (!R.m.length || !lbFresh(R)) return bad(code + '번 방이 없어요. 코드를 다시 확인해요.');
+    const mine = R.m.some(x => x.me);
+    if (R.st !== 'open' && !mine) return bad(code + '번 방은 이미 게임이 시작됐어요.');
+    if (R.m.length >= R.cap && !mine) return bad(code + '번 방이 가득 찼어요 (' + R.cap + '인용).');
+    const res = await FB.runTransaction(FB.ref('rooms/' + code + '/m'), c => { if (c == null) return; if (!c[LB.uid] && Object.keys(c).length >= R.cap) return; c[LB.uid] = { n: LB.me, t: (c[LB.uid] && c[LB.uid].t) || Date.now() }; return c; });
+    if (!res.committed) return bad(code + '번 방에 들어가지 못했어요 (가득 찼거나 없어졌어요).');
+    lbArm(code); LB.room = code; LB.screen = 'wait'; LB.busy = 0; lbRender();
+  } catch (e) { bad('들어가지 못했어요. 잠시 뒤에 다시 해 보세요.'); }
 }
 async function lbLogin() {
   const pin = ($('#lbPin') || {}).value || '', nm = +(($('#lbNum') || {}).value || 0), er = $('#lbErr'), go = $('#lbGo');
@@ -1153,24 +1238,36 @@ async function lbLogin() {
     const h = await lbSha(n + ':' + pin), ur = FB.ref('users/' + n), s = await FB.get(ur);
     if (s.exists()) { if (s.val().h !== h) return bad('이 닉네임의 비밀번호가 달라요.'); }
     else await FB.set(ur, { h: h, t: Date.now() });
-    LB.me = n; LB.err = ''; LB.screen = 'rooms'; lbRender();
+    LB.me = n; LB.err = ''; LB.screen = 'rooms';
+    if (LB.want) { const w = LB.want; LB.want = ''; try { history.replaceState(null, '', location.pathname); } catch (e) { } lbRender(); lbJoin(w); return; }
+    lbRender();
   } catch (e) { bad('서버와 통신하지 못했어요. 다시 해 보세요.'); }
 }
+function lbStart() {
+  const c = LB.room, R = lbR(c);
+  if (!FB || R.st !== 'open' || R.m.length < 2 || !R.m[0].me) return;
+  FB.update(FB.root, { ['ev/' + c]: null, ['res/' + c]: null, ['rooms/' + c + '/st']: 'play', ['rooms/' + c + '/t']: Date.now(),
+    ['rooms/' + c + '/start']: { seed: Math.floor(Math.random() * 2147483646) + 1, names: R.m.map(x => x.nick), gid: Date.now().toString(36) } }).catch(() => { LB.err = '시작하지 못했어요. 다시 눌러 주세요.'; lbRender(); });
+}
+function lbAgain() {   /* 게임이 끝난 뒤 같은 방 친구들과 대기실로 돌아가요 */
+  const n = gm.net; if (!n || !FB || n.me < 0) return;
+  FB.runTransaction(FB.ref('rooms/' + n.room), r => { if (!r || !r.start || r.start.gid !== n.gid) return; r.st = null; r.start = null; r.t = Date.now(); return r; }).catch(() => { });
+}
 function lbBegin(R) {
-  const st = R.start, i = LB.room;
-  try { FB.onDisconnect(FB.ref('rooms/' + i + '/m/' + LB.uid)).cancel(); } catch (e) { }
+  const st = R.start, c = R.code;
+  lbStopNet();
+  try { FB.onDisconnect(FB.ref('rooms/' + c + '/m/' + LB.uid)).cancel(); } catch (e) { }
   gmMode = 'play'; $('#gLobby').hidden = true; $('#gCard').hidden = false;
   gmNew(st.names, st.seed);
-  const n = gm.net = { room: i, gid: st.gid, me: st.names.indexOf(LB.me), seq: 0, q: [], busy: 0, off: null };
-  n.off = FB.onChildAdded(FB.ref('ev/' + i + '/' + st.gid), snap => { n.q.push({ k: +snap.key, v: snap.val() }); n.q.sort((a, b) => a.k - b.k); });
+  const n = gm.net = { room: c, gid: st.gid, me: st.names.indexOf(LB.me), seq: 0, q: [], busy: 0, off: null };
+  n.off = FB.onChildAdded(FB.ref('ev/' + c + '/' + st.gid), snap => { n.q.push({ k: +snap.key, v: snap.val() }); n.q.sort((a, b) => a.k - b.k); });
   gmRender(); gmStartLoop(); gmStart();
 }
 function lbShowGame() { gmMode = 'play'; $('#gLobby').hidden = true; $('#gCard').hidden = false; }
 function lbHome(msg) {
-  gmStopLoop(); if ($('#gStage').classList.contains('full')) gmFs(false);
-  if (gm.net && gm.net.off) { try { gm.net.off(); } catch (e) { } }
-  gm.net = null; lbLeaveRoom(); gmMode = 'lobby'; gm.online = false; gm.phase = 'wait';
-  $('#gCard').hidden = true; $('#gLobby').hidden = false; LB.screen = 'home'; LB.err = typeof msg === 'string' ? msg : ''; lbRender();
+  if ($('#gStage').classList.contains('full')) gmFs(false);
+  lbStopNet(); lbLeaveRoom(); gmMode = 'lobby'; gm.online = false; gm.phase = 'wait';
+  $('#gCard').hidden = true; $('#gLobby').hidden = false; LB.screen = LB.me ? 'rooms' : 'home'; LB.err = typeof msg === 'string' ? msg : ''; lbRender();
 }
 function lbPlay(names, cnt) { lbShowGame(); gmNew(names, null, cnt); gmStartLoop(); if (names) gmStart(); }
 /* 게임 진행: 모든 입력은 '이벤트'로 서버에 쌓이고, 모든 기기가 같은 순서로 똑같이 실행해요 */
@@ -1216,8 +1313,14 @@ $('#tab-game').addEventListener('click', e => {
   else if (a === 'home') lbHome();
   else if (a === 'rand') { LB.pa = lbRnd(NICK_A.length); LB.pn = lbRnd(NICK_N.length); LB.num = String(1 + lbRnd(100)); lbRender(); }
   else if (a === 'go') lbLogin();
-  else if (a === 'room') lbJoin(+b.dataset.i);
-  else if (a === 'ready') { const m = LB.rooms[LB.room].m.filter(x => x.me)[0]; if (m && FB) FB.set(FB.ref('rooms/' + LB.room + '/m/' + LB.uid + '/r'), !m.ready).catch(() => { }); }
+  else if (a === 'create') lbCreate();
+  else if (a === 'cap0') { LB.cap = +b.dataset.c; lbRender(); }
+  else if (a === 'joincode') lbJoin(($('#lbCode') || {}).value);
+  else if (a === 'room') lbJoin(b.dataset.c);
+  else if (a === 'cap') { const R = lbR(LB.room), c = +b.dataset.c; if (FB && R.m[0] && R.m[0].me && R.st === 'open' && R.m.length <= c) FB.set(FB.ref('rooms/' + LB.room + '/cap'), c).catch(() => { }); }
+  else if (a === 'kick') { const R = lbR(LB.room); if (FB && R.m[0] && R.m[0].me && R.st === 'open') FB.remove(FB.ref('rooms/' + LB.room + '/m/' + b.dataset.u)).catch(() => { }); }
+  else if (a === 'start') lbStart();
+  else if (a === 'again') lbAgain();
   else if (a === 'leave') { lbLeaveRoom(); LB.screen = 'rooms'; LB.err = ''; lbRender(); }
 });
 $('#tab-game').addEventListener('change', e => {
@@ -1225,7 +1328,8 @@ $('#tab-game').addEventListener('change', e => {
   else if (e.target.id === 'lbN') { LB.pn = +e.target.value; lbPrev(); }
 });
 $('#tab-game').addEventListener('input', e => { if (e.target.id === 'lbNum') { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3); LB.num = e.target.value; lbPrev(); const er = $('#lbErr'); if (er) er.textContent = ''; } if (e.target.id === 'lbPin') { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); const er = $('#lbErr'); if (er) er.textContent = ''; } });
-$('#tab-game').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lbPin') lbLogin(); });
+$('#tab-game').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lbPin') lbLogin(); if (e.key === 'Enter' && e.target.id === 'lbCode') lbJoin(e.target.value); });
+$('#tab-game').addEventListener('input', e => { if (e.target.id === 'lbCode') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
 lbConnect();
 function gmEnter() { if (gmMode === 'lobby') { lbRender(); return; } if (!gm.players.length) gmNew(); else gmRender(); gmStartLoop(); }
 function gmLeave() { gmStopLoop(); if ($('#gStage').classList.contains('full')) gmFs(false); }
