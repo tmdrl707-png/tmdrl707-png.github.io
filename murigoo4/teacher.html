@@ -102,7 +102,7 @@ button { font: inherit; color: inherit; }
     <div class="top">
       <div class="card">
         <h1 style="font-size:1.6rem">🍠 무리구마 대결 · 선생님 관리</h1>
-        <p class="muted">학생이 직접 방을 만들고(3인용/4인용), 친구들은 QR이나 4자리 방 코드로 들어가요. 방장이 [게임 시작]을 눌러요. 이 화면에서는 모든 방을 지켜보고, 관전하고, 내보내거나 방을 없앨 수 있어요.</p>
+        <p class="muted">학생이 직접 방을 만들고(3인용/4인용, ⚡ 동시에/🔁 차례대로), 친구들은 QR이나 4자리 방 코드로 들어가요. 방장이 [게임 시작]을 눌러요. 이 화면에서는 모든 방을 지켜보고, 관전하고, 내보내거나 방을 없앨 수 있어요.</p>
         <p class="muted" id="joinInfo" style="margin-top:6px"></p>
         <div class="toolbar">
           <button type="button" class="btn alt" id="oldAll">끝난·오래된 방 정리</button>
@@ -166,7 +166,7 @@ function render() {
   $('#roomCnt').textContent = list.length + '개';
   $('#rooms').innerHTML = list.map(r => {
     const pl = r.st === 'playing', old = Date.now() - r.t > ROOM_TTL;
-    const chip = (pl ? '<span class="chip play">게임 중</span>' : '<span class="chip wait">대기 중</span>') + '<span class="chip' + (r.cap === 4 ? ' play' : '') + '">' + r.cap + '인용</span>' + (old ? '<span class="chip" style="background:#ffd0d0">오래됨</span>' : '');
+    const chip = (pl ? '<span class="chip play">게임 중</span>' : '<span class="chip wait">대기 중</span>') + '<span class="chip' + (r.cap === 4 ? ' play' : '') + '">' + r.cap + '인용</span><span class="chip">' + (r.mode === 'turn' ? '🔁 차례대로' : '⚡ 동시에') + '</span>' + (old ? '<span class="chip" style="background:#ffd0d0">오래됨</span>' : '');
     const slots = Array.from({ length: Math.max(r.cap, r.m.length) }, (_, k) => k).map(k => { const m = r.m[k]; return m ? '<li class="rd"><b>' + (k === 0 ? '👑 ' : '') + esc(m.nick) + '</b><span>' + (pl ? '🎮' : '') + '</span><button type="button" class="btn red sm" data-a="kick" data-c="' + r.code + '" data-u="' + esc(m.uid) + '">내보내기</button></li>' : '<li class="empty">빈자리</li>'; }).join('');
     return '<div class="card room"><h3>' + r.code + '번 방 ' + chip + '<small class="muted" style="margin-left:auto;font-size:.8rem">' + ago(r.t) + '</small></h3><ul class="mem">' + slots + '</ul><div class="acts">' +
       '<button type="button" class="btn alt" data-a="spec" data-c="' + r.code + '">👁 관전</button>' +
@@ -200,7 +200,7 @@ function connect() {
       S.rooms = Object.keys(v).map(c => {
         const r = v[c] || {}, mm = r.m || {};
         const m = Object.keys(mm).map(u => ({ uid: u, nick: mm[u].n, t: mm[u].t || 0 })).sort((a, b) => a.t - b.t || (a.nick < b.nick ? -1 : 1));
-        return { code: c, m: m, st: r.st === 'play' ? 'playing' : 'open', cap: +r.cap === 3 ? 3 : 4, t: r.t || 0 };
+        return { code: c, m: m, st: r.st === 'play' ? 'playing' : 'open', cap: +r.cap === 3 ? 3 : 4, mode: r.mode === 'turn' ? 'turn' : 'sim', t: r.t || 0 };
       }).sort((a, b) => b.t - a.t);
       render();
     }, e => { S.net = 'fail'; S.err = e.code || ''; render(); });

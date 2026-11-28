@@ -339,39 +339,107 @@ body.spec .wrap { padding-top: 4px; }
 }
 @keyframes rotph { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
 @media (orientation: landscape) and (max-height: 540px) {
+  /* 휴대폰 가로: 왼쪽은 좌표평면(아무것도 겹치지 않게), 오른쪽 칸에 하트·조절창·안내 */
   body.ingame { overflow: hidden; }
   body.ingame .wrap > header { display: none; }
   body.ingame .gcard { padding: 0; border: 0; box-shadow: none; background: none; }
-  body.ingame .gstage, body.ingame .gstage.full { position: fixed; inset: 0; z-index: 50; background: #bfe3ff; display: flex; align-items: center; justify-content: center; width: auto; height: auto;
-    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
-  body.ingame .gbox, body.ingame .gstage.full .gbox { position: relative; width: min(100%, calc(100vh * 5 / 3)); width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 5 / 3)); }
-  body.ingame .gcv canvas { border: 0; border-radius: 0; }
-  body.ingame .gm-hud { position: absolute; top: 4px; left: 4px; right: 112px; z-index: 5; margin: 0; display: flex; flex-wrap: nowrap; gap: 4px; pointer-events: none; }
-  body.ingame .gpl, body.ingame .gm-hud.n4 .gpl { flex: 0 1 160px; min-width: 0; flex-direction: row; align-items: center; justify-content: flex-start; gap: 4px; padding: 1px 5px; border-width: 2px; border-radius: 9px; box-shadow: 1px 1px 0 var(--ink); opacity: .95; transform: none; }
-  body.ingame .gpl b { flex: 0 1 auto; min-width: 0; font-size: .7rem; padding: 0 4px; border-width: 1.5px; border-radius: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  body.ingame .gpl .hr { flex: none; max-width: none; flex-wrap: nowrap; }
-  body.ingame .gpl .hr i { font-size: .56rem; letter-spacing: 0; }
-  body.ingame .gpl.turn { background: #fff7c9; outline: 2px solid #ff5d8f; }
+  body.ingame .gstage, body.ingame .gstage.full { position: fixed; inset: 0; z-index: 50; background: #cfe9ff; display: block; width: auto; height: auto; overflow: hidden; padding: 0; }
+  body.ingame .gbox, body.ingame .gstage.full .gbox { --side: clamp(214px, 30vw, 272px); position: absolute; inset: 0; width: auto;
+    display: grid; grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "cv hud" "cv panel" "cv msg"; gap: 6px 8px;
+    padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); }
+  body.ingame .gcv { grid-area: cv; align-self: center; justify-self: center; width: min(100%, calc((100vh - 12px) * 5 / 3)); width: min(100%, calc((100dvh - 12px) * 5 / 3)); container-type: inline-size; }
+  body.ingame .gcv canvas { border: 2.5px solid var(--ink); border-radius: 10px; }
   body.ingame .gtools { top: 4px; right: 4px; gap: 3px; }
-  body.ingame .gfs { font-size: .68rem; padding: 0 6px; border-width: 2px; box-shadow: 1px 1px 0 var(--ink); }
-  body.ingame .gm-msg { position: absolute; top: auto; bottom: 46px; left: 50%; transform: translateX(-50%); z-index: 5; max-width: 92%; margin: 0; padding: 0 10px; font-size: .74rem; line-height: 1.6; background: rgba(255,255,255,.6); border-radius: 10px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
-  body.ingame .gm-msg:empty { display: none; }
-  body.ingame .gm-msg { transition: opacity .6s; }
-  body.ingame .gm-msg.fade { opacity: 0; }
-  body.ingame .gm-panel, body.ingame .gstage.full .gm-panel { position: absolute; left: 4px; right: 4px; bottom: 4px; z-index: 5; display: block; padding: 3px 6px; border-width: 2px; border-radius: 10px; background: rgba(255,247,226,.94); }
-  body.ingame .gm-panel .gp-row { margin: 0; gap: 4px 6px; flex-wrap: nowrap; justify-content: center; }
-  body.ingame .gm-panel .gp-who { font-size: .72rem; padding: 0 5px; border-width: 1.5px; white-space: nowrap; max-width: 7em; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
-  body.ingame .gm-panel .gp-hint { font-size: .78rem; white-space: nowrap; }
-  body.ingame .gp-f, body.ingame .gstage.full .gp-f { font-size: clamp(.62rem, 2.15cqw, .95rem); flex: 0 1 auto; }
-  body.ingame .gm-panel .stp .sv { height: 1.75em; width: 3em; min-width: 3em; }
-  body.ingame .gm-panel .opb { height: 1.75em; min-width: 1.75em; }
-  body.ingame .gl-cyc { white-space: nowrap; font-size: .7rem; padding: 1px 7px; flex: none; }
-  body.ingame .gm-panel .gtile { flex-direction: row; gap: 3px; min-width: 0; padding: 1px 7px; border-width: 2px; border-radius: 10px; box-shadow: 0 2px 0 var(--ink); margin-left: 0; flex: none; }
-  body.ingame .gm-panel .gtile .gt-ic { font-size: 16px; }
-  body.ingame .gm-panel .gtile .gt-nm { font-size: 10.5px; }
-  body.ingame .gm-panel .gfire { font-size: .8rem; padding: 2px 10px; border-width: 2px; box-shadow: 2px 2px 0 var(--ink); flex: none; }
-  body.ingame .gcv .gstart-c { font-size: 1.1rem; }
+  body.ingame .gfs { font-size: .8rem; line-height: 1.4; min-width: 26px; padding: 0 5px; border-width: 2px; box-shadow: 1px 1px 0 var(--ink); opacity: .85; }
+  body.ingame .gtools { top: 3px; right: 3px; }
+  body.ingame .gcv .gstart-c { font-size: 1.15rem; }
+  /* 하트 */
+  body.ingame .gm-hud, body.ingame .gstage.full .gm-hud { grid-area: hud; position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0; pointer-events: auto; }
+  body.ingame .gpl, body.ingame .gm-hud.n4 .gpl, body.ingame .gstage.full .gpl { flex: none; min-width: 0; flex-direction: row; align-items: center; justify-content: space-between; gap: 3px; padding: 1px 4px; border-width: 2px; border-radius: 8px; box-shadow: 1px 1px 0 var(--ink); opacity: 1; transform: none; }
+  body.ingame .gpl b { flex: 0 1 auto; min-width: 0; max-width: none; font-size: .66rem; padding: 0 4px; border-width: 1.5px; border-radius: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.ingame .gpl .hr { flex: none; max-width: none; flex-wrap: nowrap; }
+  body.ingame .gpl .hr i { font-size: .5rem; letter-spacing: 0; }
+  body.ingame .gpl.turn { background: #fff3b0; outline: 2px solid #ff8a3d; }
+  /* 조절창 */
+  body.ingame .gm-panel, body.ingame .gstage.full .gm-panel { grid-area: panel; position: static; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 0; overflow: hidden; padding: 6px 8px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fffdf7; container-type: normal; }
+  body.ingame .gm-panel[hidden] { display: none !important; }
+  .ph-who { display: flex; align-items: center; gap: 5px; font-size: .76rem; flex-wrap: nowrap; min-width: 0; }
+  .ph-who .gp-who { font-size: .76rem; padding: 0 6px; margin: 0; border-width: 1.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 8.5em; flex: 0 1 auto; }
+  .ph-who b { font-family: var(--font-d); font-weight: 400; color: #d6246e; font-size: .92rem; white-space: nowrap; }
+  .ph-who span:not(.gp-who) { white-space: nowrap; }
+  .ph-pos { margin-left: auto; color: var(--muted); font-size: .72rem; }
+  .ph-f { display: flex; justify-content: center; font-size: .86rem; padding: 2px 0; border-bottom: 2px dashed #d8d2e8; overflow: hidden; }
+  .ph-f .fx { gap: .22em; }
+  .ph-av { font-weight: bold; color: #d6246e; }
+  .ph-row { display: flex; align-items: center; gap: 5px; }
+  .ph-lb { font-family: var(--font-d); font-size: .82rem; min-width: 2.1em; }
+  .ph-b { font: inherit; font-size: .9rem; min-width: 34px; height: 32px; border: 2px solid var(--ink); border-radius: 9px; background: #ffe9a8; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; padding: 0 6px; flex: none; }
+  .ph-b:active { background: var(--yellow); transform: translateY(1px); }
+  .ph-b:disabled { opacity: .5; }
+  .ph-b.opb { margin: 0; min-width: 40px; font-size: 1.05rem; }
+  .ain.ph-in { flex: 1 1 auto; min-width: 0; width: 3em; height: 32px; font-size: 1rem; }
+  body.ingame .gl-cyc { margin-left: auto; white-space: nowrap; font-size: .76rem; padding: 4px 10px; flex: none; }
+  .ph-act { display: flex; gap: 6px; align-items: stretch; }
+  body.ingame .ph-act .gtile { flex: 1 1 0; min-width: 0; flex-direction: row; gap: 3px; padding: 2px 6px; border-width: 2px; border-radius: 10px; box-shadow: 0 2px 0 var(--ink); margin: 0; }
+  body.ingame .ph-act .gtile .gt-ic { font-size: 18px; }
+  body.ingame .ph-act .gtile .gt-nm { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.ingame .ph-act .gfire { flex: 1.15 1 0; min-width: 0; font-size: .98rem; padding: 6px 6px; border-width: 2.5px; box-shadow: 2px 2px 0 var(--ink); white-space: nowrap; }
+  .ph-wait { font-weight: bold; color: #1d1650; font-size: .82rem; text-align: center; padding: 6px 0; }
+  /* 안내 (아래 칸) */
+  body.ingame .gm-msg, body.ingame .gstage.full .gm-msg { grid-area: msg; position: static; transform: none; max-width: none; margin: 0; padding: 4px 8px; font-size: .7rem; line-height: 1.35; background: #fff; border: 2px solid var(--ink); border-radius: 10px; text-align: left; white-space: normal; text-shadow: none; pointer-events: auto;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 3.1em; }
+  body.ingame .gm-msg:empty { display: -webkit-box; }
 }
+@media (orientation: landscape) and (max-height: 340px) {
+  .ph-f { font-size: .78rem; } .ph-b { height: 28px; min-width: 30px; } .ain.ph-in { height: 28px; } .ph-who b { font-size: .84rem; }
+  body.ingame .gm-panel { gap: 4px; padding: 4px 6px; } body.ingame .gm-msg { -webkit-line-clamp: 2; min-height: 2.3em; }
+}
+/* 움직이기 · 동시 대결 */
+.ph-who { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.ph-who b { font-family: var(--font-d); font-weight: 400; color: #d6246e; }
+.ph-pos { margin-left: auto; color: var(--muted); font-size: .9em; }
+.ph-wait { font-weight: bold; color: #1d1650; text-align: center; padding: 6px 0; }
+.mv-row { display: flex; align-items: center; gap: 10px; max-width: 440px; margin: 0 auto; }
+.mv-b { font: inherit; font-size: 1.4rem; width: 62px; height: 46px; flex: none; border: 3px solid var(--ink); border-radius: 12px; background: #bfe6ff; box-shadow: 0 3px 0 var(--ink); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; color: var(--ink); }
+.mv-b:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); background: #8fd0ff; }
+.mv-mid { flex: 1; display: flex; flex-direction: column; gap: 5px; align-items: center; min-width: 0; }
+.mv-dots { display: flex; gap: 5px; }
+.mv-dots i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; }
+.mv-dots i.on { background: #3fc08a; }
+.mv-bar { width: 100%; height: 7px; border-radius: 4px; background: #e8e2f5; overflow: hidden; }
+.mv-bar i { display: block; height: 100%; width: 100%; background: #ff8a3d; }
+.mv-go { display: block; width: 100%; max-width: 440px; margin: 8px auto 0; font-size: 1.05rem; padding: 6px 10px; }
+.mv-hint { font-size: .8rem; color: var(--muted); text-align: center; margin-top: 4px; }
+.sim-st { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: .86rem; justify-content: center; }
+.sim-st i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); font-style: normal; font-size: 10px; line-height: 12px; text-align: center; font-weight: bold; }
+.sim-wait { text-align: center; font-size: .82rem; color: var(--muted); }
+.sim-wait .gp-who { font-size: .8rem; padding: 0 6px; }
+.gpl .gst { font-size: .85em; margin-right: 2px; }
+.gpl.fin { background: #e9fbef; }
+.lb-modesw { margin-left: 6px; }
+@media (orientation: landscape) and (max-height: 540px) {
+  body.ingame .mv-row { gap: 6px; }
+  body.ingame .mv-b { width: 50px; height: 42px; font-size: 1.2rem; }
+  body.ingame .mv-dots i { width: 11px; height: 11px; }
+  body.ingame .mv-go { margin-top: 2px; font-size: .92rem; padding: 5px 8px; }
+  body.ingame .mv-hint { font-size: .66rem; margin-top: 0; }
+  body.ingame .sim-st { font-size: .74rem; }
+  body.ingame .gpl .gst { font-size: .7rem; }
+}
+/* a 직접 입력 칸 (모든 화면) */
+.ain { font: inherit; text-align: center; border: 0; background: #fff; color: var(--ink); padding: 0 2px; outline: none; }
+.stp .ain { width: 3.4em; min-width: 3.4em; height: 2.1rem; font-size: 1.05rem; }
+.ain:focus { background: #fff8d2; box-shadow: inset 0 0 0 2px #ff8a3d; }
+.ain.bad { background: #ffd9e3; box-shadow: inset 0 0 0 2px #d6246e; }
+.ain[readonly] { color: var(--muted); }
+.ph-in { border: 2px solid var(--ink); border-radius: 9px; }
+.asg { border: 0; border-right: 2px solid var(--ink); background: #ffe9a8; font: inherit; font-weight: bold; padding: 0 6px; cursor: pointer; touch-action: manipulation; }
+.asg:disabled { opacity: .5; cursor: default; }
+.gm-msg.warn { background: #ffe1d6; color: #8a1f10; font-weight: bold; border-radius: 10px; padding: 2px 10px; border: 2px solid #c0392b; }
+.gpl.me { outline: 3px solid #ff5d8f; outline-offset: 1px; }
+.gpl b .meb { font-style: normal; font-size: .75em; background: #ff5d8f; color: #fff; border-radius: 6px; padding: 0 4px; margin-right: 3px; vertical-align: 1px; }
+.gtile.nudge { animation: gnudge .5s ease-in-out 2; background: #ffd23f; box-shadow: 0 0 0 4px #ff5d8f; }
+@keyframes gnudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px) rotate(-4deg); } 75% { transform: translateX(5px) rotate(4deg); } }
 </style>
 </head>
 <body>
@@ -474,6 +542,7 @@ const GKIDS = [
   { name: '별이', col: '#7cb8ff', shirt: '#7cb8ff', hair: '#5b3a8c', kind: 'pony' }
 ];
 const GMAXP = 4;   /* 한 판 최대 인원 */
+const GMOVE = 5;   /* 한 번에 움직일 수 있는 걸음 수 */
 const CAP_DEF = 4;   /* 방 만들 때 기본 인원 (방장이 3인용/4인용 선택) */
 const GLIVES = 5, GV0 = 22, GGRAV = 28, GHIT = 1.0, GDT = 1 / 120;
 const GK = 0.68, GFOOT = 0.68, GX = 20, GY = 12, GAMAX = 9, GLEN = 8, GRATE = 0.55;   /* GRATE: 무리구마 날아가는 화면 속도(1 = 원래 속도) */   /* 캐릭터 크기 배율, 발~몸 높이, 좌표 범위 ±GX, ±GY */
@@ -482,7 +551,12 @@ let gmRs = 1;
 const gmR = () => { gmRs = (gmRs + 0x6D2B79F5) | 0; let t = Math.imul(gmRs ^ (gmRs >>> 15), 1 | gmRs); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };   /* 같은 씨앗이면 모든 기기에서 같은 값이 나와요 */
 function gmSeed(n) { gmRs = (n | 0) || 1; }
 const gmRnd = n => Math.floor(gmR() * n);
-function gmMine() { return !gm.net || gm.turn === gm.net.me; }
+function gmMine() {   /* 지금 이 기기에서 조작할 수 있나요? */
+  if (gm.step === 'sent' || gm.step === 'mvsend') return false;
+  if (gm.mode === 'sim') { const n = gm.net; if (!n || n.me < 0) return false; const P = gm.players[n.me]; return !!(P && P.alive && P.st !== 'done'); }
+  return !gm.net || gm.turn === gm.net.me;
+}
+const gmBusyNet = () => !!(gm.net && (gm.net.catch || gm.net.q.length));   /* 밀린 장면을 따라잡는 중이면 저절로 하는 행동을 멈춰요 */
 
 /* ----- 세계 만들기: 굴곡진 땅(정수점을 지나는 곡선)과 구름 ----- */
 function gmWorld() {
@@ -510,10 +584,11 @@ function gmFreeSpot(skip) {
   const pool = ok.length ? ok : gm.spots;
   return pool[gmRnd(pool.length)];
 }
-function gmNew(names, seed, cnt) {
+function gmNew(names, seed, cnt, mode) {
   gm.net = null;
   const nP = names ? names.length : Math.max(2, Math.min(GMAXP, cnt || gm.pn || 3)); if (!names) gm.pn = nP; gmSeed(seed != null ? seed : Math.floor(Math.random() * 2147483646) + 1);
   gmWorld();
+  gm.mode = names && mode !== 'turn' ? 'sim' : 'turn'; gm.tn = 0; gm.rn = 0; gm.fls = null; gm.step = 'wait'; gm.pl = null; gm.skipSent = -1; gm.toSent = -1; gm.flashT = 0;
   gm.online = !!names; gm.names = names || null; gm.idle = 0; gm.tidle = 0; gm.dead = []; gm.warnTxt = '';
   gm.players = GKIDS.map((k, i) => {
     const out = i >= nP;
@@ -525,19 +600,125 @@ function gmNew(names, seed, cnt) {
   gm.turn0 = gm.turn;
   gm.phase = 'wait'; gm.order = []; gm.rl = null; gm.fl = null; gm.item = null; gm.drawn = false; gm.lm = 1; gm.fx = []; gm.texts = []; gm.winner = -1; gm.shake = 0;
   for (let k = 0; k < 5; k++) gm.players.forEach((p, i) => { if (!p.out) gmEnsure(i); });   /* 시작할 때만 모두 맞힐 수 있는 자리로 맞춰요 */
-  gm.players.forEach(p => { p.pop = 1; });
+  gm.players.forEach(p => { p.pop = 1; p.dx = p.x; p.dy = p.y; p.st = 'move'; p.shot = null; });
   gm.v = { s: 1, a: 1, p: 0, q: 0 };
-  gm.msg = '게임 시작을 누르면 룰렛으로 순서를 정해요!';
+  gm.msg = gm.mode === 'sim' ? '⚡ 동시 대결: 다 같이 🚶 움직이고 → 🎯 조준해서 발사해요!' : '게임 시작을 누르면 룰렛으로 순서를 정해요!';
   gmRender();
 }
 /* ----- 순서 룰렛 ----- */
+function gmBuzz() {   /* 온라인에서 내 차례가 되면 휴대폰이 짧게 울려요 */
+  const n = gm.net; if (!n || n.me < 0 || gm.turn !== n.me || n.catch || n.q.length) return;
+  try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) { }
+}
+function gmStepStart() {   /* 행동 시작: 🚶 움직이기 → 🎯 조준·발사 */
+  const P = gm.players[gm.turn];
+  gm.step = 'move'; gm.mvLeft = GMOVE; gm.mvAny = false; gm.stepT = gm.t; gm.mvT = gm.t; gm.pl = P ? { x: P.x, y: P.y } : null;
+  gm.item = null; gm.drawn = false; gm.lm = 1; gm.v = { s: 1, a: 1, p: 0, q: 0 }; gm.idle = 0; gm.tidle = 0; gm.flashT = 0;
+}
 function gmBegin(order) {
-  gm.idle = 0; gm.tidle = 0;
-  gm.order = order.slice(); gm.rl = null; gm.turn = order[0]; gm.phase = 'aim'; gm.item = null; gm.drawn = false; gm.lm = 1;
+  gm.order = order.slice(); gm.rl = null; gm.turn = order[0]; gm.phase = 'aim';
   gm.players.forEach(p => { p.pop = 1; });
-  gm.v = { s: 1, a: 1, p: 0, q: 0 };
-  gm.msg = gm.players[gm.turn].k.name + ' 차례! 🎁 아이템을 뽑고 식을 만들어 무리구마를 날려요.';
+  gm.tn++; gmStepStart();
+  gm.msg = gm.players[gm.turn].k.name + ' 차례! 🚶 먼저 움직이고, 🎯 조준해서 발사해요.';
+  gmRender(); gmBuzz();
+}
+/* ----- 움직이기 ----- */
+function gmWalk(d) {
+  if (gm.phase !== 'aim' || !gmMine() || gm.step !== 'move' || !gm.pl) return;
+  gm.idle = 0;
+  if (gm.mvLeft <= 0) { gmFlash('👣 이번에는 더 움직일 수 없어요. 곧 조준 단계로 넘어가요!', 1.8); return; }
+  const nx = gm.pl.x + d;
+  if (nx < -GX + 2 || nx > GX - 2) { gmFlash('↔ 더 갈 수 없어요 (좌표평면 끝이에요)', 1.8); return; }
+  const ny = gm.g[nx];
+  if (gm.players.some((o, i) => i !== gm.turn && o.alive && o.x === nx && o.y === ny)) { gmFlash('🙅 친구가 서 있어서 지나갈 수 없어요', 1.8); return; }
+  gm.pl = { x: nx, y: ny }; gm.mvLeft--; gm.mvAny = true; gm.mvT = gm.t;
+  gmPanel();
+}
+function gmEndMove() {
+  if (gm.phase !== 'aim' || gm.step !== 'move' || !gmMine()) return;
+  const P = gm.players[gm.turn], pl = gm.pl || { x: P.x, y: P.y };
+  if (gm.net) { gm.step = 'mvsend'; netSend({ t: 'mv', p: gm.turn, r: gm.mode === 'sim' ? gm.rn : gm.tn, x: pl.x, y: pl.y }); gmPanel(); return; }
+  P.x = pl.x; P.y = pl.y; gmAimStep();
+}
+function gmAimStep() {
+  gm.step = 'aim'; gm.stepT = gm.t; gm.idle = 0;
+  gm.msg = (gm.mode === 'sim' ? '' : gm.players[gm.turn].k.name + ' ') + '🎯 조준 단계! 🎁 아이템을 뽑고, 식을 만들어 발사해요.';
   gmRender();
+}
+/* ----- 동시 대결: 라운드 ----- */
+function simOpen() {
+  gm.rn++; gm.phase = 'aim'; gm.rt = 0; gm.fls = null; gm.rd = [];
+  gm.players.forEach(p => { if (p.alive) { p.st = 'move'; p.shot = null; } else p.st = 'done'; });
+  const me = gm.net ? gm.net.me : -1; gm.turn = me >= 0 && gm.players[me].alive ? me : -1;
+  gmStepStart(); if (gm.turn < 0) gm.step = 'watch';
+  gm.msg = '⚡ ' + gm.rn + '라운드! 다 같이 🚶 움직이고 → 🎯 조준해서 발사해요. 모두 쏘면 함께 날아가요!';
+  gmRender();
+  if (gm.turn >= 0 && !gmBusyNet()) { try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) { } }
+}
+function simCount() { const live = gm.players.filter(p => p.alive); return { n: live.length, d: live.filter(p => p.st === 'done').length }; }
+function simApply(e) {
+  if (e.r !== gm.rn) return e.r < gm.rn;   /* 지난 라운드 것은 버리고, 다음 라운드 것은 기다려요 */
+  const me = gm.net ? gm.net.me : -1;
+  if (e.t === 'to') { gm.players.forEach(P => { if (P.alive && P.st !== 'done') { P.st = 'done'; P.shot = null; P.skips = (P.skips || 0) + 1; } }); }
+  else {
+    const P = gm.players[e.p]; if (!P || !P.alive || P.st === 'done') return true;
+    if (e.t === 'mv') { if (P.st === 'move') { P.x = e.x; P.y = e.y; P.st = 'aim'; if (e.p === me) gmAimStep(); } }
+    else if (e.t === 'fire') { P.shot = { s: e.s, a: e.a, lm: e.lm || 1, it: e.it || 'none', sh: e.sh || 0.5 }; P.st = 'done'; P.skips = 0; }
+    else if (e.t === 'skip') { P.st = 'done'; P.shot = null; P.skips = (P.skips || 0) + 1; }
+  }
+  if (me >= 0 && gm.players[me].st === 'done' && gm.step !== 'watch') gm.step = 'done';
+  const c = simCount();
+  if (c.d >= c.n) { simResolve(); return true; }
+  const waiting = gm.step === 'done' || gm.step === 'watch' || gm.step === 'sent' || !(me >= 0 && gm.players[me].alive);
+  if (waiting) gm.msg = '⏳ 발사 완료 ' + c.d + '/' + c.n + '명 — 모두 끝나면 다 같이 날아가요!';
+  gmHud(); if (waiting || e.p === me) gmPanel(); gmMsg();   /* 내가 누르는 중인 버튼이 다시 그려지지 않게, 기다리는 화면만 고쳐요 */
+  return true;
+}
+function simResolve() {   /* 모두 발사를 마치면: 같은 순간의 자리로 계산해서 다 같이 날아가요 */
+  gm.phase = 'fly'; gm.fls = []; gm.simEnd = 0; gm.rd = [];
+  gm.players.forEach((P, i) => {
+    if (!P.alive || !P.shot) return;
+    const sh = P.shot, id = sh.it, io = { len: GLEN * (sh.lm || 1), hit: id === 'big' ? GHIT * 2 : id === 'tiny' ? GHIT * 0.5 : GHIT, shatter: false, loop: id === 'loop', tri: id === 'tri', wave: id === 'wave', shAt: sh.sh };
+    const res = gmSimulate(i, sh.s, sh.a, io);
+    gm.fls.push({ si: i, dmg: io.hit > GHIT ? 2 : io.hit < GHIT ? 0.5 : 1, loopy: !!(io.loop || io.tri || io.wave), pscale: io.hit > GHIT ? 2 : io.hit < GHIT ? 0.6 : 1, res: res, ph: 'curve', t: 0 });
+  });
+  gm.msg = gm.fls.length ? '🍠 다 같이 발사!' : '이번 라운드는 아무도 발사하지 않았어요.';
+  gmRender(); gmStartLoop();
+}
+function simHit(fl) {
+  fl.ph = 'result'; fl.t = 0;
+  const res = fl.res, P = gm.players[fl.si];
+  if (res.reason === 'hit') {
+    const V = gm.players[res.hit];
+    if (V.lives > 0) {
+      V.lives = Math.max(0, V.lives - fl.dmg); V.hurt = 1.2; P.cheer = 1.2; gm.shake = 1;
+      gmSpawnStars(V.x, V.y, '#ff5d8f'); gm.texts.push({ x: V.x, y: V.y + 2.4, s: '-' + fl.dmg + ' ♥', col: '#d6246e', t: 0, life: 1.4, big: true });
+      gm.msg = P.k.name + ' → ' + V.k.name + ' 명중! ♥ ' + V.lives;
+      if (V.lives <= 0 && V.alive) { V.alive = false; V.fade = 1; gm.rd.push(res.hit); gm.msg += ' — ' + V.k.name + ' 탈락!'; }
+    }
+  } else if (res.reason === 'shatter') {
+    const e = res.smp[res.smp.length - 1]; gmSpawnStars(e[0], e[1], '#c98b4a');
+    gm.texts.push({ x: e[0], y: e[1] + 1.2, s: '💥', col: '#b5541c', t: 0, life: 1.2, big: true });
+  } else {
+    const e = res.smp[res.smp.length - 1];
+    gm.texts.push({ x: e[0], y: Math.max(e[1], gmGround(e[0])) + 0.8, s: '빗나감', col: '#4b3fb0', t: 0, life: 1.1 });
+  }
+  gmHud(); gmMsg();
+}
+function simRoundEnd() {
+  gm.fls = null;
+  gm.players.forEach((P, i) => { if (P.alive && (P.skips || 0) >= 3) { P.alive = false; P.lives = 0; P.fade = 1; gm.rd.push(i); gmFlash('⛔ ' + P.k.name + ' 탈락! (3번 연속 발사하지 않았어요)', 3.6); } });
+  gm.rd.forEach(i => { if (gm.dead.indexOf(i) < 0) gm.dead.push(i); });
+  const left = gm.players.map((p, i) => i).filter(i => gm.players[i].alive);
+  if (left.length <= 1) {
+    let w = left[0], tie = false;
+    if (w == null) { w = gm.dead.pop(); tie = true; const W = gm.players[w]; W.alive = true; W.fade = 1; }   /* 모두 동시에 쓰러지면 마지막까지 버틴 친구가 이겨요 */
+    gm.winner = w; gm.phase = 'over'; gm.step = 'over'; gm.players[w].cheer = 99;
+    gm.msg = (tie ? '동시에 쓰러졌지만 마지막까지 버틴 ' : '') + gm.players[w].k.name + ' 최후의 승자!';
+    if (gm.online && window.__lbWin) window.__lbWin(gm);
+    gmRender(); return;
+  }
+  simOpen();
 }
 function gmRlSpin() {
   const rl = gm.rl, n = rl.cands.length, seg = Math.PI * 2 / n;
@@ -548,6 +729,7 @@ function gmRlSpin() {
 }
 function gmStart() {
   if (gm.phase !== 'wait') return;
+  if (gm.mode === 'sim') { simOpen(); gmStartLoop(); return; }
   gm.phase = 'spin'; gm.rl = { cands: gm.players.map((p, i) => i).filter(i => !gm.players[i].out), order: [], th: 0, stage: 'spin', t: 0, dur: 2.6, hold: 0 };
   gmRlSpin(); gmPanel(); gmHud(); gmMsg(); gmStartLoop();
 }
@@ -684,12 +866,12 @@ function gmRollItem(force) {
   let pool = GITEMS.filter(it => it.id !== 'heal' || P.lives < GLIVES);
   let it = force ? GITEMS.filter(x => x.id === force)[0] : null;
   if (!it) { let r = Math.random() * pool.reduce((a, x) => a + x.w, 0); it = pool[pool.length - 1]; for (const x of pool) { r -= x.w; if (r < 0) { it = x; break; } } }
-  gm.item = it; gm.drawn = true; gm.itemT = gm.t;
+  gm.item = it; gm.drawn = true; gm.itemT = gm.t; gm.flashT = 0;
   if (it.id === 'warp') { const sp = gmFreeSpot(gm.turn); P.x = sp.x; P.y = sp.y; P.pop = 0; gmEnsure(gm.turn); gm.v.p = 0; gm.v.q = 0; }
   if (it.id === 'shield') P.shield = true;
   if (it.id === 'heal') P.lives = Math.min(GLIVES, P.lives + 1);
   gmSpawnStars(P.x, P.y + 1, '#ffd23f');
-  gm.msg = P.k.name + '의 아이템: ' + it.icon + ' ' + it.name + '!';
+  gm.msg = P.k.name + '의 아이템: ' + it.icon + ' ' + it.name + ' — ' + it.desc;
   gmHud(); gmPanel(); gmMsg();
 }
 
@@ -709,25 +891,54 @@ function gmEnsure(n) {
 /* 휴대폰 가로 화면: 조절창을 한 줄로 줄여서 게임 화면이 한 화면에 다 들어오게 해요 */
 const PHQ = window.matchMedia ? matchMedia('(orientation: landscape) and (max-height: 540px)') : { matches: false };
 const isPh = () => PHQ.matches;
-const onPh = () => { if (!$('#gCard').hidden) { gmPanel(); gmHud(); gmDraw(); } };
+const onPh = () => { try { gmFsLabel(); } catch (e) { } if (!$('#gCard').hidden) { gmPanel(); gmHud(); gmDraw(); } };
 if (PHQ.addEventListener) PHQ.addEventListener('change', onPh); else if (PHQ.addListener) PHQ.addListener(onPh);
+/* a 값: 직접 입력(2, −0.5, 1/3 …) + ▲▼(0.2씩) + ±(부호 바꾸기) */
+function parseA(t) {
+  t = String(t == null ? '' : t).replace(/[−–—]/g, '-').replace(/\s+/g, '');
+  const m = t.match(/^(-?)(\d+(?:\.\d+)?|\.\d+)(?:\/(\d+(?:\.\d+)?))?$/); if (!m) return null;
+  let v = parseFloat(m[2]) / (m[3] ? parseFloat(m[3]) : 1); if (m[1]) v = -v;
+  if (!isFinite(v) || v === 0 || Math.abs(v) > 999) return null;
+  return Math.round(v * 1e6) / 1e6;
+}
+function fmtA(v) { return gm.v.at && parseA(gm.v.at) === v ? gm.v.at.replace(/-/g, M) : fmt(Math.round(v * 1000) / 1000); }
+function aInput(busy, cls) {
+  return '<input class="sv ain' + (cls ? ' ' + cls : '') + '" id="gva" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-label="a 값 직접 입력" title="눌러서 a 값을 직접 입력해요 (예: 2, −0.5, 1/3)" value="' + fmtA(gm.v.a) + '"' + (busy ? ' readonly' : '') + '>';
+}
 function gst(id, val) {
-  return '<span class="stp"><span class="sv" id="gv' + id + '">' + fmt(val) + '</span><span class="sb"><button type="button" data-gst="' + id + '" data-d="1">▲</button><button type="button" data-gst="' + id + '" data-d="-1">▼</button></span></span>';
+  const busy = gm.phase !== 'aim' || !gmMine();
+  return '<span class="stp sta"><button type="button" class="asg" data-asg="1"' + (busy ? ' disabled' : '') + ' title="a의 부호 바꾸기">±</button>' + aInput(busy) + '<span class="sb"><button type="button" data-gst="' + id + '" data-d="1" aria-label="a 0.2 올리기">▲</button><button type="button" data-gst="' + id + '" data-d="-1" aria-label="a 0.2 내리기">▼</button></span></span>';
+}
+function aRefresh() { const el = $('#gva'); if (el && document.activeElement !== el) { el.value = fmtA(gm.v.a); el.classList.remove('bad'); } const f = $('#gvaF'); if (f) f.textContent = fmtA(gm.v.a); const g = $('#gvsF'); if (g) g.textContent = gm.v.s > 0 ? '' : M; }
+function gmMovePanel(P) {
+  const pl = gm.pl || P, dots = Array.from({ length: GMOVE }, (_, i) => '<i class="' + (i < gm.mvLeft ? 'on' : '') + '"></i>').join('');
+  return '<div class="ph-who"><span class="gp-who" style="background:' + P.k.col + '">' + P.k.name + '</span><b>🚶 움직이기</b><span class="ph-pos">(' + fmt(pl.x) + ', ' + fmt(pl.y) + ')</span></div>' +
+    '<div class="mv-row"><button type="button" class="mv-b" data-mv="-1" aria-label="왼쪽으로 한 칸">◀</button><div class="mv-mid"><div class="mv-dots" title="남은 걸음 ' + gm.mvLeft + '">' + dots + '</div><div class="mv-bar"><i id="mvBar"></i></div></div><button type="button" class="mv-b" data-mv="1" aria-label="오른쪽으로 한 칸">▶</button></div>' +
+    '<button type="button" class="btn mv-go" data-mvgo="1">🎯 여기서 조준하기</button>' +
+    '<div class="mv-hint">◀ ▶ 로 땅 위를 한 칸씩 걸어요 (' + GMOVE + '걸음까지) · 멈추면 잠깐 뒤 조준 단계로</div>';
 }
 function gmHud() {
   $('#gmHud').classList.toggle('n4', gm.players.filter(p => !p.out).length >= 4);
   $('#gmHud').innerHTML = gm.players.map((p, i) => {
     if (p.out) return '';
     let h = ''; for (let k = 0; k < GLIVES; k++) h += '<i class="' + (p.lives - k >= 1 ? 'on' : p.lives - k >= 0.5 ? 'half' : '') + '">♥</i>';
-    return '<div class="gpl' + (i === gm.turn && gm.phase !== 'over' && gm.phase !== 'wait' && gm.phase !== 'spin' && p.alive ? ' turn' : '') + (p.alive ? '' : ' out') + '" style="--c:' + p.k.col + '"><b>' + p.k.name + '</b><span class="hr">' + h + '</span></div>';
+    const me = !!(gm.net && gm.net.me >= 0 && i === gm.net.me);
+    const sim = gm.mode === 'sim', stI = sim && p.alive && gm.phase === 'aim' ? '<span class="gst" title="' + (p.st === 'move' ? '움직이는 중' : p.st === 'aim' ? '조준 중' : '발사 완료') + '">' + (p.st === 'move' ? '🚶' : p.st === 'aim' ? '🎯' : '✅') + '</span>' : '';
+    if (stI) h = stI + h;
+    return '<div class="gpl' + (!sim && i === gm.turn && gm.phase !== 'over' && gm.phase !== 'wait' && gm.phase !== 'spin' && p.alive ? ' turn' : '') + (sim && p.alive && p.st === 'done' && gm.phase === 'aim' ? ' fin' : '') + (p.alive ? '' : ' out') + (me ? ' me' : '') + '" style="--c:' + p.k.col + '"><b>' + (me ? '<i class="meb">나</i>' : '') + p.k.name + '</b><span class="hr">' + h + '</span></div>';
   }).join('');
 }
 function gmSync() { const P = gm.players[gm.turn]; if (P) { gm.v.p = Math.abs(P.x); gm.v.q = Math.abs(P.y); } }
-function gmPanel() {
+function gmPanel() {   /* 다시 그려도 a 입력 칸에 쓰던 글자·커서를 지켜요 */
+  const ae = document.activeElement, keep = ae && ae.id === 'gva' ? { v: ae.value, s: ae.selectionStart, e: ae.selectionEnd } : null;
+  gmPanel0();
+  if (keep) { const el = $('#gva'); if (el && !el.readOnly) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.e); } catch (er) { } el.classList.toggle('bad', parseA(keep.v) == null); } }
+}
+function gmPanel0() {
   gmSync();
   const el = $('#gmPanel');
   const wc = $('#gWinC');
-  el.hidden = gm.phase === 'over' || (isPh() && (gm.phase === 'wait' || gm.phase === 'spin'));   /* 휴대폰 가로: 룰렛 동안엔 조절창을 숨겨 화면을 가리지 않게 */
+  el.hidden = gm.phase === 'over';
   if (wc) {
     wc.hidden = gm.phase !== 'over';
     if (gm.phase === 'over') {
@@ -739,15 +950,50 @@ function gmPanel() {
   }
   if (gm.phase === 'over') return;
   if (gm.phase === 'wait' || gm.phase === 'spin') {
+    if (isPh()) { el.innerHTML = '<div class="ph-wait">🎲 ' + (gm.phase === 'wait' ? '[게임 시작]을 누르면 룰렛으로 순서를 정해요' : '룰렛으로 순서를 정하는 중…') + '</div>'; const sb = $('#gStartC'); if (sb) sb.hidden = gm.phase !== 'wait'; return; }
     el.innerHTML = '<div class="gp-start"><span class="gp-hint">' + (gm.phase === 'wait' ? '룰렛을 돌려서 순서를 정해요' : '룰렛이 돌아가는 중…') + '</span></div>';
     const sb = $('#gStartC'); if (sb) sb.hidden = gm.phase !== 'wait';
     return;
   }
   { const sb = $('#gStartC'); if (sb) sb.hidden = true; }
-  const P = gm.players[gm.turn], busy = gm.phase !== 'aim' || !gmMine();
-  if (isPh() && !gmMine()) {
-    const tl = gm.item ? '<span class="gtile on"><span class="gt-ic">' + gm.item.icon + '</span><span class="gt-nm">' + gm.item.name + '</span></span>' : '';
-    el.innerHTML = '<div class="gp-row gp-frow"><span class="gp-who" style="background:' + P.k.col + '">' + P.k.name + '</span><span class="gp-hint">⏳ 식을 만들고 있어요…</span>' + tl + '</div>';
+  if (gm.mode === 'sim') {   /* 동시 대결 */
+    const me = gm.net ? gm.net.me : -1, c = simCount();
+    const stat = '<div class="sim-st">⚡ ' + gm.rn + '라운드 · 발사 완료 <b>' + c.d + '/' + c.n + '</b>' + gm.players.map(p => p.alive ? '<i style="background:' + p.k.col + '" title="' + p.k.name + '">' + (p.st === 'done' ? '✓' : '') + '</i>' : '').join('') + '</div>';
+    const Pm = me >= 0 ? gm.players[me] : null;
+    if (!Pm) { el.innerHTML = stat + '<div class="ph-wait">👀 관전 중이에요</div>'; return; }
+    if (!Pm.alive) { el.innerHTML = stat + '<div class="ph-wait">💤 탈락했어요. 친구들 대결을 지켜봐요!</div>'; return; }
+    if (gm.phase !== 'aim') { el.innerHTML = stat + '<div class="ph-wait">🍠 다 같이 날아가는 중…</div>'; return; }
+    if (gm.step === 'move') { el.innerHTML = gmMovePanel(Pm); return; }
+    if (gm.step === 'mvsend') { el.innerHTML = stat + '<div class="ph-wait">⏳ 자리를 정하는 중…</div>'; return; }
+    if (gm.step === 'sent' || gm.step === 'done' || Pm.st === 'done') {
+      const wait = gm.players.filter(p => p.alive && p.st !== 'done').map(p => '<span class="gp-who" style="background:' + p.k.col + '">' + p.k.name + '</span>').join(' ');
+      el.innerHTML = stat + '<div class="ph-wait">✅ 발사 준비 끝! 다른 친구들이 끝날 때까지 기다려요</div>' + (wait ? '<div class="sim-wait">아직: ' + wait + '</div>' : '');
+      return;
+    }
+  }
+  const P = gm.players[gm.turn], busy = gm.phase !== 'aim' || !gmMine() || gm.step !== 'aim';
+  if (gm.mode !== 'sim' && gm.phase === 'aim' && (gm.step === 'move' || gm.step === 'mvsend')) {   /* 차례대로: 움직이기 단계 */
+    if (gm.step === 'move' && gmMine()) { el.innerHTML = gmMovePanel(P); return; }
+    el.innerHTML = '<div class="ph-who"><span class="gp-who" style="background:' + P.k.col + '">' + P.k.name + '</span><span>차례</span></div><div class="ph-wait">🚶 ' + P.k.name + '이(가) 움직이는 중…</div>';
+    return;
+  }
+  const tileOf = (busy2) => gm.item
+    ? '<span class="gtile on" title="' + gm.item.desc + '"><span class="gt-ic">' + gm.item.icon + '</span><span class="gt-nm">' + gm.item.name + '</span></span>'
+    : '<button type="button" class="gtile gdraw" data-draw="1"' + (busy2 ? ' disabled' : '') + '><span class="gt-ic">🎁</span><span class="gt-nm">아이템 뽑기</span></button>';
+  if (isPh()) {   /* 휴대폰 가로: 오른쪽 칸에 위에서 아래로 — 누르는 버튼은 가운데쯤에 */
+    const mine = gmMine(), on = !!(gm.net && gm.net.me >= 0);
+    const who = '<div class="ph-who"><span class="gp-who" style="background:' + P.k.col + '">' + P.k.name + '</span>' + (mine ? (on ? '<b>🙋 내 차례!</b>' : '<span>차례</span>') : '<span>차례</span>') + '<span class="ph-pos">(' + fmt(P.x) + ', ' + fmt(P.y) + ')</span></div>';
+    if (!mine) {
+      el.innerHTML = who + '<div class="ph-wait">' + (gm.step === 'sent' ? '🍠 발사!' : '⏳ 식을 만들고 있어요…') + '</div>' + (gm.item ? '<div class="ph-act">' + tileOf(true) + '</div>' : '');
+      return;
+    }
+    const opP2 = P.x < 0 ? '+' : M, opQ2 = P.y < 0 ? M : '+', lo = GLENS.filter(o => Math.abs((gm.lm || 1) - o[0]) < 1e-6)[0] || GLENS[2];
+    const fShow = fx(['y', '=', '<span id="gvsF">' + (gm.v.s > 0 ? '' : M) + '</span>' + sqRaw('<span id="gvaF" class="ph-av">' + fmtA(gm.v.a) + '</span>(x ' + opP2 + ' ' + fmt(gm.v.p) + ')'), opQ2, fmt(gm.v.q)]);
+    el.innerHTML = who +
+      '<div class="ph-f math">' + fShow + '</div>' +
+      '<div class="ph-row"><span class="ph-lb">a</span><button type="button" class="ph-b" data-gst="a" data-d="-1"' + (busy ? ' disabled' : '') + ' aria-label="a 0.2 내리기">▼</button>' + aInput(busy, 'ph-in') + '<button type="button" class="ph-b" data-gst="a" data-d="1"' + (busy ? ' disabled' : '') + ' aria-label="a 0.2 올리기">▲</button><button type="button" class="ph-b" data-asg="1"' + (busy ? ' disabled' : '') + ' aria-label="a 부호 바꾸기">±</button></div>' +
+      '<div class="ph-row"><span class="ph-lb">√ 앞</span><button type="button" class="ph-b opb" data-gsg="1"' + (busy ? ' disabled' : '') + '>' + (gm.v.s > 0 ? '+' : M) + '</button><button type="button" class="glc on gl-cyc" data-glcyc="1"' + (busy ? ' disabled' : '') + '>궤적 ' + lo[1] + ' ↻</button></div>' +
+      '<div class="ph-act">' + tileOf(busy) + '<button type="button" class="btn gfire" data-fire="1"' + (busy ? ' disabled' : '') + (gm.drawn ? '' : ' data-nodraw="1"') + '>🍠 발사!</button></div>';
     return;
   }
   if (!gmMine()) {
@@ -762,21 +1008,22 @@ function gmPanel() {
     ? '<span class="gtile on" title="' + gm.item.desc + '"><span class="gt-ic">' + gm.item.icon + '</span><span class="gt-nm">' + gm.item.name + '</span></span>'
     : '<button type="button" class="gtile gdraw" data-draw="1"' + (busy ? ' disabled' : '') + '><span class="gt-ic">🎁</span><span class="gt-nm">아이템 뽑기</span></button>';
   const chips = GLENS.map(o => '<button type="button" class="glc' + (Math.abs((gm.lm || 1) - o[0]) < 1e-6 ? ' on' : '') + '" data-glen="' + o[0] + '"' + (busy ? ' disabled' : '') + '>' + o[1] + '</button>').join('');
-  if (isPh()) {
-    const lo = GLENS.filter(o => Math.abs((gm.lm || 1) - o[0]) < 1e-6)[0] || GLENS[2];
-    el.innerHTML = '<div class="gp-row gp-frow"><span class="gp-who" style="background:' + P.k.col + '">' + P.k.name + '</span>' +
-      '<button type="button" class="glc on gl-cyc" data-glcyc="1"' + (busy ? ' disabled' : '') + ' title="궤적 길이 바꾸기">궤적 ' + lo[1] + '</button>' +
-      '<span class="math gp-f">' + formula + '</span>' + tile + '<button type="button" class="btn gfire" data-fire="1"' + (busy ? ' disabled' : '') + (gm.drawn ? '' : ' data-nodraw="1"') + '>🍠 발사!</button></div>';
-    return;
-  }
   let h = '<div class="gp-top"><span class="gp-who" style="background:' + P.k.col + '">' + P.k.name + '</span> 차례 · 내 위치 <b>(' + fmt(P.x) + ', ' + fmt(P.y) + ')</b><span class="gl-wrap"><span class="gl-lb">궤적 길이</span>' + chips + '</span></div>' +
     '<div class="gp-row gp-frow"><span class="gp-lb">식</span><span class="math gp-f">' + formula + '</span>' + tile + '<button type="button" class="btn gfire" data-fire="1"' + (busy ? ' disabled' : '') + (gm.drawn ? '' : ' data-nodraw="1"') + '>🍠 무리구마 발사!</button></div>';
   el.innerHTML = h;
 }
+/* 안내는 화면(좌표평면) 위에 띄우지 않고 메시지 칸에만 보여요: 경고는 빨갛게, 입력 없음은 남은 초를 세요 */
 function gmMsg() {
-  const el = $('#gmMsg'), ch = el.textContent !== gm.msg; el.textContent = gm.msg; el.hidden = gm.phase === 'wait' || gm.phase === 'spin' || gm.phase === 'over';
-  if (ch) { el.classList.remove('fade'); clearTimeout(gm.msgTo); gm.msgTo = setTimeout(() => el.classList.add('fade'), 3500); }   /* 휴대폰 가로: 3.5초 뒤 흐려져서 땅 위 친구를 가리지 않아요 */
+  const el = $('#gmMsg'); if (!el) return;
+  let t = gm.msg, w = false;
+  if (gm.flash && gm.flashT > gm.t) { t = gm.flash; w = true; }
+  else if (gm.online && gm.phase === 'aim' && gmMine() && gm.idle >= 30) { t = '⏰ ' + Math.max(1, Math.ceil(60 - gm.idle)) + '초 안에 발사하지 않으면 차례가 넘어가요!'; w = true; }
+  if (el.textContent !== t) el.textContent = t;
+  if (el.classList.contains('warn') !== w) el.classList.toggle('warn', w);
+  const hid = !isPh() && (gm.phase === 'wait' || gm.phase === 'spin' || gm.phase === 'over');
+  if (el.hidden !== hid) el.hidden = hid;
 }
+function gmFlash(t, dur) { gm.flash = t; gm.flashT = gm.t + (dur || 3.2); gmMsg(); }
 function gmRender() { gmHud(); gmPanel(); gmMsg(); gmDraw(); if (gm.net) netPub(); }
 
 /* ----- 그리기 ----- */
@@ -893,7 +1140,19 @@ function gmDraw() {
   c.stroke();
   c.lineWidth = 1.8; gm.tufts.forEach(tx => { const gy = Y(gmGround(tx)), q = Math.min(1, S / 18); c.beginPath(); c.moveTo(X(tx) - 4 * q, gy); c.lineTo(X(tx) - 1 * q, gy - 0.5 * S); c.lineTo(X(tx) + 1 * q, gy); c.lineTo(X(tx) + 3 * q, gy - 0.35 * S); c.lineTo(X(tx) + 5 * q, gy); c.stroke(); });
   /* 식을 바꿀 때마다 보이는 점선 궤적 (곡선 부분) */
-  if (gm.phase === 'aim' && gmMine() && gm.players.length && gm.players[gm.turn] && gm.players[gm.turn].alive) {
+  /* 움직이기: 갈 수 있는 땅에 발자국 점 */
+  if (gm.phase === 'aim' && gm.step === 'move' && gmMine() && gm.pl && gm.players[gm.turn]) {
+    const col = gm.players[gm.turn].k.col;
+    c.save();
+    for (let k = -gm.mvLeft; k <= gm.mvLeft; k++) {
+      const x = gm.pl.x + k; if (!k || x < -GX + 2 || x > GX - 2) continue;
+      const gy = gm.g[x] - GFOOT, blocked = gm.players.some((o, i) => i !== gm.turn && o.alive && o.x === x && o.y === gm.g[x]);
+      c.beginPath(); c.arc(X(x), Y(gy) - 2, Math.max(4, 0.28 * S), 0, 7); c.fillStyle = blocked ? 'rgba(120,120,120,.35)' : col; c.globalAlpha = 0.25 + 0.5 * (1 - Math.abs(k) / (gm.mvLeft + 1)); c.fill();
+      c.globalAlpha = 0.9; c.lineWidth = 1.6; c.strokeStyle = GINK; c.stroke();
+    }
+    c.restore();
+  }
+  if (gm.phase === 'aim' && gm.step === 'aim' && gmMine() && gm.players.length && gm.players[gm.turn] && gm.players[gm.turn].alive) {
     const P = gm.players[gm.turn]; gmSync();
     const vx = P.x < 0 ? -gm.v.p : gm.v.p, vy = P.y < 0 ? -gm.v.q : gm.v.q;
     let pv = gmCurvePts({ x: vx, y: vy }, gm.v.s, gm.v.a, gmItemOpt().len);
@@ -903,8 +1162,8 @@ function gmDraw() {
     c.setLineDash([1, 8]); c.strokeStyle = GINK; c.lineWidth = 6.4; c.stroke();
     c.strokeStyle = P.k.col; c.lineWidth = 3.8; c.stroke(); c.restore();
     /* 내가 만든 식을 궤적 위에 진한 반투명으로 */
-    if (pv.length > 3) {
-      const a = gm.v.a, ai = a === 1 ? '' : a === -1 ? M : fmt(a);
+    if (pv.length > 3 && !isPh()) {
+      const a = gm.v.a, ai = a === 1 ? '' : a === -1 ? M : fmtA(a);
       const inner = ai + (vx === 0 ? 'x' : (ai && ai !== M ? '(' : '') + 'x ' + (vx < 0 ? '+' : M) + ' ' + fmt(Math.abs(vx)) + (ai && ai !== M ? ')' : ''));
       const innerT = (ai === M && vx !== 0) ? M + '(x ' + (vx < 0 ? '+' : M) + ' ' + fmt(Math.abs(vx)) + ')' : inner;
       const head = 'y = ' + (gm.v.s < 0 ? M : ''), tail = vy === 0 ? '' : ' ' + (vy < 0 ? M : '+') + ' ' + fmt(Math.abs(vy));
@@ -933,26 +1192,28 @@ function gmDraw() {
     const bob = p.alive ? Math.sin(gm.t * 3 + i * 2) * 0.04 : 0;
     const u = S * GK * pop;
     const mood = gm.phase === 'over' ? (i === gm.winner ? 'w' : 'h') : (p.hurt > 0 ? 'h' : (p.cheer > 0 ? 'w' : 'n'));
-    const fyp = Y(p.y - GFOOT) - bob * S * GK + (p.hurt > 0 ? Math.sin(gm.t * 50) * 1.5 : 0);
-    gmKid(c, p.k, X(p.x), fyp, u, { face: (p.x <= cx0 ? 1 : -1), mood: mood, alpha: p.alive ? 1 : Math.max(0, p.fade) });
+    const own = gm.step === 'move' && i === gm.turn && gm.pl && gmMine(), lx = own ? gm.pl.x : p.x, ly = own ? gm.pl.y : p.y;   /* 이름표에 보일 좌표 */
+    const px = p.dx == null ? p.x : p.dx, py = p.dy == null ? p.y : p.dy, walking = Math.abs(px - lx) > 0.02;
+    const fyp = Y(py - GFOOT) - bob * S * GK - (walking ? Math.abs(Math.sin(gm.t * 14)) * 0.12 * S : 0) + (p.hurt > 0 ? Math.sin(gm.t * 50) * 1.5 : 0);
+    gmKid(c, p.k, X(px), fyp, u, { face: walking ? (lx > px ? 1 : -1) : (p.x <= cx0 ? 1 : -1), mood: mood, alpha: p.alive ? 1 : Math.max(0, p.fade) });
     if (p.alive && p.shield) {
-      c.save(); c.beginPath(); c.arc(X(p.x), Y(p.y), 1.15 * S + Math.sin(gm.t * 4) * 1.2, 0, 7); c.fillStyle = 'rgba(120,200,255,.28)'; c.fill(); c.lineWidth = 2.6; c.strokeStyle = 'rgba(40,130,220,.85)'; c.setLineDash([5, 4]); c.stroke(); c.restore();
+      c.save(); c.beginPath(); c.arc(X(px), Y(py), 1.15 * S + Math.sin(gm.t * 4) * 1.2, 0, 7); c.fillStyle = 'rgba(120,200,255,.28)'; c.fill(); c.lineWidth = 2.6; c.strokeStyle = 'rgba(40,130,220,.85)'; c.setLineDash([5, 4]); c.stroke(); c.restore();
     }
     if (p.alive && pop >= 1) {
-      const tag = p.k.name + ' (' + fmt(p.x) + ', ' + fmt(p.y) + ')';
+      const tag = p.k.name + ' (' + fmt(lx) + ', ' + fmt(ly) + ')';
       const fs = Math.max(8.5, Math.min(12.5, S * 0.62)), th = fs + 8;
-      c.font = 'bold ' + fs + 'px sans-serif'; const tw = c.measureText(tag).width + 12, tx = X(p.x) - tw / 2, ty = Y(p.y + 0.75) - th - 8;
+      c.font = 'bold ' + fs + 'px sans-serif'; const tw = c.measureText(tag).width + 12, tx = Math.max(2, Math.min(W - tw - 2, X(px) - tw / 2)), ty = Y(py + 0.75) - th - 8;
       c.save(); c.globalAlpha = 0.45; c.beginPath(); c.roundRect(tx, ty, tw, th, 8); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2.2; c.strokeStyle = p.k.col === '#ffcf33' ? '#d9a400' : p.k.col; c.stroke(); c.restore();
-      halo(c, tag, X(p.x), ty + th / 2 + 0.5, 'bold ' + fs + 'px sans-serif', GINK);
-      if (i === gm.turn && gm.phase !== 'over') {
+      halo(c, tag, tx + tw / 2, ty + th / 2 + 0.5, 'bold ' + fs + 'px sans-serif', GINK);
+      if (gm.mode === 'sim' && gm.phase === 'aim') halo(c, p.st === 'move' ? '🚶' : p.st === 'aim' ? '🎯' : '✅', Math.min(W - 8, tx + tw + 9), ty + th / 2, Math.round(fs * 1.15) + 'px sans-serif', GINK);
+      if (i === gm.turn && gm.phase !== 'over' && (gm.mode !== 'sim' || (gm.phase === 'aim' && p.st !== 'done'))) {
         const by = ty - 8 - Math.abs(Math.sin(gm.t * 4)) * 4;
-        c.beginPath(); c.moveTo(X(p.x) - 6, by - 6); c.lineTo(X(p.x) + 6, by - 6); c.lineTo(X(p.x), by + 2); c.closePath(); c.fillStyle = p.k.col; c.fill(); c.lineWidth = 2.2; c.strokeStyle = GINK; c.stroke();
+        c.beginPath(); c.moveTo(X(px) - 6, by - 6); c.lineTo(X(px) + 6, by - 6); c.lineTo(X(px), by + 2); c.closePath(); c.fillStyle = p.k.col; c.fill(); c.lineWidth = 2.2; c.strokeStyle = GINK; c.stroke();
       }
     }
   });
   /* 궤적과 무리구마 */
-  const fl = gm.fl;
-  if (fl) {
+  (gm.fls || (gm.fl ? [gm.fl] : [])).forEach(fl => {
     const sk = gm.players[fl.si].k.col, cur = fl.res.cur;
     let n = cur.length;
     if (fl.ph === 'curve') n = Math.max(2, Math.floor(cur.length * Math.min(1, fl.t / 0.8)));
@@ -969,43 +1230,12 @@ function gmDraw() {
         gmPotato(c, X(q[0]), Y(q[1]), S * 0.85 * (fl.pscale || 1), (q[0] - q0[0] < 0 ? ang + Math.PI : ang));
       }
     }
-  }
+  });
   /* 효과 */
   gm.fx.forEach(e => { const a = Math.max(0, 1 - e.t / e.life); gmStar(c, X(e.x + e.vx * e.t), Y(e.y + e.vy * e.t - 4 * e.t * e.t), (0.3 + 0.3 * a) * S + 2, e.col); });
   gm.texts.forEach(e => { c.globalAlpha = Math.max(0, 1 - e.t / e.life); halo(c, e.s, X(e.x), Y(e.y + e.t * 1.6), 'bold ' + Math.round(Math.max(13, Math.min(30, S * (e.big ? 1.3 : 0.9)))) + 'px sans-serif', e.col); c.globalAlpha = 1; });
   c.restore();
-  const itA = gm.item ? Math.max(0, Math.min(1, (2.8 - (gm.t - (gm.itemT || 0))) / 0.6)) : 0;   /* 뽑고 2.2초 뒤 0.6초 동안 사라져요: 높은 구름 위 친구를 가리지 않게 */
-  if (gm.item && itA > 0 && (gm.phase === 'aim' || gm.phase === 'fly')) {
-    c.save(); c.globalAlpha = itA;
-    const it = gm.item, fs = Math.max(16, Math.min(34, W * 0.036)), ty = Math.max(H * 0.16, fs * 2.4);
-    c.save(); c.font = 'bold ' + fs + 'px Jua, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
-    const t1 = it.icon + ' ' + it.name, w1 = c.measureText(t1).width;
-    c.font = Math.round(fs * 0.55) + 'px Jua, sans-serif'; const w2 = c.measureText(it.desc).width;
-    const bw = Math.min(W - 16, Math.max(w1, w2) + fs * 1.6), bh = fs * 2.3;
-    const bx0 = W / 2 - bw / 2, by0 = ty - bh / 2;
-    c.beginPath(); if (c.roundRect) c.roundRect(bx0, by0, bw, bh, fs * 0.55); else c.rect(bx0, by0, bw, bh);
-    c.fillStyle = 'rgba(255,248,210,.82)'; c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(31,27,46,.85)'; c.stroke();
-    c.textAlign = 'center'; c.fillStyle = '#1d1650'; c.font = 'bold ' + fs + 'px Jua, sans-serif'; c.fillText(t1, W / 2, ty - fs * 0.38, bw - 10);
-    c.font = Math.round(fs * 0.55) + 'px Jua, sans-serif'; c.fillStyle = 'rgba(29,22,80,.85)'; c.fillText(it.desc, W / 2, ty + fs * 0.62, bw - 10);
-    c.restore(); c.restore();
-  }
   if (gm.phase === 'wait' || gm.phase === 'spin') gmRlDraw(c, W, H);
-  if (gm.online && gm.phase === 'aim' && gmMine() && gm.idle >= 30) {
-    const fs = Math.max(15, Math.min(34, W * 0.04)), txt = '⏰ 입력이 없어요! ' + Math.max(1, Math.ceil(60 - gm.idle)) + '초 뒤 차례가 넘어가요';
-    c.save(); c.font = 'bold ' + fs + 'px Jua, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const bw = Math.min(W - 16, c.measureText(txt).width + fs * 1.4), bh = fs * 2, yy = H * 0.3;
-    c.beginPath(); c.roundRect(W / 2 - bw / 2, yy - bh / 2, bw, bh, fs * 0.6); c.fillStyle = 'rgba(190,60,20,.88)'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ffe08a'; c.stroke();
-    c.fillStyle = '#fff'; c.fillText(txt, W / 2, yy + 1, bw - 8); c.restore();
-  }
-  if (gm.warn > 0) {
-    const al = Math.min(1, gm.warn / 0.35), pop = gm.warnTxt ? 1 : 1 + 0.12 * Math.max(0, gm.warn - 1.25) * 6;
-    const fs = Math.max(15, Math.min(gm.warnTxt ? 30 : 40, W * (gm.warnTxt ? 0.036 : 0.05))) * pop, txt = gm.warnTxt || '🎁 아이템을 먼저 뽑으세요!';
-    c.save(); c.globalAlpha = al; c.font = 'bold ' + fs + 'px Jua, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const bw = Math.min(W - 16, c.measureText(txt).width + fs * 1.4), bh = fs * 2;
-    c.beginPath(); if (c.roundRect) c.roundRect(W / 2 - bw / 2, H / 2 - bh / 2, bw, bh, fs * 0.6); else c.rect(W / 2 - bw / 2, H / 2 - bh / 2, bw, bh);
-    c.fillStyle = 'rgba(29,22,80,.85)'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#ffd23f'; c.stroke();
-    c.fillStyle = '#fff'; c.fillText(txt, W / 2, H / 2 + 1, bw - 8); c.restore();
-  }
 }
 
 /* ----- 진행 ----- */
@@ -1018,20 +1248,24 @@ function gmSkip() {
   } else {
     gm.warnTxt = '⏭ ' + P.k.name + '의 차례가 넘어갔어요 (' + P.skips + '/3)'; gm.msg = P.k.name + '의 차례가 넘어갔어요 (' + P.skips + '/3)';
   }
-  gm.warn = 2.4; gmAdvance();
+  gmAdvance(); gmFlash(gm.warnTxt, 3.6);
 }
 function gmFire() {
   if (gm.phase !== 'aim' || !gmMine()) return;
-  if (!gm.drawn) { gm.msg = '먼저 🎁 아이템을 뽑아야 발사할 수 있어요!'; gm.shake = 0.6; gm.warn = 1.6; gm.warnTxt = ''; gmMsg(); gmStartLoop(); return; }
+  if (gm.step === 'move') { gmEndMove(); return; }
+  if (gm.step !== 'aim') return;
+  if (!gm.drawn) { gm.shake = 0.6; gmFlash('🎁 먼저 아이템을 뽑아야 발사할 수 있어요!'); const d = $('#gmPanel [data-draw]'); if (d) { d.classList.remove('nudge'); void d.offsetWidth; d.classList.add('nudge'); } gmStartLoop(); return; }
+  { const ai = $('#gva'); if (ai && ai.classList.contains('bad')) { gm.shake = 0.6; gmFlash('✏️ a 칸에 0이 아닌 수를 넣어요 (예: 2, −0.5, 1/3)'); ai.focus(); return; } }
   gmSync();
   const P = gm.players[gm.turn]; gm.idle = 0;
   const p0 = gm.v.p, q0 = gm.v.q;
   if (p0 !== Math.abs(P.x) || q0 !== Math.abs(P.y)) {
     gm.msg = '곡선의 시작점이 내 위치 (' + fmt(P.x) + ', ' + fmt(P.y) + ') 가 되어야 해요. ' + (p0 !== Math.abs(P.x) ? 'x 쪽 숫자' : 'y 쪽 숫자') + '를 확인해 보세요.';
-    gm.shake = 1; gmMsg(); return;
+    gm.shake = 1; gmFlash(gm.msg, 4); return;
   }
   const sh = 0.3 + Math.random() * 0.55;
-  if (gm.net) { netSend({ t: 'fire', s: gm.v.s, a: gm.v.a, lm: gm.lm || 1, sh: sh }); return; }
+  if (gm.mode === 'sim') { gm.step = 'sent'; netSend({ t: 'fire', p: gm.turn, r: gm.rn, s: gm.v.s, a: gm.v.a, lm: gm.lm || 1, it: gm.item.id, sh: sh }); gm.msg = '✅ 발사 준비 끝! 다른 친구들이 끝날 때까지 기다려요.'; gmRender(); return; }
+  if (gm.net) { gm.step = 'sent'; netSend({ t: 'fire', p: gm.turn, r: gm.tn, s: gm.v.s, a: gm.v.a, lm: gm.lm || 1, sh: sh }); gmPanel(); return; }
   gmFireGo(sh);
 }
 function gmFireGo(sh) {
@@ -1078,10 +1312,10 @@ function gmAdvance() {
   if (left.length === 1) { gm.winner = left[0]; gm.phase = 'over'; gm.msg = gm.players[gm.winner].k.name + ' 최후의 승자!'; gm.players[gm.winner].cheer = 99; if (gm.online && window.__lbWin) window.__lbWin(gm); }
   else {
     const od = gm.order && gm.order.length ? gm.order : gm.players.map((p, i) => i).filter(i => !gm.players[i].out); let pos = od.indexOf(gm.turn), n = gm.turn; do { pos = (pos + 1) % od.length; n = od[pos]; } while (!gm.players[n].alive);
-    gm.turn = n; gm.item = null; gm.drawn = false; gm.lm = 1; if (hitMoved) gmEnsure(n); gm.phase = 'aim'; gm.v = { s: 1, a: 1, p: 0, q: 0 };
-    gm.msg = gm.players[n].k.name + ' 차례! 식을 만들어 무리구마를 날려요.';
+    gm.turn = n; if (hitMoved) gmEnsure(n); gm.phase = 'aim'; gm.tn++; gmStepStart();
+    gm.msg = gm.players[n].k.name + ' 차례! 🚶 먼저 움직이고, 🎯 조준해서 발사해요.';
   }
-  gmRender();
+  gmRender(); gmBuzz();
 }
 function gmTick(now) {
   const dt = Math.min(0.05, (now - gm.last) / 1000 || 0); gm.last = now; gm.t += dt;
@@ -1091,12 +1325,43 @@ function gmTick(now) {
   gm.fx.forEach(e => e.t += dt); gm.fx = gm.fx.filter(e => e.t < e.life);
   gm.texts.forEach(e => e.t += dt); gm.texts = gm.texts.filter(e => e.t < e.life);
   if (gm.phase === 'spin') gmRlTick(dt);
+  gmMsg();
   if (gm.net) netPump();
-  if (gm.online && gm.phase === 'aim') {
+  /* 걷는 모습: 화면 위치(dx, dy)가 실제 자리를 따라가요 */
+  gm.players.forEach((p, i) => {
+    if (p.dx == null || p.pop < 1) { p.dx = p.x; p.dy = p.y; return; }
+    const own = gm.step === 'move' && i === gm.turn && gm.pl && gmMine(), tx = own ? gm.pl.x : p.x, ty = own ? gm.pl.y : p.y;
+    if (p.dx === tx && p.dy === ty) return;
+    const sp = 7 * dt; p.dx += Math.max(-sp, Math.min(sp, tx - p.dx));
+    const want = gm.g[tx] === ty ? gmGround(p.dx) + GFOOT : ty; p.dy += (want - p.dy) * Math.min(1, dt * 14);
+    if (Math.abs(p.dx - tx) < 0.02 && Math.abs(p.dy - ty) < 0.05) { p.dx = tx; p.dy = ty; }
+  });
+  /* 움직이기: 멈추고 잠깐 지나면(안 움직이면 6초) 저절로 조준 단계로 */
+  if (gm.phase === 'aim' && gm.step === 'move' && gmMine() && !gmBusyNet()) {
+    const lim = gm.mvLeft <= 0 ? 0.8 : gm.mvAny ? 1.6 : 6, el = gm.t - (gm.mvAny ? gm.mvT : gm.stepT);
+    const bar = document.getElementById('mvBar'); if (bar) bar.style.width = Math.max(0, Math.min(100, 100 * (1 - el / lim))) + '%';
+    if (el >= lim) gmEndMove();
+  }
+  if (gm.online && gm.phase === 'aim' && gm.mode === 'turn') {
     gm.idle += dt; gm.tidle += dt;
     const mine = gmMine(), over = mine ? (gm.idle >= 60 || gm.tidle >= 180) : gm.tidle >= 75;   /* 내 차례는 입력 없이 60초, 다른 친구 화면은 만일을 위해 75초 */
     if (over && gm.net && gm.net.me < 0) { /* 관전 중에는 입력하지 않아요 */ }
-    else if (over) { if (gm.net) { gm.idle = 57; gm.tidle = Math.min(gm.tidle, 72); netSend({ t: 'skip' }); } else gmSkip(); }
+    else if (over && !gmBusyNet()) { if (gm.net) { if (gm.skipSent !== gm.tn) { gm.skipSent = gm.tn; netSend({ t: 'skip', p: gm.turn, r: gm.tn }); } } else gmSkip(); }
+  }
+  if (gm.online && gm.phase === 'aim' && gm.mode === 'sim' && gm.net && !gmBusyNet()) {   /* 동시 대결: 내 입력 없음 60초 → 넘김, 라운드 전체 95초 → 남은 친구 모두 넘김 */
+    gm.rt += dt; const n = gm.net;
+    if (gmMine()) { gm.idle += dt; if (gm.idle >= 60 && gm.skipSent !== gm.rn) { gm.skipSent = gm.rn; gm.step = 'sent'; netSend({ t: 'skip', p: n.me, r: gm.rn }); gmPanel(); } }
+    if (n.me >= 0 && gm.rt >= 95 && gm.toSent !== gm.rn) { gm.toSent = gm.rn; netSend({ t: 'to', r: gm.rn }); }
+  }
+  if (gm.fls) {   /* 동시 대결: 여러 무리구마가 한꺼번에 */
+    let all = true;
+    gm.fls.forEach(fl => {
+      fl.t += dt * (fl.ph === 'fly' ? GRATE : 1);
+      if (fl.ph === 'curve' && fl.t >= 0.8) { fl.ph = 'fly'; fl.t = 0; }
+      else if (fl.ph === 'fly' && fl.t * 120 >= fl.res.smp.length - 1) simHit(fl);
+      if (fl.ph !== 'result') all = false;
+    });
+    if (all) { gm.simEnd += dt; if (gm.simEnd >= 1.6) simRoundEnd(); }
   }
   const fl = gm.fl;
   if (fl) {
@@ -1140,7 +1405,7 @@ const SPEC = (() => { const m = QS.match(/[?&]spec=(\d{4})/); return m ? m[1] : 
 const JOIN = (() => { const m = QS.match(/[?&]room=(\d{4})/); return m ? m[1] : ''; })();   /* QR로 들어온 방 코드 (?room=방코드) */
 if (SPEC) document.body.classList.add('spec');
 const ROOM_TTL = 3 * 60 * 60 * 1000;   /* 3시간 넘은 방은 목록에서 숨기고, 그 코드는 새 방에 다시 써요 */
-const LB = { num: '', screen: 'home', me: null, room: '', rooms: {}, rank: [], pa: 0, pn: 0, err: '', net: 'connecting', uid: null, pvTok: 0, want: JOIN, cap: CAP_DEF, busy: 0, qr: {} };
+const LB = { mode: 'sim', num: '', screen: 'home', me: null, room: '', rooms: {}, rank: [], pa: 0, pn: 0, err: '', net: 'connecting', uid: null, pvTok: 0, want: JOIN, cap: CAP_DEF, busy: 0, qr: {} };
 const lbRnd = n => Math.floor(Math.random() * n);
 LB.pa = lbRnd(NICK_A.length); LB.pn = lbRnd(NICK_N.length);
 let FB = null;
@@ -1167,18 +1432,18 @@ function lbRefresh() { if (SPEC) return; if (gmMode === 'lobby' && ['home', 'roo
 function lbParse(code, r) {
   r = r || {}; const mm = r.m || {};
   const m = Object.keys(mm).map(u => ({ uid: u, nick: mm[u].n, t: mm[u].t || 0, me: u === LB.uid })).sort((a, b) => a.t - b.t || (a.nick < b.nick ? -1 : 1));
-  return { code: code, m: m, st: r.st === 'play' ? 'playing' : 'open', start: r.start || null, cap: +r.cap === 3 ? 3 : 4, t: r.t || 0 };
+  return { code: code, m: m, st: r.st === 'play' ? 'playing' : 'open', start: r.start || null, cap: +r.cap === 3 ? 3 : 4, mode: r.mode === 'turn' ? 'turn' : 'sim', t: r.t || 0 };
 }
 function lbRooms(v) { const o = {}; Object.keys(v).forEach(c => { o[c] = lbParse(c, v[c]); }); LB.rooms = o; lbOnRooms(); }
 const lbR = c => LB.rooms[c] || lbParse(c, null);
 const lbFresh = r => Date.now() - (r.t || 0) < ROOM_TTL;
-function showCard(on) { $('#gLobby').hidden = on; $('#gCard').hidden = !on; document.body.classList.toggle('ingame', on); if (on) setTimeout(() => { gmPanel(); gmDraw(); }, 30); }
+function showCard(on) { try { gmFsLabel(); } catch (e) { } $('#gLobby').hidden = on; $('#gCard').hidden = !on; document.body.classList.toggle('ingame', on); if (on) setTimeout(() => { gmPanel(); gmDraw(); }, 30); }
 function lbStopNet() { gmStopLoop(); if (gm.net && gm.net.off) { try { gm.net.off(); } catch (e) { } } gm.net = null; }
 function lbSpecStart(R) {
   const st = R.start; lbStopNet(); gmMode = 'play'; showCard(true);
-  gmNew(st.names, st.seed);
-  const n = gm.net = { room: SPEC, gid: st.gid, me: -1, seq: 0, q: [], busy: 0, off: null, t0: parseInt(st.gid, 36) || Date.now(), gt0: gm.t };
-  n.off = FB.onChildAdded(FB.ref('ev/' + SPEC + '/' + st.gid), snap => { n.q.push({ k: +snap.key, v: snap.val() }); n.q.sort((a, b) => a.k - b.k); });
+  gmNew(st.names, st.seed, null, st.mode);
+  const n = gm.net = { room: SPEC, gid: st.gid, me: -1, seq: 0, q: [], out: [], hi: -1, off: null, t0: parseInt(st.gid, 36) || Date.now(), gt0: gm.t };
+  n.off = FB.onChildAdded(FB.ref('ev/' + SPEC + '/' + st.gid), snap => { n.hi = Math.max(n.hi, +snap.key); n.q.push({ k: +snap.key, v: snap.val() }); n.q.sort((a, b) => a.k - b.k); });
   gmRender(); gmStartLoop(); gmStart();
 }
 function lbSpecCheck() {
@@ -1231,6 +1496,9 @@ function lbQrSrc(code) {
   } catch (e) { return ''; }
   return LB.qr[code];
 }
+const MODE_NM = { sim: '⚡ 동시에', turn: '🔁 차례대로' };
+const modeChips = (sel, act, dis) => '<span class="lb-capsw lb-modesw">' + ['sim', 'turn'].map(m => '<button type="button" class="' + (sel === m ? 'on' : '') + '" data-lb="' + act + '" data-m="' + m + '"' + (dis ? ' disabled' : '') + '>' + MODE_NM[m] + '</button>').join('') + '</span>';
+const modeHelp = m => m === 'sim' ? '다 같이 동시에 움직이고 발사해요. 모두 쏘면 한꺼번에 날아가요.' : '룰렛으로 순서를 정하고 한 명씩 움직이고 발사해요.';
 const capChips = (sel, dis, act) => '<span class="lb-capsw">' + [3, 4].map(c => '<button type="button" class="' + (sel === c ? 'on' : '') + (c === 4 ? ' c4' : '') + '" data-lb="' + act + '" data-c="' + c + '"' + (dis(c) ? ' disabled' : '') + '>' + c + '인용</button>').join('') + '</span>';
 function lbRender() {
   const el2 = $('#gLobby'); if (!el2) return;
@@ -1259,19 +1527,19 @@ function lbRender() {
     h = '<h2>방 만들기 · 들어가기</h2><p class="lb-sub">내 닉네임: <b>' + lbEsc(LB.me) + '</b></p>' + err +
       '<div class="lb-two">' +
       '<div class="lb-box"><h3>➕ 방 만들기</h3><p class="lb-hint">내가 방장이 돼요. 방 코드와 QR이 나오면 친구에게 보여 줘요.</p>' +
-      '<div class="lb-row" style="align-items:center">' + capChips(LB.cap, () => false, 'cap0') + '</div>' +
+      '<div class="lb-row" style="align-items:center">' + capChips(LB.cap, () => false, 'cap0') + modeChips(LB.mode, 'mode0') + '</div><p class="lb-hint">' + modeHelp(LB.mode) + '</p>' +
       '<div class="lb-row"><button type="button" class="btn lb-b" data-lb="create"' + (LB.busy ? ' disabled' : '') + '>➕ ' + LB.cap + '인용 방 만들기</button></div></div>' +
       '<div class="lb-box"><h3>🔑 방 코드로 들어가기</h3><p class="lb-hint">친구 화면의 QR을 휴대폰 카메라로 찍으면 바로 들어가요. 노트북이면 4자리 코드를 입력해요.</p>' +
       '<div class="lb-row" style="align-items:center"><input id="lbCode" class="lb-codein" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="방 코드"><button type="button" class="btn" data-lb="joincode"' + (LB.busy ? ' disabled' : '') + '>들어가기</button></div></div>' +
       '</div>' +
-      (open.length ? '<h3 style="margin-top:16px">🚪 지금 열려 있는 방</h3><div class="lb-rooms">' + open.map(r => '<button type="button" class="lb-room open" data-lb="room" data-c="' + r.code + '"><b>' + r.code + '<span class="lb-cap' + (r.cap === 4 ? ' c4' : '') + '">' + r.cap + '인용</span></b><span>👑 ' + lbEsc(r.m[0].nick) + '</span><em>👤 ' + r.m.length + '/' + r.cap + '</em></button>').join('') + '</div>' : '') +
+      (open.length ? '<h3 style="margin-top:16px">🚪 지금 열려 있는 방</h3><div class="lb-rooms">' + open.map(r => '<button type="button" class="lb-room open" data-lb="room" data-c="' + r.code + '"><b>' + r.code + '<span class="lb-cap' + (r.cap === 4 ? ' c4' : '') + '">' + r.cap + '인용</span><span class="lb-cap">' + MODE_NM[r.mode] + '</span></b><span>👑 ' + lbEsc(r.m[0].nick) + '</span><em>👤 ' + r.m.length + '/' + r.cap + '</em></button>').join('') + '</div>' : '') +
       '<div class="lb-row"><button type="button" class="btn alt" data-lb="top">← 처음으로</button></div>';
   } else if (LB.screen === 'wait') {
     const R = lbR(LB.room), host = R.m[0], amHost = !!(host && host.me), src = lbQrSrc(R.code);
     h = '<div class="lb-wait"><div class="lb-qrbox">' + (src ? '<img src="' + src + '" alt="방 입장 QR">' : '<div class="lb-noqr">QR을 불러오지 못했어요<br>코드를 알려 주세요</div>') +
       '<div class="lb-code"><small>방 코드</small>' + R.code + '</div><p class="lb-hint">카메라로 QR을 찍거나<br>[대결 입장] → 코드 입력</p></div>' +
       '<div class="lb-wmain"><h2>' + R.code + '번 방 대기실 <span class="lb-cap' + (R.cap === 4 ? ' c4' : '') + '">' + R.cap + '인용</span></h2>' +
-      (amHost ? '<div class="lb-row" style="align-items:center;margin:4px 0 0"><span class="lb-hint">인원</span>' + capChips(R.cap, c => R.m.length > c, 'cap') + '</div>' : '') +
+      (amHost ? '<div class="lb-row" style="align-items:center;margin:4px 0 0"><span class="lb-hint">인원</span>' + capChips(R.cap, c => R.m.length > c, 'cap') + '<span class="lb-hint">방식</span>' + modeChips(R.mode, 'mode') + '</div>' : '<p class="lb-hint" style="margin:4px 0 0">방식: <b>' + MODE_NM[R.mode] + '</b> — ' + modeHelp(R.mode) + '</p>') +
       '<div class="lb-slots">' + Array.from({ length: Math.max(R.cap, R.m.length) }, (_, i) => i).map(i => { const m = R.m[i]; return m ? '<div class="lb-slot ready"><b>' + (i === 0 ? '👑 ' : '') + lbEsc(m.nick) + (m.me ? '<span class="me">나</span>' : '') + '</b><span>' + (i === 0 ? '방장' : '입장 완료') + '</span>' + (amHost && !m.me ? '<button type="button" class="btn xs alt" data-lb="kick" data-u="' + m.uid + '">내보내기</button>' : '') + '</div>' : '<div class="lb-slot empty">빈자리</div>'; }).join('') + '</div>' +
       '<div class="lb-state' + (R.m.length >= 2 ? ' go' : '') + '">' + (R.m.length < 2 ? '친구를 기다리고 있어요 — QR을 보여 주거나 코드 <b>' + R.code + '</b> 를 알려 줘요 (2~' + R.cap + '명)' : amHost ? R.m.length + '명이 모였어요! 다 모이면 [게임 시작]을 눌러요' : '👑 ' + lbEsc(host.nick) + '(방장)이 시작하면 게임이 시작돼요 ⏳') + '</div>' +
       '<div class="lb-row">' + (amHost ? '<button type="button" class="btn lb-b" data-lb="start"' + (R.m.length >= 2 ? '' : ' disabled') + '>🎲 게임 시작 (' + R.m.length + '명)</button>' : '') + '<button type="button" class="btn alt" data-lb="leave">방 나가기</button></div></div></div>';
@@ -1300,7 +1568,7 @@ async function lbCreate() {
       const code = String(1000 + lbRnd(9000)), now = Date.now();
       const res = await FB.runTransaction(FB.ref('rooms/' + code), c => {
         if (c && c.m && now - (c.t || 0) < ROOM_TTL) return;   /* 쓰고 있는 코드면 다른 코드로 */
-        return { t: now, cap: LB.cap, m: { [LB.uid]: { n: LB.me, t: now } } };
+        return { t: now, cap: LB.cap, mode: LB.mode, m: { [LB.uid]: { n: LB.me, t: now } } };
       });
       if (res.committed) {
         FB.update(FB.root, { ['ev/' + code]: null, ['res/' + code]: null }).catch(() => { });
@@ -1354,7 +1622,7 @@ function lbStart() {
   const c = LB.room, R = lbR(c);
   if (!FB || R.st !== 'open' || R.m.length < 2 || !R.m[0].me) return;
   FB.update(FB.root, { ['ev/' + c]: null, ['res/' + c]: null, ['rooms/' + c + '/st']: 'play', ['rooms/' + c + '/t']: Date.now(),
-    ['rooms/' + c + '/start']: { seed: Math.floor(Math.random() * 2147483646) + 1, names: R.m.map(x => x.nick), gid: Date.now().toString(36) } }).catch(() => { LB.err = '시작하지 못했어요. 다시 눌러 주세요.'; lbRender(); });
+    ['rooms/' + c + '/start']: { seed: Math.floor(Math.random() * 2147483646) + 1, names: R.m.map(x => x.nick), gid: Date.now().toString(36), mode: R.mode } }).catch(() => { LB.err = '시작하지 못했어요. 다시 눌러 주세요.'; lbRender(); });
 }
 function lbAgain() {   /* 게임이 끝난 뒤 같은 방 친구들과 대기실로 돌아가요 */
   const n = gm.net; if (!n || !FB || n.me < 0) return;
@@ -1365,10 +1633,10 @@ function lbBegin(R) {
   lbStopNet();
   try { FB.onDisconnect(FB.ref('rooms/' + c + '/m/' + LB.uid)).cancel(); } catch (e) { }
   gmMode = 'play'; showCard(true);
-  gmNew(st.names, st.seed);
+  gmNew(st.names, st.seed, null, st.mode);
   const t0 = parseInt(st.gid, 36) || Date.now();
-  const n = gm.net = { room: c, gid: st.gid, me: st.names.indexOf(LB.me), seq: 0, q: [], busy: 0, off: null, t0: t0, gt0: gm.t, catch: Date.now() - t0 > 8000 };   /* 시작하고 한참 뒤에 들어왔으면(새로고침 등) 따라잡기 */
-  n.off = FB.onChildAdded(FB.ref('ev/' + c + '/' + st.gid), snap => { n.q.push({ k: +snap.key, v: snap.val() }); n.q.sort((a, b) => a.k - b.k); });
+  const n = gm.net = { room: c, gid: st.gid, me: st.names.indexOf(LB.me), seq: 0, q: [], out: [], hi: -1, off: null, t0: t0, gt0: gm.t, catch: Date.now() - t0 > 8000 };   /* 시작하고 한참 뒤에 들어왔으면(새로고침 등) 따라잡기 */
+  n.off = FB.onChildAdded(FB.ref('ev/' + c + '/' + st.gid), snap => { n.hi = Math.max(n.hi, +snap.key); n.q.push({ k: +snap.key, v: snap.val() }); n.q.sort((a, b) => a.k - b.k); });
   gmRender(); gmStartLoop(); gmStart();
 }
 function lbShowGame() { gmMode = 'play'; showCard(true); }
@@ -1380,26 +1648,37 @@ function lbHome(msg) {
 function lbPlay(names, cnt) { lbShowGame(); gmNew(names, null, cnt); gmStartLoop(); if (names) gmStart(); }
 /* 게임 진행: 모든 입력은 '이벤트'로 서버에 쌓이고, 모든 기기가 같은 순서로 똑같이 실행해요 */
 function netSend(o) {
-  const n = gm.net; if (!n || !FB || n.busy || n.me < 0) return false;
-  n.busy = Date.now();
-  FB.runTransaction(FB.ref('ev/' + n.room + '/' + n.gid + '/' + n.seq), c => (c == null ? o : undefined)).catch(() => { n.busy = 0; });   /* 같은 순번에는 처음 것 하나만 저장 */
-  return true;
+  const n = gm.net; if (!n || !FB || n.me < 0) return false;
+  n.out.push(o); netFlush(); return true;
+}
+function netFlush() {   /* 같은 번호에는 처음 것 하나만 저장돼요. 다른 친구가 먼저 쓰면 다음 번호로 다시 보내요 */
+  const n = gm.net; if (!n || !FB || n.sending || !n.out.length) return;
+  n.sending = true; const k = Math.max(n.seq, n.hi + 1), o = n.out[0];
+  FB.runTransaction(FB.ref('ev/' + n.room + '/' + n.gid + '/' + k), c => (c == null ? o : undefined)).then(r => {
+    if (gm.net !== n) return; n.sending = false;
+    if (r && r.committed) n.out.shift(); else n.hi = Math.max(n.hi, k);
+    setTimeout(netFlush, r && r.committed ? 0 : 40);
+  }).catch(() => { if (gm.net !== n) return; n.sending = false; setTimeout(netFlush, 600); });
 }
 function netApply(e) {
-  if (gm.phase !== 'aim') return false;
-  if (e.t === 'draw') { if (!gm.drawn) gmRollItem(e.it); }
+  if (gm.phase !== 'aim') return false;   /* 날아가는 중이면 끝날 때까지 기다려요 */
+  if (gm.mode === 'sim') return simApply(e);
+  if (e.r != null && e.r !== gm.tn) return e.r < gm.tn;
+  if (e.p != null && e.p !== gm.turn) return true;
+  const P = gm.players[gm.turn], mineRaw = gm.net && gm.net.me === gm.turn;
+  if (e.t === 'mv') { if (gm.step === 'move' || gm.step === 'mvsend') { P.x = e.x; P.y = e.y; if (mineRaw) gmAimStep(); else { gm.step = 'aim'; gm.msg = P.k.name + ' 🎯 조준하는 중…'; gmRender(); } } }
+  else if (e.t === 'draw') { if (!gm.drawn) { if (gm.step === 'move' || gm.step === 'mvsend') gm.step = 'aim'; gmRollItem(e.it); } }
   else if (e.t === 'fire') { if (gm.drawn) { gm.v.s = e.s; gm.v.a = e.a; gm.lm = e.lm; gmSync(); gmFireGo(e.sh); } }
   else if (e.t === 'skip') gmSkip();
   return true;
 }
 function netPump() {
   const n = gm.net; if (!n) return;
-  if (n.busy && Date.now() - n.busy > 4000) n.busy = 0;
   while (n.q.length) {
     const e = n.q[0];
     if (e.k < n.seq) { n.q.shift(); continue; }
     if (e.k > n.seq || !netApply(e.v)) break;
-    n.q.shift(); n.seq++; n.busy = 0;
+    n.q.shift(); n.seq++;
   }
 }
 function netPub() { }
@@ -1424,6 +1703,8 @@ $('#tab-game').addEventListener('click', e => {
   else if (a === 'go') lbLogin();
   else if (a === 'create') lbCreate();
   else if (a === 'cap0') { LB.cap = +b.dataset.c; lbRender(); }
+  else if (a === 'mode0') { LB.mode = b.dataset.m === 'turn' ? 'turn' : 'sim'; lbRender(); }
+  else if (a === 'mode') { const R = lbR(LB.room); if (FB && R.m[0] && R.m[0].me && R.st === 'open') FB.set(FB.ref('rooms/' + LB.room + '/mode'), b.dataset.m === 'turn' ? 'turn' : 'sim').catch(() => { }); }
   else if (a === 'joincode') lbJoin(($('#lbCode') || {}).value);
   else if (a === 'room') lbJoin(b.dataset.c);
   else if (a === 'cap') { const R = lbR(LB.room), c = +b.dataset.c; if (FB && R.m[0] && R.m[0].me && R.st === 'open' && R.m.length <= c) FB.set(FB.ref('rooms/' + LB.room + '/cap'), c).catch(() => { }); }
@@ -1444,13 +1725,32 @@ function gmEnter() { if (gmMode === 'lobby') { lbRender(); return; } if (!gm.pla
 function gmLeave() { gmStopLoop(); if ($('#gStage').classList.contains('full')) gmFs(false); }
 
 /* ----- 입력 ----- */
-function gmSet(id, val) { gm.v[id] = val; const el = $('#gv' + id); if (el) el.textContent = fmt(val); }
+function gmSet(id, val) { gm.v[id] = val; if (id === 'a') { gm.v.at = null; const el = $('#gva'); if (el) { el.value = fmtA(val); el.classList.remove('bad'); } aRefresh(); gmDraw(); return; } const el = $('#gv' + id); if (el) el.textContent = fmt(val); }
 function gmStep(id, d) {
   if (gm.phase !== 'aim' || !gmMine()) return false;
   if (id === 'a') { let v = Math.round((gm.v.a + d * 0.2) * 10) / 10; if (v === 0) v = Math.round(d * 0.2 * 10) / 10; gmSet('a', gclamp(v, -9999, 9999)); }   /* a 는 0.2 씩, 위아래 제한 없음 */
   else gmSet(id, gclamp(gm.v[id] + d, 0, id === 'p' ? GX : GY));
   return true;
 }
+/* 키보드: ← → (A/D) 움직이기, Enter·스페이스 = 여기서 조준 */
+document.addEventListener('keydown', e => {
+  if ($('#gCard').hidden || /^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) return;
+  if (gm.phase !== 'aim' || gm.step !== 'move' || !gmMine()) return;
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); gmWalk(-1); }
+  else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); gmWalk(1); }
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gmEndMove(); }
+});
+/* a 직접 입력 */
+$('#tab-game').addEventListener('input', e => {
+  if (e.target.id !== 'gva') return; gm.idle = 0;
+  if (gm.phase !== 'aim' || !gmMine()) { e.target.value = fmtA(gm.v.a); return; }
+  const raw = e.target.value, v = parseA(raw);
+  e.target.classList.toggle('bad', v == null);
+  if (v != null) { gm.v.a = v; gm.v.at = /\//.test(raw) ? raw.replace(/\s+/g, '').replace(/[−–—]/g, '-') : null; const f = $('#gvaF'); if (f) f.textContent = fmtA(v); gmDraw(); }
+});
+$('#tab-game').addEventListener('focusout', e => { if (e.target.id === 'gva' && parseA(e.target.value) == null && !e.target.value.trim()) { e.target.value = fmtA(gm.v.a); e.target.classList.remove('bad'); } });   /* 틀린 글자는 빨갛게 남겨서 발사 전에 고치게 해요 */
+$('#tab-game').addEventListener('focusin', e => { if (e.target.id === 'gva' && !e.target.readOnly) setTimeout(() => { try { e.target.select(); } catch (er) { } }, 0); });
+$('#tab-game').addEventListener('keydown', e => { if (e.target.id === 'gva' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 /* ▲▼ 꾹 누르면 계속 변하고, 오래 누를수록 빨라져요 */
 let gHold = null;
 function gmHoldStop() { if (gHold) { clearTimeout(gHold.t); gHold = null; } }
@@ -1474,17 +1774,20 @@ $('#tab-game').addEventListener('click', e => {
   if (b.dataset.gst) {
     if (e.detail !== 0) return;   /* 마우스·터치는 pointerdown 에서 처리 (키보드 클릭만 여기서) */
     gmStep(b.dataset.gst, +b.dataset.d);
-  } else if (b.dataset.gsg) { if (gm.phase === 'aim' && gmMine()) { gm.v.s = -gm.v.s; b.textContent = gm.v.s > 0 ? '+' : M; } }
+  } else if (b.dataset.gsg) { if (gm.phase === 'aim' && gmMine()) { gm.v.s = -gm.v.s; $$('[data-gsg]').forEach(x => { x.textContent = gm.v.s > 0 ? '+' : M; }); aRefresh(); gmDraw(); } }
+  else if (b.dataset.asg) { if (gm.phase === 'aim' && gmMine()) { gm.v.a = -gm.v.a; if (gm.v.at) gm.v.at = gm.v.at.replace(/[−-]/g, '').length === gm.v.at.length ? '-' + gm.v.at : gm.v.at.replace(/[−-]/g, ''); const el = $('#gva'); if (el) { el.value = fmtA(gm.v.a); el.classList.remove('bad'); } aRefresh(); gmDraw(); gm.idle = 0; } }
   else if (b.dataset.glcyc) { if (gm.phase === 'aim' && gmMine()) { const i = GLENS.findIndex(o => Math.abs((gm.lm || 1) - o[0]) < 1e-6); gm.lm = GLENS[(i + 1) % GLENS.length][0]; gmPanel(); gmDraw(); } }
   else if (b.dataset.glen) { if (gm.phase === 'aim' && gmMine()) { gm.lm = parseFloat(b.dataset.glen); gmPanel(); gmDraw(); } }
   else if (b.dataset.gstart) gmStart();
-  else if (b.dataset.draw) { if (gm.net) { if (gmMine() && gm.phase === 'aim' && !gm.drawn) netSend({ t: 'draw', it: gmPickId() }); } else gmRollItem(); }
+  else if (b.dataset.draw) { if (gm.step !== 'aim' || !gmMine()) return; if (gm.net && gm.mode === 'turn') { if (gm.phase === 'aim' && !gm.drawn && gm.drawSent !== gm.tn) { gm.drawSent = gm.tn; netSend({ t: 'draw', p: gm.turn, r: gm.tn, it: gmPickId() }); } } else gmRollItem(); }
+  else if (b.dataset.mv) { gmWalk(+b.dataset.mv); }
+  else if (b.dataset.mvgo) { gmEndMove(); }
   else if (b.dataset.fire) gmFire();
   else if (b.dataset.gnew) gmNew();
 });
 
 /* ----- 전체화면 ----- */
-function gmFsLabel() { const st = $('#gStage'); $('#gFs').textContent = st.classList.contains('full') ? '✕ 닫기' : '⛶ 전체화면'; document.body.style.overflow = st.classList.contains('pfs') ? 'hidden' : ''; }
+function gmFsLabel() { const st = $('#gStage'), f = st.classList.contains('full'); $('#gFs').textContent = isPh() ? (f ? '✕' : '⛶') : (f ? '✕ 닫기' : '⛶ 전체화면'); document.body.style.overflow = st.classList.contains('pfs') ? 'hidden' : ''; }
 function gmFs(on) {
   const st = $('#gStage');
   if (on === undefined) on = !st.classList.contains('full');
