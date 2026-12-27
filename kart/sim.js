@@ -3,7 +3,14 @@
 const RULE = {quizSec:12, freeze:3, boosts:2, slots:3, shield:4, kmh:6.6,
               top:28, boostTop:41, boostSec:2.2,           // 최고 속도 185 / 부스터 270
               turn:1.12,                                    // 핸들만으로 도는 빠르기(라디안/초): 급커브는 드리프트가 있어야 돈다
-              driftMin:.3, instTop:36, instSec:.7, instWin:.6, instGap:1.3};   // 순간부스터
+              driftMin:.2,                                  // 드리프트를 시작하고 이만큼 지나야 반대키가 먹는다(너무 빠르면 씹힘)
+              inst1:33, inst2:36, instSec:.55, instWin:.6, instGap:.6};
+const FEEL={loss:.62,lossP:1,a1:9,a2:13,opp:1.05,oppG:2.4,neu:1.3,neuG:1.5,neuK:.4,off:.6,kick:3.6};   // 영상 3개의 속도 곡선에 맞춘 값
+// 순간부스터 (공식 가이드·키뷰어 영상을 잰 값)
+//  1) 드리프트 중 반대로 꺾으면 0.2초쯤 뒤 차체가 펴지면서 자동으로 나온다 (러쉬플러스 '순간부스터 자동')
+//  2) 그 무렵 ↑를 뗐다 다시 누르면(휴대폰은 파란 버튼) 하나 더: inst2까지 빨라진다 (PC판 ↑ 다시 누르기)
+//  커팅: 반대로 꺾은 직후 드리프트를 한 번 더 → 더 빨리 펴지고 감속이 거의 없다
+//  출발 부스터: '출발!'에 맞춰 ↑ / 맞은 뒤 회전이 끝날 때도 ↑
 const CH = [
  {n:'호야',s:'호랑이',c:0xd8382f},{n:'토리',s:'토끼',c:0xf07ba5},{n:'달이',s:'수달',c:0x2f6fc4},{n:'누룽',s:'강아지',c:0x1f9d6b},
  {n:'나비',s:'고양이',c:0xffb02e},{n:'라라',s:'레서판다',c:0x35b8c9},{n:'치치',s:'까치',c:0x8a57c2},{n:'밤이',s:'고슴도치',c:0xf0702a}];
@@ -66,7 +73,7 @@ class Race {
   this.boxes=[]; BOX_S.forEach(s=>[-.7,-.35,0,.35,.7].map(f=>f*HW).forEach(d=>this.boxes.push({s,d,off:0,...TRACK.at(s,d)})));
   const others=CH.map((_,i)=>i).filter(i=>i!==me).sort(()=>rnd()-.5).slice(0,bots), order=[...others]; order.splice(Math.min(4,bots),0,me);
   this.k=order.map((c,i)=>{const s=TRACK.L-9-Math.floor(i/2)*7-(i%2)*3.5,d=i%2?HW*.4:-HW*.4,p=TRACK.at(s,d);
-   return{id:i,c,name:c===me?'나':CH[c].n,bot:c!==me,x:p.x,z:p.z,y:p.y,sl:p.sl,h:p.a,m:p.a,v:0,st:0,dr:0,bs:0,dt:0,rel:0,rec:0,pend:0,wd:0,win:0,lock:false,ib:0,pad:0,ice:false,icd:0,inst:0,ch:0,bo:0,bt:0,spin:0,frz:0,wob:0,shd:0,inv:0,idx:Math.floor(s/TRACK.step)%TRACK.N,s,d,prog:s-TRACK.L,rank:i+1,items:[],lic:!this.quizOn,done:0,ok:0,tried:0,hits:0,rev:0,stuck:0,
+   return{id:i,c,name:c===me?'나':CH[c].n,bot:c!==me,x:p.x,z:p.z,y:p.y,sl:p.sl,h:p.a,m:p.a,v:0,st:0,dr:0,bs:0,dt:0,rel:0,rec:0,rt:0,cut:0,pend:0,wd:0,win:0,lock:false,ib:0,itop:33,pad:0,ice:false,icd:0,icd2:0,inst:0,inst2:0,pg:true,pd:false,sb:rnd(),ch:0,bo:0,bt:0,spin:0,frz:0,wob:0,shd:0,inv:0,idx:Math.floor(s/TRACK.step)%TRACK.N,s,d,prog:s-TRACK.L,rank:i+1,items:[],lic:!this.quizOn,done:0,ok:0,tried:0,hits:0,rev:0,stuck:0,
     lane:rnd(-.45,.45)*HW,laneT:0,useT:0,qz:rnd(3,8),sk:[[.86,.94],[.92,.995],[.97,1.03]][level],skv:rnd(),in:{steer:0,gas:0,brake:0,drift:false}};});
   this.me=this.k.find(k=>!k.bot); this.q={ph:'wait',t:2.5}; this.miss=[];
   this.pads=(MAP.pads||[]).map(([f,d])=>({s:f*TRACK.L,...TRACK.at(f*TRACK.L,d),d}));
@@ -84,33 +91,41 @@ class Race {
   if(q.ph==='wait')this.nextQ();else if(q.ph==='ask')this.answer(-1);else if(q.ph==='ok'){q.ph='idle';}else{q.ph='wait';q.t=2.5;}}
  // ── 움직임(사람·봇 공통)
  drive(k,dt){
-  const I=k.in;for(const p of['bt','ib','win','icd','rec','pad','spin','frz','wob','shd','inv'])k[p]=Math.max(0,k[p]-dt);
+  const I=k.in;for(const p of['bt','ib','win','icd','icd2','pad','spin','frz','wob','shd','inv'])k[p]=Math.max(0,k[p]-dt);
   const grass=Math.abs(k.d)>HW, go=this.t>=0, held=!go||k.spin>0||k.frz>0;
-  let top=RULE.top*(k.bot||k.done?k.spd||.95:1); if(k.bt>0)top=RULE.boostTop; else{if(k.ib>0)top=RULE.instTop;if(grass)top*=.55;} if(k.wob>0)top*=.6;
-  const slip=wrap(k.h-k.m), as=Math.abs(slip);
-  if(held){k.v-=k.v*Math.min(1,(k.frz>0?4:1.6)*dt);k.dr=k.win=k.ib=k.rec=k.pend=0;}
+  let top=RULE.top*(k.bot||k.done?k.spd||.95:1); if(k.bt>0)top=RULE.boostTop; else{if(k.ib>0)top=k.itop;if(grass)top*=.55;} if(k.wob>0)top*=.6;
+  const slip=wrap(k.h-k.m), as=Math.abs(slip), up=(I.gas&&!k.pg)||!!I.tap, sh=I.drift&&!k.pd;k.pg=!!I.gas;k.pd=!!I.drift;I.tap=0;
+  if(k.spin>0&&k.spin<=dt*1.01){k.win=.45;k.wd=0;}                                       // 착지 순간
+  if(up&&!k.done&&this.t>-.28&&this.t<.32&&!k.sbd){k.sbd=1;k.sbv=1;}
+  if(go&&k.sbv){k.sbv=0;k.v=Math.max(k.v,10);k.itop=RULE.inst2;k.ib=1.1;this.emit('instant',{k,lv:2,start:1});}
+  if(held){k.v-=k.v*Math.min(1,(k.frz>0?4:1.6)*dt);k.dr=k.rec=k.pend=0;k.ib=0;if(!(k.spin>0))k.win=0;}
   else if(I.brake){k.v=Math.max(-7,k.v-(k.v>0?32:14)*dt);}
-  else if(I.gas){if(k.v<top){if(k.ib>0&&!(k.bt>0))k.v+=(top-k.v)*Math.min(1,5.5*dt);else k.v=Math.min(top,k.v+(4+(k.bt>0?34:15)*(1-Math.max(0,k.v)/top))*(k.dr&&!(k.bt>0)?.35:1)*dt);}else k.v-=(k.v-top)*1.6*dt;}
-  else k.v-=k.v*.5*dt+Math.sign(k.v)*Math.min(Math.abs(k.v),2*dt);
-  if(k.dr)k.v-=k.v*.46*Math.sin(Math.min(as,1.4))*dt;                          // 미끄러지는 만큼 속도를 잃는다
+  else if(I.gas){if(k.v<top){if(k.ib>0&&!(k.bt>0))k.v=Math.min(top,k.v+(k.itop>=RULE.inst2?FEEL.a2:FEEL.a1)*dt);else k.v=Math.min(top,k.v+(4+(k.bt>0?34:15)*(1-Math.max(0,k.v)/top))*(k.dr&&!(k.bt>0)?.35:1)*dt);}else k.v-=(k.v-top)*1.6*dt;}
+  else k.v-=k.v*FEEL.off*dt+Math.sign(k.v)*Math.min(Math.abs(k.v),2*dt);
+  if(k.dr||k.rec)k.v-=k.v*(k.cut?.2:1)*FEEL.loss*Math.sin(Math.min(as,1.4))**FEEL.lossP*(k.ib>0?.35:1)*dt;   // 미끄러지는 만큼 속도를 잃는다(커팅은 거의 안 잃음)
   k.st+=((held?0:I.steer)-k.st)*Math.min(1,13*dt);
-  // 드리프트: 톡 눌러도 이어지고, 반대로 꺾으면 곧게 펴지면서 순간부스터
+  // 드리프트: 톡 눌러도 이어지고, 반대로 꺾으면 펴지면서 순간부스터
   const on=Math.abs(I.steer)>.3,sg=Math.sign(I.steer);if(!I.drift)k.lock=false;
-  if(!k.dr&&I.drift&&!k.lock&&on&&k.v>12&&!held){k.dr=sg;k.dt=k.rel=k.win=k.rec=k.pend=0;}
+  if(!k.dr&&I.drift&&!k.lock&&on&&k.v>12&&!held&&!(k.rec&&sg!==k.wd)){k.dr=sg;k.dt=k.rel=k.win=k.rec=k.cut=k.pend=0;}
   let rate=0,grip=k.ice?3.2:9;
   if(k.dr){k.dt+=dt;k.rel=I.drift?0:k.rel+dt;const ok=k.dt>=RULE.driftMin;
-   if(on&&sg===-k.dr){k.dr=0;k.lock=true;k.rec=.28;k.pend=ok&&k.bs!==2?1:0;}
-   else if(k.v<8||(k.rel>.12&&k.dt>.3&&as<.17)){k.wd=k.dr;k.dr=0;k.win=ok&&!k.bot?RULE.instWin:0;}
-   else{rate=k.dr*(k.dt<.2?4.4:on?(I.drift?2.6:2.05):(I.drift?1.2:.3));grip=(I.drift?2.1:2.45+Math.min(1.5,k.rel*1.5))*(k.ice?.75:1);}}
-  else if(k.win>0&&on&&sg===-k.wd){k.win=0;this.instant(k);}
-  if(k.rec>0){k.h+=wrap(k.m-k.h)*Math.min(1,10*dt);grip=5;rate=RULE.turn*.45*k.st;if(k.pend&&(as<.24||k.rec<.03)){k.pend=0;this.instant(k);}}
-  else if(!k.dr)rate=RULE.turn*k.st;
+   if(up&&ok)this.instant(k,2);
+   if(on&&sg===-k.dr&&ok){k.wd=k.dr;k.dr=0;k.lock=true;k.rec=1;k.rt=0;k.cut=0;k.pend=k.bs!==2?1:0;}
+   else if(k.v<8||(k.rel>.12&&k.dt>.3&&as<.17)){k.wd=k.dr;k.dr=0;k.v*=.96;k.win=ok&&!k.bot?RULE.instWin:0;}      // 그냥 끊기면 속도를 더 잃는다
+   else{rate=k.dr*((k.dt<.2?FEEL.kick:on&&sg===k.dr?(I.drift?2.6:2.05):(I.drift?1.4:FEEL.neu*clamp(1-(k.rel-.55)/.4,0,1)))+(I.gas?0:.9));grip=(I.drift?2.1:FEEL.neuG+Math.min(1.8,k.rel*FEEL.neuK))*(k.ice?.75:1);}}
+  if(k.rec){k.rt+=dt;const opp=on&&sg===-k.wd;if(sh&&opp)k.cut=1;                // 반대키 직후 드리프트 = 커팅
+   rate=-k.wd*(k.cut?3:opp?FEEL.opp:.4);grip=(k.cut?5:FEEL.oppG)*(k.ice?.8:1);
+   if(up)this.instant(k,2);
+   if(on&&sg===k.wd&&k.rt>.05){k.dr=k.wd;k.rec=0;k.rel=.1;}                       // 다시 같은 쪽 = 계속 끌기
+   else if(as<.13||k.rt>.9||slip*k.wd>0){k.rec=0;k.win=k.bot?0:RULE.instWin;if(k.pend&&!k.manual)this.instant(k,1);k.pend=0;k.auto=1;rate=0;}}
+  else if(!k.dr){rate=RULE.turn*k.st;if(k.win>0&&up)this.instant(k,2);else if(k.win>0&&on&&sg===-k.wd&&!k.auto&&!k.manual){k.auto=1;this.instant(k,1);}}
+  if(k.dr)k.auto=0;
   if(k.wob>0)rate+=Math.sin(this.t*17)*1.1;
   k.h-=rate*clamp(k.v/9,-1,1)*dt;
   k.m+=wrap(k.h-k.m)*Math.min(1,grip*dt);
-  if(k.dr){k.ch+=dt*(grass?.15:.58)*Math.min(1,as/.55);if(k.ch>=1){if(k.bo<RULE.boosts){k.bo++;k.ch=0;this.emit('charged',{k});}else k.ch=1;}}
+  if(k.dr){k.ch+=dt*(grass?.15:.62)*Math.min(1,as/.5)*Math.min(1.3,k.v/26);if(k.ch>=1){if(k.bo<RULE.boosts){k.bo++;k.ch=0;this.emit('charged',{k});}else k.ch=1;}}
   k.x+=Math.sin(k.m)*k.v*dt;k.z+=Math.cos(k.m)*k.v*dt;this.place(k);
-  if(go&&!k.pad&&!held)for(const p of this.pads)if((k.x-p.x)**2+(k.z-p.z)**2<9&&Math.abs(k.y-p.y)<3){k.pad=1.5;k.ib=Math.max(k.ib,.9);this.emit('pad',{k});}
+  if(go&&!k.pad&&!held)for(const p of this.pads)if((k.x-p.x)**2+(k.z-p.z)**2<9&&Math.abs(k.y-p.y)<3){k.pad=1.5;k.itop=RULE.inst2;k.ib=Math.max(k.ib,.9);this.emit('pad',{k});}
  }
  place(k){
   let n=TRACK.near(k.x,k.z,k.idx);
@@ -121,7 +136,8 @@ class Race {
  }
  reset(k){const p=TRACK.at(k.s,0);k.x=p.x;k.z=p.z;k.h=k.m=p.a;k.v=0;k.dr=k.win=k.ib=k.rec=0;k.inv=1.5;this.place(k);}
  boost(k){if(this.t<0||k.bo<1||k.spin>0||k.frz>0)return;k.bo--;k.bt=Math.max(k.bt,RULE.boostSec);this.emit('boost',{k});}
- instant(k){k.win=0;if(k.icd>0)return;k.icd=RULE.instGap;k.ib=RULE.instSec;k.v=Math.max(k.v,Math.min(RULE.instTop,k.v+3));k.inst++;this.emit('instant',{k});}
+ instant(k,lv){if(lv===2?k.icd2>0:k.icd>0)return;if(lv===2){k.icd2=RULE.instGap;k.inst2++;k.win=0;k.pend=0;}k.icd=RULE.instGap;k.itop=lv===2?RULE.inst2:k.ib>0?Math.max(k.itop,RULE.inst1):RULE.inst1;
+  k.ib=RULE.instSec;k.v=Math.max(k.v,Math.min(k.itop,k.v+.6));k.inst++;this.emit('instant',{k,lv});}
  // ── 아이템
  ahead(k){return this.k.filter(o=>o!==k&&!o.done&&o.prog>k.prog).sort((a,b)=>a.prog-b.prog)[0];}
  roll(k){const f=(k.rank-1)/Math.max(1,this.k.length-1),w={rocket:.05+f*1.1,balloon:.1+f*.8,turbo:.25+f*1.1,banana:1.1-f*.95,shield:1-f*.7};let r=rnd(Object.values(w).reduce((a,b)=>a+b));for(const n in w)if((r-=w[n])<=0)return n;return'turbo';}
@@ -135,7 +151,7 @@ class Race {
  }
  xy(s,d){const p=TRACK.at(s,d);return{x:p.x,y:p.y,z:p.z};}
  hit(o,by,it){if(o.done||o.inv>0)return false;by=by||o;if(o.shd>0){o.shd=0;o.inv=.6;this.emit('block',{k:o,by,it});return true;}
-  if(it==='banana'||it==='lava'){o.wob=1.4;o.v*=.7;}else{o.spin=1.35;o.v*=.35;}o.dr=o.win=o.ib=0;o.bt=0;o.inv=it==='banana'||it==='lava'?2.2:3;if(by!==o)by.hits++;this.emit('hit',{k:o,by,it});return true;}
+  if(it==='banana'||it==='lava'){o.wob=1.4;o.v*=.7;}else{o.spin=1.35;o.v*=.35;}o.dr=o.win=o.ib=o.rec=0;o.bt=0;o.inv=it==='banana'||it==='lava'?2.2:3;if(by!==o)by.hits++;this.emit('hit',{k:o,by,it});return true;}
  items(dt){
   const L=TRACK.L;
   for(const b of this.boxes){b.off=Math.max(0,b.off-dt);if(b.off)continue;for(const k of this.k)if(k.lic&&!k.done&&k.items.length<RULE.slots&&(k.x-b.x)**2+(k.z-b.z)**2<5.3&&Math.abs(k.y-b.y)<3){b.off=3;const it=this.roll(k);k.items.push(it);if(this.quizOn)k.lic=false;k.useT=rnd(1.2,5);k.qz=rnd(5,11);this.emit('box',{k,it,b});break;}}
@@ -152,19 +168,21 @@ class Race {
  }
  // ── 봇
  think(k,dt){
-  const I=k.in,T=TRACK;if(this.t<0){I.gas=0;return;}
+  const I=k.in,T=TRACK;if(this.t<0){I.gas=false;k.pg=true;return;}
+  if(!k.sbd&&this.t<.3&&!k.done){if(k.sb<[.15,.45,.8][this.level])I.tap=1;else k.sbd=1;}
   const gap=(this.me.prog-k.prog)/T.L;k.spd=k.done?.8:(k.sk[0]+(k.sk[1]-k.sk[0])*k.skv)*(1+clamp(gap*.35,-.07,.07));
   const W=HW*.62;
   if((k.laneT-=dt)<0){k.laneT=rnd(1.2,3);k.lane=rnd(-W,W);
    if(k.lic&&k.items.length<3){const b=this.boxes.filter(b=>!b.off&&((b.s-k.s+T.L)%T.L)<60).sort((a,c)=>Math.abs(a.d-k.d)-Math.abs(c.d-k.d))[0];if(b)k.lane=b.d;}}
   for(const e of this.ents)if(e.type==='banana'||e.type==='lava'){const g=((e.s-k.s)%T.L+T.L)%T.L;if(g<30&&Math.abs(e.d-k.lane)<2.8&&k.skv>.2)k.lane=e.d>0?e.d-4.4:e.d+4.4;}
   // 앞의 한 점을 향해 필요한 만큼만 돈다. 핸들로 모자라면 드리프트, 다 돌면 반대로 꺾어 순간부스터
-  const look=6+k.v*.42,p=T.at(k.s+look,k.lane*.9),er=wrap(Math.atan2(p.x-k.x,p.z-k.z)-k.m),need=-2*k.v*Math.sin(clamp(er,-1.5,1.5))/look,cap=RULE.turn;
+  const BT=.62,look=6+k.v*.42,p=T.at(k.s+look,k.lane*.9),er=wrap(Math.atan2(p.x-k.x,p.z-k.z)-k.m),need=-2*k.v*Math.sin(clamp(er,-1.5,1.5))/look,cap=RULE.turn;
   const curve=Math.max(...[.6,1,1.5,2].map(f=>Math.abs(T.at(k.s+look*f).k)));
   I.brake=false;I.gas=true;I.drift=false;I.steer=clamp(need/cap,-1,1);
-  if(k.dr){const w=need*k.dr;if(w>1.35){I.steer=k.dr;I.drift=true;}else if(w>.8){I.steer=k.dr;}else if(w>.35)I.steer=0;
-   else if(k.dt>=RULE.driftMin&&!k.bs){k.bs=rnd()<[.25,.6,.9][this.level]?1:2;}
-   if(w<=.35)I.steer=k.bs?-k.dr:0;}
+  if(k.dr){const w=need*k.dr;if(w>1.35){I.steer=k.dr;I.drift=true;}else if(w>.8){I.steer=k.dr;}else if(w>BT)I.steer=0;
+   else if(k.dt>=RULE.driftMin&&!k.bs){k.bs=rnd()<[.3,.65,.95][this.level]?1:2;}
+   if(w<=BT)I.steer=k.bs?-k.dr:0;}
+  else if(k.rec){I.steer=-k.wd;if(!k.cut&&k.rt>.06&&k.skv<[0,.25,.7][this.level]){I.drift=true;k.pd=false;}if(k.bs===1&&k.rt>.1&&k.rt<.1+dt*1.5&&rnd()<[.05,.3,.65][this.level])I.tap=1;}
   else{k.bs=0;if(!k.rec&&Math.abs(need)>cap*1.12&&k.v>15&&this.t>1&&!k.done){I.drift=true;I.steer=Math.sign(need);}}
   if(Math.abs(need)>2.5&&k.v>17)I.brake=true;
   if(k.bo&&curve<.012&&Math.abs(er)<.12&&!k.dr&&rnd()<dt*.8)this.boost(k);
@@ -187,4 +205,4 @@ class Race {
  get board(){return[...this.k].sort((a,b)=>a.rank-b.rank);}
  lapOf(k){return clamp(Math.floor(k.prog/TRACK.L)+1,1,this.laps);}
 }
-if(typeof module!=='undefined')module.exports={Race,RULE,CH,MAPS,TRACKS,setMap,wrap,get TRACK(){return TRACK},get HW(){return HW}};
+if(typeof module!=='undefined')module.exports={Race,RULE,FEEL,CH,MAPS,TRACKS,setMap,wrap,get TRACK(){return TRACK},get HW(){return HW}};
