@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>도형 그랑프리</title>
-<meta name="claude:search" content="봇 7명과 겨루는 3D 카트 레이싱 게임 체험판. 노을 진 한옥 섬 서킷을 3바퀴 달리며 중학교 수학 개념문제를 맞혀 아이템을 얻는다. 호랑이, 토끼, 수달 같은 귀여운 동물 캐릭터 8종, 드리프트 뒤 반대로 꺾으면 나오는 순간부스터, 로켓·물풍선·바나나·방패·터보가 있다. 키보드와 터치로 조작하는 수학 퀴즈 레이스.">
+<meta name="claude:search" content="봇 7명과 겨루는 3D 카트 레이싱 게임 체험판. 노을 한옥길, 눈꽃 산길, 달빛 대숲, 화산 구름다리 중 맵을 골라 3바퀴를 달리며 중학교 수학 개념문제를 맞혀 아이템을 얻는다. 호랑이, 토끼, 수달 같은 귀여운 동물 캐릭터 8종, 드리프트 뒤 반대로 꺾으면 나오는 순간부스터, 로켓·물풍선·바나나·방패·터보가 있다. 키보드와 터치로 조작하는 수학 퀴즈 레이스.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap">
 <style>
@@ -37,17 +37,23 @@ h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:40
 .seg{display:flex;gap:4px;background:#f1e4d0;border-radius:12px;padding:4px;margin-bottom:12px}
 .seg button{flex:1;min-height:44px;border-radius:9px;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+#mapBtn{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;border-radius:12px;padding:4px 12px 4px 8px;text-align:left;margin-bottom:12px;color:#fff}
+#mapBtn svg{width:58px;height:48px;flex:none}#mapBtn span{flex:1;line-height:1.25}#mapBtn strong{display:block;font-size:17px}#mapBtn small{font-size:14px;color:#ffe27a}#mapBtn em{font-style:normal;font-size:14px;background:rgba(255,248,236,.92);color:var(--ink);border-radius:8px;padding:5px 10px}
+.m-hanok{background:#c4573a}.m-snow{background:#3f7fb5}.m-bamboo{background:#27356e}.m-volcano{background:#7d1f28}
+#mapL{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}#mapL button{border-radius:14px;padding:10px 8px 12px;color:#fff;border:4px solid transparent;line-height:1.35}#mapL button[aria-pressed=true]{border-color:var(--gold)}
+#mapL svg{display:block;width:100%;height:104px;margin-bottom:6px}#mapL strong{display:block;font-size:18px}#mapL small{display:block;font-size:16px;color:#ffe27a}#mapL span{font-size:14px;font-weight:500;word-break:keep-all}
 .row{display:flex;gap:9px}.row .go{flex:1}
 @media (orientation:portrait){#menu{left:14px;right:14px;width:auto;justify-content:flex-end;top:auto;max-height:78%;bottom:max(12px,env(safe-area-inset-bottom));padding:0}#menu h1{font-size:44px}}
-@media (max-height:520px){#menu{width:min(470px,60vw);justify-content:flex-start;gap:7px}#menu h1{font-size:30px}#chars{grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:7px}#chars button{font-size:13px}#chars img{height:34px}#menu .card{padding:10px}.seg{margin-bottom:7px}}
+@media (max-height:520px){#menu{width:min(470px,60vw);justify-content:flex-start;gap:7px}#menu h1{font-size:30px}#chars{grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:7px}#chars button{font-size:13px}#chars img{height:34px}#menu .card{padding:10px}.seg{margin-bottom:6px}.fld{display:flex;align-items:center;gap:8px;margin-bottom:6px}#menu .fld p{flex:0 0 62px;margin:0}.fld .seg,#mapBtn{flex:1;margin:0;width:auto}#mapBtn{min-height:44px;padding:2px 8px}#mapBtn svg{width:44px;height:36px}#mapBtn span{display:flex;gap:8px;align-items:center}.seg button{min-height:40px}}
 </style>
 <section id="menu">
  <h1>도형 그랑프리</h1>
  <div class="card">
   <p id="cname">불러오는 중이에요</p>
   <div id="chars"></div>
-  <p>수학 문제</p><div class="seg" id="sGrade"></div>
-  <p>봇 실력</p><div class="seg" id="sLevel"></div>
+  <div class="fld"><p>맵</p><button id="mapBtn"></button></div>
+  <div class="fld"><p>수학 문제</p><div class="seg" id="sGrade"></div></div>
+  <div class="fld"><p>봇 실력</p><div class="seg" id="sLevel"></div></div>
   <div class="row"><button class="go" id="start" disabled>출발하기</button><button class="sub" id="how">게임 방법</button></div>
  </div>
 </section>
@@ -82,6 +88,7 @@ h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:40
 #drift{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;gap:7px;align-items:center;background:rgba(42,26,53,.78);border-radius:20px;padding:8px 13px}
 #drift i{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.22)}#drift i.on{background:var(--gold);box-shadow:0 0 12px var(--gold)}
 #drift div{width:130px;height:12px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}#drift u{display:block;height:100%;background:#58d3ff;transform-origin:left;transform:scaleX(0)}
+#drift b{font-size:27px;color:#fff;min-width:88px;text-align:right;font-variant-numeric:tabular-nums}#drift small{font:700 13px "Noto Sans KR",sans-serif;margin-left:3px}#drift.fast b{color:#7fe6ff}
 #msg{position:absolute;left:0;right:0;top:41%;text-align:center;color:#fff;font-size:clamp(30px,5vw,58px);text-shadow:0 4px 0 var(--ink),0 0 20px rgba(42,26,53,.7)}
 #msg.count{font-size:150px;top:26%}
 #warn{position:absolute;left:50%;translate:-50% 0;bottom:74px;background:var(--red);color:#fff;border-radius:12px;padding:8px 18px;font-size:21px;font-weight:900;white-space:nowrap;animation:bl .35s infinite alternate}
@@ -108,7 +115,7 @@ h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:40
  <div id="right"><canvas id="map" width="300" height="280"></canvas><div id="lap" class="big"></div><div id="time"></div><button id="pause" aria-label="멈춤"><svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z" fill="#fff"/></svg></button><div id="feed"></div></div>
  <div id="quiz" class="card" hidden><div id="bar"><i></i></div><b id="qt"></b><div id="opts"></div><p id="why" hidden></p></div>
  <div id="msg" class="big"></div><div id="warn" hidden></div>
- <div id="drift"><i></i><i></i><div><u></u></div></div>
+ <div id="drift"><b class="big"><span id="kmh">0</span><small>km/h</small></b><i></i><i></i><div><u></u></div></div>
  <div id="hint" hidden></div>
  <div id="touch" hidden><div id="pad"><div id="tL" role="button" aria-label="왼쪽"><svg viewBox="0 0 24 24"><path d="M16 3L5 12l11 9z" fill="#2a1a35"/></svg></div><div id="tR" role="button" aria-label="오른쪽"><svg viewBox="0 0 24 24"><path d="M8 3l11 9-11 9z" fill="#2a1a35"/></svg></div></div>
  <div id="tItems"><button aria-label="아이템 1" hidden></button><button aria-label="아이템 2" hidden></button><button aria-label="아이템 3" hidden></button></div>
@@ -125,17 +132,20 @@ h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:40
 .its{display:grid;grid-template-columns:42px 1fr;gap:8px 12px;align-items:center;margin-bottom:16px;font-weight:500}.its svg{width:42px;height:42px}
 @media (min-width:640px){.its{grid-template-columns:42px 1fr 42px 1fr}}#help .card{padding:18px 22px 0}#helpX{position:sticky;bottom:0;width:100%;margin-bottom:18px}
 </style>
+<style>@media (max-width:640px){#mapL{grid-template-columns:1fr 1fr}#mapL svg{height:84px}}@media (max-height:480px){#maps .card{width:min(800px,100%);padding:12px 16px}#maps h2{font-size:26px;margin-bottom:8px}#mapL svg{height:84px}}#maps .card{width:min(860px,100%)}</style>
+<div class="over" id="maps" hidden><div class="card"><h2 id="mapT">맵 고르기</h2><div id="mapL"></div><button class="sub" id="mapX">닫기</button></div></div>
 <div class="over" id="help" hidden><div class="card"><h2>게임 방법</h2>
- <ul><li>3바퀴를 가장 먼저 달리면 이겨요.</li><li><strong>순간부스터:</strong> 꺾으면서 드리프트한 다음, 반대쪽으로 꺾으면 순간 빨라져요.</li><li><strong>부스터:</strong> 드리프트할 때마다 게이지가 차요. 가득 차면 부스터가 생기고, 2개까지 모을 수 있어요.</li><li><strong>아이템:</strong> 달리는 동안 나오는 문제를 맞힌 다음 물음표 상자를 지나면 얻어요. 틀리거나 12초가 지나면 3초 동안 멈춰요.</li></ul>
+ <ul><li>3바퀴를 가장 먼저 달리면 이겨요.</li><li><strong>순간부스터:</strong> 꺾으면서 Shift(드리프트)를 톡 누르면 미끄러져요. 길 방향이 맞으면 반대쪽으로 꺾어요. 바로 튀어 나가요.</li><li><strong>부스터:</strong> 드리프트하면 게이지가 차요. 가득 차면 부스터가 생기고, 2개까지 모아요. 파란 화살표 발판을 밟아도 빨라져요.</li><li><strong>아이템:</strong> 달리는 동안 나오는 문제를 맞힌 다음 물음표 상자를 지나면 얻어요. 틀리거나 12초가 지나면 3초 동안 멈춰요.</li></ul>
  <div class="its" id="its"></div>
- <dl class="keys"><dt>방향키 / WASD</dt><dd>운전</dd><dt>Shift</dt><dd>드리프트 (꺾으면서)</dd><dt>Space</dt><dd>부스터</dd><dt>E</dt><dd>아이템 쓰기 (Q로 순서 바꾸기)</dd><dt>1 2 3 4</dt><dd>문제 답하기</dd><dt>R</dt><dd>길 가운데로 돌아오기</dd><dt>휴대폰</dt><dd>저절로 달려요. 부스터와 아이템 버튼은 생겼을 때만 나타나요. 가로로 돌리면 더 편해요.</dd></dl>
+ <dl class="keys"><dt>방향키 / WASD</dt><dd>운전</dd><dt>Shift</dt><dd>드리프트 (꺾으면서 톡, 길게 누르면 더 크게)</dd><dt>Space</dt><dd>부스터</dd><dt>E</dt><dd>아이템 쓰기 (Q로 순서 바꾸기)</dd><dt>1 2 3 4</dt><dd>문제 답하기</dd><dt>R</dt><dd>길 가운데로 돌아오기</dd><dt>휴대폰</dt><dd>저절로 달려요. 부스터와 아이템 버튼은 생겼을 때만 나타나요. 가로로 돌리면 더 편해요.</dd></dl>
  <button class="go" id="helpX">알겠어요</button></div></div>
 <div class="over" id="pz" hidden><div class="card"><h2>잠깐 멈춤</h2><div class="row"><button class="go" id="resume">계속 달리기</button><button class="sub" id="snd">소리 끄기</button><button class="sub" id="quit">처음으로</button></div></div></div>
 <div class="over" id="res" hidden><div class="card"><h2 id="rh"></h2><div id="rb"></div><div class="row"><button class="go" id="again">다시 달리기</button><button class="sub" id="home">처음으로</button></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="questions.js"></script>
-<script src="sim.js"></script>
-<script src="view.js"></script>
+<script src="questions.js?v=0.3"></script>
+<script src="sim.js?v=0.3"></script>
+<script src="world.js?v=0.3"></script>
+<script src="view.js?v=0.3"></script>
 </body>
 </html>
