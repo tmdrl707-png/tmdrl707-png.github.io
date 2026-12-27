@@ -85,16 +85,19 @@ h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:40
 #opts button::before{content:attr(data-n);position:absolute;left:8px;top:50%;translate:0 -50%;width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.25);font-size:14px;line-height:22px}
 #opts .good{background:var(--green)}#opts .bad{background:#a3231d}#opts .dim{opacity:.4}
 #why{margin:8px 0 0;text-align:center;font-size:15px;word-break:keep-all}
-#drift{position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));translate:-50% 0;width:196px;text-align:center}
+#drift{position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));translate:-50% 0;width:230px;text-align:center}
 #drift div{height:11px;border-radius:9px;background:rgba(24,16,44,.6);box-shadow:0 0 0 2px rgba(255,255,255,.75);overflow:hidden}#drift u{display:block;height:100%;background:linear-gradient(90deg,#ffd84a,#ff9a2a 65%,#ff3f1e);transform-origin:left;transform:scaleX(0)}
 #drift p{margin:4px 0 0;display:flex;justify-content:center;align-items:center;gap:10px}
-#drift i{width:20px;height:20px;border-radius:50%;background:rgba(24,16,44,.5);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}#drift i.on{background:#ff7a2a;box-shadow:inset 0 0 0 2px #ffe27a,0 0 12px #ff7a2a}
+#drift i{width:38px;height:38px;border-radius:11px;background:rgba(24,16,44,.5);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45);display:grid;place-items:center}#drift i svg{width:28px;height:28px;opacity:.18;filter:grayscale(1)}#drift i.on{background:rgba(70,20,16,.85);box-shadow:inset 0 0 0 3px #ffb02e,0 0 14px #ff7a2a}#drift i.on svg{opacity:1;filter:none}
+#drift.full div{box-shadow:0 0 0 3px #ffe27a,0 0 18px #ff9a2a}
+#rain{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 58%,rgba(40,36,70,.05) 18%,rgba(34,30,62,.62) 62%,rgba(24,20,48,.86)),repeating-linear-gradient(102deg,transparent 0 22px,rgba(150,200,240,.20) 22px 24px)}
 #drift b{font-size:38px;color:#fff;min-width:112px;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 var(--ink),0 0 10px rgba(42,26,53,.7)}#drift small{font:700 13px "Noto Sans KR",sans-serif;margin-left:3px}#drift.fast b{color:#9fe6ff}
-#msg{position:absolute;left:0;right:0;top:41%;text-align:center;color:#fff;font-size:clamp(30px,5vw,58px);text-shadow:0 4px 0 var(--ink),0 0 20px rgba(42,26,53,.7)}
+#msg{position:absolute;left:0;right:0;top:25%;text-align:center;color:#fff;font-size:clamp(30px,5vw,58px);text-shadow:0 4px 0 var(--ink),0 0 20px rgba(42,26,53,.7)}
 #msg.count{font-size:150px;top:26%}
 #warn{position:absolute;left:50%;translate:-50% 0;bottom:136px;background:var(--red);color:#fff;border-radius:12px;padding:8px 18px;font-size:21px;font-weight:900;white-space:nowrap;animation:bl .35s infinite alternate}
 @keyframes bl{to{background:#ff7a3c}}
 #hint{position:absolute;left:50%;translate:-50% 0;bottom:92px;background:#2f9bff;color:#fff;border-radius:12px;padding:6px 16px;font-size:20px;font-weight:900;white-space:nowrap}
+#hint.fire{background:#ff6a1e}
 #hint.yes{background:none;font-size:30px;color:#bfeaff;text-shadow:0 3px 0 #123a78,0 0 16px #2f9bff}
 #touch{position:absolute;inset:0 max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 #touch *{touch-action:none}
@@ -116,15 +119,16 @@ h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:40
 .touch #pause{background:rgba(24,16,44,.3)}
 .touch #board,.touch #slots{display:none}.touch #hint{bottom:78px}.touch #warn{bottom:122px}.touch #drift i{display:none}
 @media (max-width:900px){#board{display:none}#left{width:130px}#rank{font-size:48px}#right{width:124px}#map{width:104px;height:96px;margin-left:auto}#lap{font-size:21px}#quiz{width:calc(100% - 280px)}#feed{display:none}}
-@media (max-height:480px){#rank{font-size:40px}#quiz{padding:7px 9px}#quiz b{font-size:17px;margin-bottom:5px}#bar{margin-bottom:5px;height:5px}#opts{gap:5px}#opts button{min-height:40px;font-size:16px}#why{font-size:14px;margin-top:4px}#msg{top:47%}#msg.count{font-size:96px;top:40%}#map{height:84px}#pause{margin-top:3px}}
+@media (max-height:480px){#rank{font-size:40px}#quiz{padding:7px 9px}#quiz b{font-size:17px;margin-bottom:5px}#bar{margin-bottom:5px;height:5px}#opts{gap:5px}#opts button{min-height:40px;font-size:16px}#why{font-size:14px;margin-top:4px}#msg{top:38%}#msg.count{font-size:96px;top:40%}#map{height:84px}#pause{margin-top:3px}}
 @media (orientation:portrait) and (max-width:700px){#quiz{top:214px;width:calc(100% - 24px)}#pad{gap:2px}#pad div{width:80px;height:92px}.touch #drift{bottom:250px;width:170px}.touch #hint{bottom:324px}.touch #warn{bottom:368px}#touch #tInst{width:68px;height:68px;right:110px}#pad div{width:76px}#msg.count{top:46%}#msg{top:50%}}
 </style>
 <div id="hud" hidden>
+ <div id="rain" hidden></div>
  <div id="left"><div id="rank" class="big"></div><div id="slots"><div></div><div></div><div></div></div><div id="lic"></div><ol id="board"></ol></div>
  <div id="right"><canvas id="map" width="300" height="280"></canvas><div id="lap" class="big"></div><div id="time"></div><button id="pause" aria-label="멈춤"><svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z" fill="#fff"/></svg></button><div id="feed"></div></div>
  <div id="quiz" class="card" hidden><div id="bar"><i></i></div><b id="qt"></b><div id="opts"></div><p id="why" hidden></p></div>
  <div id="msg" class="big"></div><div id="warn" hidden></div>
- <div id="drift"><div><u></u></div><p><i></i><b class="big"><span id="kmh">0</span><small>km/h</small></b><i></i></p></div>
+ <div id="drift"><div><u></u></div><p><i><svg viewBox="0 0 48 48"><path d="M25 3c3 8 14 13 14 26 0 9-6 16-15 16S9 38 9 29c0-6 3-10 7-14 0 5 2 8 5 9-1-8 0-15 4-21z" fill="#ff5a1e"/><path d="M25 20c2 5 7 8 7 15 0 5-3 9-8 9s-8-4-8-9c0-3 1-6 4-8 0 3 1 5 3 5-1-5 0-9 2-12z" fill="#ffe27a"/></svg></i><b class="big"><span id="kmh">0</span><small>km/h</small></b><i><svg viewBox="0 0 48 48"><path d="M25 3c3 8 14 13 14 26 0 9-6 16-15 16S9 38 9 29c0-6 3-10 7-14 0 5 2 8 5 9-1-8 0-15 4-21z" fill="#ff5a1e"/><path d="M25 20c2 5 7 8 7 15 0 5-3 9-8 9s-8-4-8-9c0-3 1-6 4-8 0 3 1 5 3 5-1-5 0-9 2-12z" fill="#ffe27a"/></svg></i></p></div>
  <div id="hint" hidden></div>
  <div id="touch" hidden>
   <div id="pad"><div id="tL" role="button" aria-label="왼쪽"><svg viewBox="0 0 100 100"><path d="M84 12Q92 8 92 18V82Q92 92 84 88L12 56Q4 50 12 44Z"/><g><path d="M58 32L40 50L58 68M78 32L60 50L78 68"/></g></svg></div><div id="tR" role="button" aria-label="오른쪽"><svg viewBox="0 0 100 100"><path d="M16 12Q8 8 8 18V82Q8 92 16 88L88 56Q96 50 88 44Z"/><g><path d="M42 32L60 50L42 68M22 32L40 50L22 68"/></g></svg></div></div>
@@ -143,23 +147,25 @@ h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:40
 .over ul{margin:0 0 16px;padding-left:20px;font-weight:500}.over li{margin-bottom:5px;word-break:keep-all}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font-weight:500}.keys dt{font-weight:900}.keys dd{margin:0}
 .its{display:grid;grid-template-columns:42px 1fr;gap:8px 12px;align-items:center;margin-bottom:16px;font-weight:500}.its svg{width:42px;height:42px}
-@media (min-width:640px){.its{grid-template-columns:42px 1fr 42px 1fr}}#help .card{padding:18px 22px 0}#helpX{position:sticky;bottom:0;width:100%;margin-bottom:18px}
+#drops{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}#drops div{background:#f1e4d0;border-radius:12px;padding:8px;text-align:center}#drops strong{display:block;margin-bottom:4px}#drops svg{width:30px;height:30px;margin:0 1px}@media (max-width:560px){#drops{grid-template-columns:1fr 1fr}}
+@media (min-width:640px){.its{grid-template-columns:42px 1fr 42px 1fr}}#help .card{padding:18px 22px 0}@media (min-width:900px){#help .card{width:min(1080px,100%)}.hg{display:grid;grid-template-columns:1.05fr 1fr;gap:0 28px}.hg .its{grid-template-columns:42px 1fr}}#helpX{position:sticky;bottom:0;width:100%;margin-bottom:18px}
 </style>
 <style>@media (max-width:640px){#mapL{grid-template-columns:1fr 1fr}#mapL svg{height:84px}}@media (max-height:480px){#maps .card{width:min(800px,100%);padding:12px 16px}#maps h2{font-size:26px;margin-bottom:8px}#mapL svg{height:84px}}#maps .card{width:min(860px,100%)}</style>
 <div class="over" id="maps" hidden><div class="card"><h2 id="mapT">맵 고르기</h2><div id="mapL"></div><button class="sub" id="mapX">닫기</button></div></div>
-<div class="over" id="help" hidden><div class="card"><h2>게임 방법</h2>
- <ul><li>3바퀴를 가장 먼저 달리면 이겨요.</li><li><strong>드리프트:</strong> 꺾으면서 Shift를 0.2초쯤 톡 눌러요. 떼도 계속 미끄러져요.</li><li><strong>순간부스터:</strong> 길 방향이 맞으면 반대쪽으로 꺾어요. 차가 펴지면서 저절로 나와요. 그때 ↑를 뗐다 다시 누르면(휴대폰은 파란 버튼) 하나 더 나와요.</li><li><strong>커팅:</strong> 반대로 꺾은 직후 드리프트를 한 번 더 누르면 빨리 펴지고 덜 느려져요.</li><li><strong>출발 부스터:</strong> ‘출발!’에 딱 맞춰 ↑(파란 버튼)를 눌러요.</li><li><strong>부스터:</strong> 드리프트로 게이지를 채워요. 2개까지 모아요. 파란 화살표 발판도 빨라져요.</li>
+<div class="over" id="help" hidden><div class="card"><h2>게임 방법</h2><div class="hg"><div>
+ <ul><li>3바퀴를 가장 먼저 달리면 이겨요.</li><li><strong>드리프트:</strong> 꺾으면서 Shift를 0.2초쯤 톡 눌러요. 떼도 계속 미끄러져요.</li><li><strong>순간부스터:</strong> 길 방향이 맞으면 반대쪽으로 꺾어요. 차가 펴지면서 저절로 나와요. 그때 ↑를 뗐다 다시 누르면(휴대폰은 파란 버튼) 하나 더 나와요.</li><li><strong>커팅:</strong> 반대로 꺾은 직후 드리프트를 한 번 더 누르면 빨리 펴지고 덜 느려져요.</li><li><strong>출발 부스터:</strong> ‘출발!’에 딱 맞춰 ↑(파란 버튼)를 눌러요.</li><li><strong>부스터:</strong> 드리프트 두 번쯤이면 게이지가 차서 부스터가 생겨요. 2개까지 모아 두고 Space(불꽃 버튼)로 써요.</li><li><strong>몸싸움:</strong> 옆 카트 쪽으로 꺾으면 밀어낼 수 있어요. 부스터를 쓸 때 더 세게 밀어요.</li>
  <li><strong>아이템:</strong> 달리는 동안 나오는 문제를 맞힌 다음 물음표 상자를 지나면 얻어요. 틀리거나 12초가 지나면 3초 동안 멈춰요.</li></ul>
+ <dl class="keys"><dt>방향키 / WASD</dt><dd>운전</dd><dt>Shift</dt><dd>드리프트 (꺾으면서 톡, 길게 누르면 더 크게)</dd><dt>Space</dt><dd>부스터</dd><dt>E</dt><dd>아이템 쓰기 (Q로 순서 바꾸기)</dd><dt>1 2 3 4</dt><dd>문제 답하기</dd><dt>R / Esc</dt><dd>길로 돌아오기 / 멈춤</dd><dt>휴대폰</dt><dd>저절로 달려요. 부스터와 아이템 버튼은 생겼을 때만 나타나요. 가로로 돌리면 더 편해요.</dd></dl></div><div>
  <div class="its" id="its"></div>
- <dl class="keys"><dt>방향키 / WASD</dt><dd>운전</dd><dt>Shift</dt><dd>드리프트 (꺾으면서 톡, 길게 누르면 더 크게)</dd><dt>Space</dt><dd>부스터</dd><dt>E</dt><dd>아이템 쓰기 (Q로 순서 바꾸기)</dd><dt>1 2 3 4</dt><dd>문제 답하기</dd><dt>R / Esc</dt><dd>길로 돌아오기 / 멈춤</dd><dt>휴대폰</dt><dd>저절로 달려요. 부스터와 아이템 버튼은 생겼을 때만 나타나요. 가로로 돌리면 더 편해요.</dd></dl>
+ <p style="margin:0 0 6px;font-weight:900">순위에 따라 잘 나오는 아이템이 달라요</p><div id="drops"></div></div></div>
  <button class="go" id="helpX">알겠어요</button></div></div>
 <div class="over" id="pz" hidden><div class="card"><h2>잠깐 멈춤</h2><div class="row"><button class="go" id="resume">계속 달리기</button><button class="sub" id="snd">소리 끄기</button><button class="sub" id="quit">처음으로</button></div></div></div>
 <div class="over" id="res" hidden><div class="card"><h2 id="rh"></h2><div id="rb"></div><div class="row"><button class="go" id="again">다시 달리기</button><button class="sub" id="home">처음으로</button></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="questions.js?v=0.4"></script>
-<script src="sim.js?v=0.4"></script>
-<script src="world.js?v=0.4"></script>
-<script src="view.js?v=0.4"></script>
+<script src="questions.js?v=0.5"></script>
+<script src="sim.js?v=0.5"></script>
+<script src="world.js?v=0.5"></script>
+<script src="view.js?v=0.5"></script>
 </body>
 </html>

@@ -3,11 +3,11 @@ const THEMES = {
  hanok:{sky:[[1,.74,.52],[.97,.56,.50],[.42,.38,.66]],sunC:[1,.95,.78],glowC:[.35,.2,.05],sunAt:[-160,62,110],fog:[0xf6b58a,170,760],hemi:[0xffe6d0,0x8a6a86,1.9],sun:[0xffdcae,2.5],fill:[0xffd2c4,1.15],
   sea:0x4f86a8,mtn:[0x8d6791,0x9c7298,0x7a5c8c],cloud:[0xffdcc6,0x6b3b45],beach:0xe9c58e,g:[0x9aa64a,0xa5ad50,0x8f9c46],high:0xc98f45,road:[0x5b5266,0x5f566a],dash:0xffe7b8,curb:[0xd8382f,0xffc53a,0xfff4e0,0x23509e,0x2f9a68,0xfff4e0],verge:[0xa9b154,0xa1aa4e],skirt:0x9aa64a,wall:[0xb9a48f,0x3b3648,0x4a4459],roof:0x3f3a50},
  snow:{sky:[[.93,.97,1],[.66,.85,.96],[.30,.56,.84]],sunC:[1,1,.94],glowC:[.12,.12,.1],sunAt:[-160,80,110],fog:[0xdff0fa,140,680],hemi:[0xffffff,0x9fb6d2,2.1],sun:[0xfff3dc,2.1],fill:[0xdce8ff,.9],
-  sea:0x7fb9d6,mtn:[0xb9cfe4,0xd3e2f0,0x9fb9d6],cloud:[0xffffff,0x7c93ac],beach:0xcfe3ee,g:[0xf3f8fc,0xe8f1f8,0xdfeaf4],high:0xffffff,road:[0x66748a,0x6b798f],dash:0xffffff,curb:[0x2f6fc4,0xffffff,0xd8382f,0xffffff],verge:[0xeef5fa,0xe3edf6],skirt:0xdce8f2,wall:[0x9c8f8a,0xf4f9fd,0xffffff],roof:0xeaf3fa,weather:'snow'},
+  sea:0x7fb9d6,mtn:[0xb9cfe4,0xd3e2f0,0x9fb9d6],cloud:[0xffffff,0x7c93ac],beach:0xcfe3ee,g:[0xf3f8fc,0xe8f1f8,0xdfeaf4],high:0xffffff,road:[0x66748a,0x6b798f],dash:0xffffff,lane:0xa9b6c8,curb:[0x2f6fc4,0xffffff,0xd8382f,0xffffff],verge:[0xeef5fa,0xe3edf6],skirt:0xdce8f2,wall:[0x9c8f8a,0xf4f9fd,0xffffff],roof:0xeaf3fa,weather:'snow'},
  bamboo:{sky:[[.26,.33,.62],[.13,.17,.40],[.04,.05,.18]],sunC:[1,.98,.86],glowC:[.10,.12,.2],sunAt:[-120,95,140],fog:[0x2a3468,70,430],hemi:[0xb9c8ff,0x4a5490,2.5],sun:[0xcfdcff,1.5],fill:[0xffc890,.9],
-  sea:0x1c2c5c,mtn:[0x25305f,0x2c396e,0x1f2952],cloud:[0x46548f,0x141a38],beach:0x4a5a7a,g:[0x2f6152,0x356a58,0x2a584b],high:0x3f7a5e,road:[0x4b5074,0x50557a],dash:0xffe08a,curb:[0xff7a59,0xfff1cf,0x5fd3c4,0xfff1cf],verge:[0x3a7360,0x356b59],skirt:0x2c5b4d,wall:[0x6a6f94,0x2a2f55,0x383e68],roof:0x2b2f55,night:1,weather:'fire'},
+  sea:0x1c2c5c,mtn:[0x25305f,0x2c396e,0x1f2952],cloud:[0x46548f,0x141a38],beach:0x4a5a7a,g:[0x2f6152,0x356a58,0x2a584b],high:0x3f7a5e,road:[0x4b5074,0x50557a],dash:0xffe08a,lane:0x7a80aa,curb:[0xff7a59,0xfff1cf,0x5fd3c4,0xfff1cf],verge:[0x3a7360,0x356b59],skirt:0x2c5b4d,wall:[0x6a6f94,0x2a2f55,0x383e68],roof:0x2b2f55,night:1,weather:'fire'},
  volcano:{sky:[[1,.46,.22],[.56,.18,.22],[.15,.07,.17]],sunC:[1,.75,.45],glowC:[.45,.16,.02],sunAt:[-160,34,110],fog:[0xa8452f,90,560],hemi:[0xffd8c4,0x7a4658,2.1],sun:[0xffa36a,2.2],fill:[0xffb090,1.1],
-  sea:0xff5a1c,mtn:[0x4a2a38,0x5a3040,0x3c2230],cloud:[0x6a3340,0x2a0f18],beach:0x8a3a24,g:[0x5a3a3c,0x643f40,0x503336],high:0x8a5548,road:[0x4c5468,0x525a70],dash:0xffd04a,curb:[0xffc21f,0x2a1f2a,0xffc21f,0x2a1f2a],verge:[0x7d4c46,0x744540],skirt:0x5a3a3c,wall:[0x7a6670,0x3a2c36,0x4c3b46],roof:0x3a2c3a,night:1,weather:'ember'}};
+  sea:0xff5a1c,mtn:[0x4a2a38,0x5a3040,0x3c2230],cloud:[0x6a3340,0x2a0f18],beach:0x8a3a24,g:[0x5a3a3c,0x643f40,0x503336],high:0x8a5548,road:[0x4c5468,0x525a70],dash:0xffd04a,lane:0x8a8494,curb:[0xffc21f,0x2a1f2a,0xffc21f,0x2a1f2a],verge:[0x7d4c46,0x744540],skirt:0x5a3a3c,wall:[0x7a6670,0x3a2c36,0x4c3b46],roof:0x3a2c3a,night:1,weather:'ember'}};
 
 function makeWorld(H, scene, L){
  const {T3,V,COL,Kit,MAT,RM,GLOW,box,cyl,ball,rbox,tex,DISP}=H, th=THEMES[MAP.id], W=new T3.Group(), PT=TRACK.pt, N=TRACK.N, own=[];
@@ -38,7 +38,7 @@ function makeWorld(H, scene, L){
  const gap=PT.map(p=>MAP.bridge?p.y-ground(p.x,p.z).h:0),onBr=i=>gap[(i+N)%N]>2.6;
  {const k=new Kit(),hi=th.night?new Kit():k,br=new Kit(),at=(i,d,dy=0)=>{const p=PT[(i+N)%N];return[p.x-p.tz*d,p.y+dy,p.z+p.tx*d];},st=th.curb,nc=st.length;
   for(let i=0;i<N;i++){const F=(K,a,b,c,y=0,y2=y)=>K.quad(at(i,a,y),at(i,b,y2),at(i+1,a,y),at(i+1,b,y2),c),b=onBr(i)||onBr(i+1);
-   F(k,-HW,HW,PT[i].ice?(i%3?0xbfe4f4:0xd6f1fb):th.road[i%2]);if(PT[i].ice)for(const q of[-.55,.1,.6])if((i+q*10|0)%3)F(k,HW*q,HW*q+.3,0xffffff,.03);if(i%6<3)F(hi,-.17,.17,th.dash,.03);
+   F(k,-HW,HW,PT[i].ice?(i%3?0xbfe4f4:0xd6f1fb):th.road[i%2]);if(PT[i].ice)for(const q of[-.55,.1,.6])if((i+q*10|0)%3)F(k,HW*q,HW*q+.3,0xffffff,.03);if(i%6<3)F(hi,-.17,.17,th.dash,.03);if(i%8<2)for(const q of[-.5,.5])F(k,HW*q-.1,HW*q+.1,PT[i].ice?0xffffff:th.lane||0x8a8096,.03);
    F(hi,-HW-1.1,-HW,st[i%nc],.05,.03);F(hi,HW,HW+1.1,st[i%nc],.03,.05);
    const vc=b?0x8a6a52:th.verge[i%4<2?0:1];F(k,-EG,-HW-1.1,vc);F(k,HW+1.1,EG,vc);
    if(b){const c=0x5a4038;br.quad(at(i,EG,-1.4),at(i,-EG,-1.4),at(i+1,EG,-1.4),at(i+1,-EG,-1.4),c);for(const s of[-1,1])br.quad(at(i,EG*s,0),at(i,EG*s,-1.4),at(i+1,EG*s,0),at(i+1,EG*s,-1.4),i%4<2?0xb23a2c:0x9a3026);}
@@ -49,7 +49,7 @@ function makeWorld(H, scene, L){
   W.add(k.mesh());if(hi!==k)W.add(hi.mesh(GLOW));if(br.p.length)W.add(br.mesh(RM));}
  // ── 가속 발판
  {const t=tex(128,128,(c)=>{c.fillStyle='#12306e';c.fillRect(0,0,128,128);c.strokeStyle='#7fe6ff';c.lineWidth=6;c.strokeRect(4,4,120,120);for(let i=0;i<3;i++){c.fillStyle=['#2f9bff','#58d3ff','#d8f8ff'][i];const y=104-i*36;c.beginPath();c.moveTo(16,y);c.lineTo(64,y-32);c.lineTo(112,y);c.lineTo(112,y+14);c.lineTo(64,y-14);c.lineTo(16,y+14);c.fill();}}),m=mat(new T3.MeshBasicMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));own.push(t);
-  for(const[f,d]of MAP.pads||[]){const p=TRACK.at(f*TRACK.L,d),g=new T3.PlaneGeometry(4.6,6);g.rotateX(-Math.PI/2);g.rotateY(Math.PI);const q=new T3.Mesh(g,m);q.position.set(p.x,p.y+.07,p.z);q.rotation.set(-Math.atan(p.sl),p.a,0,'YXZ');W.add(q);}}
+  for(const[f,d]of MAP.pads||[]){const p=TRACK.at(f*TRACK.L,d),g=new T3.PlaneGeometry(5.6,6.4);g.rotateX(-Math.PI/2);g.rotateY(Math.PI);const q=new T3.Mesh(g,m);q.position.set(p.x,p.y+.07,p.z);q.rotation.set(-Math.atan(p.sl),p.a,0,'YXZ');W.add(q);}}
  // ── 용암 웅덩이
  if(MAP.haz){const k=new Kit();for(const[f,d]of MAP.haz){const p=TRACK.at(f*TRACK.L,d);for(const[r,c,y]of[[2.15,0x2a1a20,.05],[1.85,0xff4a12,.075],[1.15,0xffa51f,.1],[.5,0xffe27a,.12]]){const g=new T3.CircleGeometry(r,11);g.rotateX(-Math.PI/2);k.add(g,c,p.x+(r<1?.2:0),p.y+y,p.z,{ry:r*3,sx:1.1});}}W.add(k.mesh(GLOW));}
  // ── 돌담
