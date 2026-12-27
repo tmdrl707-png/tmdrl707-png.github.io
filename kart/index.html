@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>도형 그랑프리</title>
-<meta name="claude:search" content="봇 7명과 겨루는 3D 카트 레이싱 게임 체험판. 노을 한옥길, 눈꽃 산길, 달빛 대숲, 화산 구름다리 중 맵을 골라 3바퀴를 달리며 중학교 수학 개념문제를 맞혀 아이템을 얻는다. 호랑이, 토끼, 수달 같은 귀여운 동물 캐릭터 8종, 드리프트 뒤 반대로 꺾으면 나오는 순간부스터, 로켓·물풍선·바나나·방패·터보가 있다. 키보드와 터치로 조작하는 수학 퀴즈 레이스.">
+<meta name="claude:search" content="봇 7명과 겨루는 3D 카트 레이싱 게임 체험판. 한옥길, 유채꽃 바닷길, 눈꽃 산길, 커다란 책상, 대숲, 네온 도시, 화산 구름다리, 별빛 정거장 중 맵을 골라 3바퀴를 달리며 중학교 수학 개념문제를 맞혀 아이템을 얻는다. 호랑이, 토끼, 수달 같은 귀여운 동물 캐릭터 8종, 드리프트 뒤 반대로 꺾으면 나오는 순간부스터, 로켓·물풍선·바나나·방패·터보·자석·먹구름이 있다. 키보드와 터치로 조작하는 수학 퀴즈 레이스.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap">
 <style>
@@ -39,12 +39,16 @@ h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:40
 .seg button[aria-pressed=true]{background:var(--blue);color:#fff}
 #mapBtn{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;border-radius:12px;padding:4px 12px 4px 8px;text-align:left;margin-bottom:12px;color:#fff}
 #mapBtn svg{width:58px;height:48px;flex:none}#mapBtn span{flex:1;line-height:1.25}#mapBtn strong{display:block;font-size:17px}#mapBtn small{font-size:14px;color:#ffe27a}#mapBtn em{font-style:normal;font-size:14px;background:rgba(255,248,236,.92);color:var(--ink);border-radius:8px;padding:5px 10px}
-.m-hanok{background:#c4573a}.m-snow{background:#3f7fb5}.m-bamboo{background:#27356e}.m-volcano{background:#7d1f28}
-#mapL{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}#mapL button{border-radius:14px;padding:10px 8px 12px;color:#fff;border:4px solid transparent;line-height:1.35}#mapL button[aria-pressed=true]{border-color:var(--gold)}
-#mapL svg{display:block;width:100%;height:104px;margin-bottom:6px}#mapL strong{display:block;font-size:18px}#mapL small{display:block;font-size:16px;color:#ffe27a}#mapL span{font-size:14px;font-weight:500;word-break:keep-all}
+.m-hanok{background:#c4573a}.m-snow{background:#3f7fb5}.m-bamboo{background:#27356e}.m-volcano{background:#7d1f28}.m-jeju{background:#1c8a8f}.m-desk{background:#a8622c}.m-neon{background:#7a1f78}.m-space{background:#2c2466}
+#fFreq.off{opacity:.35;pointer-events:none}#sFreq button{font-size:14px;letter-spacing:-.03em;white-space:nowrap}
+#mapL{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}#mapL button{border-radius:14px;padding:8px 8px 10px;color:#fff;border:4px solid transparent;line-height:1.35}#mapL button[aria-pressed=true]{border-color:var(--gold)}
+#mapL svg{display:block;width:100%;height:84px;margin-bottom:4px}#mapL strong{display:block;font-size:18px}#mapL small{display:block;font-size:16px;color:#ffe27a}#mapL span{font-size:14px;font-weight:500;word-break:keep-all}
 .row{display:flex;gap:9px}.row .go{flex:1}
-@media (orientation:portrait){#menu{left:14px;right:14px;width:auto;justify-content:flex-end;top:auto;max-height:78%;bottom:max(12px,env(safe-area-inset-bottom));padding:0}#menu h1{font-size:44px}}
-@media (max-height:520px){#menu{width:min(470px,60vw);justify-content:flex-start;gap:7px}#menu h1{font-size:30px}#chars{grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:7px}#chars button{font-size:13px}#chars img{height:34px}#menu .card{padding:10px}.seg{margin-bottom:6px}.fld{display:flex;align-items:center;gap:8px;margin-bottom:6px}#menu .fld p{flex:0 0 62px;margin:0}.fld .seg,#mapBtn{flex:1;margin:0;width:auto}#mapBtn{min-height:44px;padding:2px 8px}#mapBtn svg{width:44px;height:36px}#mapBtn span{display:flex;gap:8px;align-items:center}.seg button{min-height:40px}}
+@media (orientation:portrait){#menu{left:14px;right:14px;width:auto;justify-content:flex-end;top:auto;max-height:90%;bottom:max(12px,env(safe-area-inset-bottom));padding:0}#menu h1{font-size:44px}#chars img{height:46px}#chars{margin-bottom:8px}.seg button{min-height:40px}.seg{margin-bottom:8px}#menu .card{padding:12px 14px}}
+#menu .row{position:sticky;bottom:-1px;background:var(--paper);padding-top:4px;margin-bottom:-4px;padding-bottom:6px}
+@media (max-height:860px) and (orientation:landscape){.fld{display:flex;align-items:center;gap:8px;margin-bottom:8px}#menu .fld p{flex:0 0 66px;margin:0}.fld .seg,#mapBtn{flex:1;margin:0;width:auto}}
+@media (max-height:720px) and (orientation:landscape){#menu{gap:8px;padding:8px 0}#menu h1{font-size:40px}#chars img{height:44px}#chars{margin-bottom:8px}#menu .card{padding:12px}.fld{margin-bottom:6px}#mapBtn{min-height:48px}.seg button{min-height:38px}}
+@media (max-height:520px){#menu{width:min(480px,60vw);justify-content:flex-start;gap:4px;padding:6px 0}#menu h1{font-size:25px}#cname{display:none}#chars{grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:6px}#chars button{font-size:13px;padding-bottom:2px}#chars img{height:32px}#menu .card{padding:8px 10px}#menu .fld{margin-bottom:4px}.seg{padding:3px}.seg button{min-height:36px}#mapBtn{min-height:42px;padding:2px 8px}#mapBtn svg{width:40px;height:32px}#mapBtn span{display:flex;gap:8px;align-items:center}#menu .go,#menu .sub{min-height:44px}#menu .go{font-size:19px;box-shadow:0 3px 0 #8c1d1b}}
 </style>
 <section id="menu">
  <h1>도형 그랑프리</h1>
@@ -53,6 +57,7 @@ h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:40
   <div id="chars"></div>
   <div class="fld"><p>맵</p><button id="mapBtn"></button></div>
   <div class="fld"><p>수학 문제</p><div class="seg" id="sGrade"></div></div>
+  <div class="fld" id="fFreq"><p>문제 빈도</p><div class="seg" id="sFreq"></div></div>
   <div class="fld"><p>봇 실력</p><div class="seg" id="sLevel"></div></div>
   <div class="row"><button class="go" id="start" disabled>출발하기</button><button class="sub" id="how">게임 방법</button></div>
  </div>
@@ -93,7 +98,7 @@ h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:40
 #rain{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 58%,rgba(40,36,70,.05) 18%,rgba(34,30,62,.62) 62%,rgba(24,20,48,.86)),repeating-linear-gradient(102deg,transparent 0 22px,rgba(150,200,240,.20) 22px 24px)}
 #drift b{font-size:38px;color:#fff;min-width:112px;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 var(--ink),0 0 10px rgba(42,26,53,.7)}#drift small{font:700 13px "Noto Sans KR",sans-serif;margin-left:3px}#drift.fast b{color:#9fe6ff}
 #msg{position:absolute;left:0;right:0;top:25%;text-align:center;color:#fff;font-size:clamp(30px,5vw,58px);text-shadow:0 4px 0 var(--ink),0 0 20px rgba(42,26,53,.7)}
-#msg.count{font-size:150px;top:26%}
+#quiz:not([hidden])~#msg{top:max(25%,206px)}#msg.count{font-size:150px;top:26%}
 #warn{position:absolute;left:50%;translate:-50% 0;bottom:136px;background:var(--red);color:#fff;border-radius:12px;padding:8px 18px;font-size:21px;font-weight:900;white-space:nowrap;animation:bl .35s infinite alternate}
 @keyframes bl{to{background:#ff7a3c}}
 #hint{position:absolute;left:50%;translate:-50% 0;bottom:92px;background:#2f9bff;color:#fff;border-radius:12px;padding:6px 16px;font-size:20px;font-weight:900;white-space:nowrap}
@@ -119,7 +124,7 @@ h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:40
 .touch #pause{background:rgba(24,16,44,.3)}
 .touch #board,.touch #slots{display:none}.touch #hint{bottom:78px}.touch #warn{bottom:122px}.touch #drift i{display:none}
 @media (max-width:900px){#board{display:none}#left{width:130px}#rank{font-size:48px}#right{width:124px}#map{width:104px;height:96px;margin-left:auto}#lap{font-size:21px}#quiz{width:calc(100% - 280px)}#feed{display:none}}
-@media (max-height:480px){#rank{font-size:40px}#quiz{padding:7px 9px}#quiz b{font-size:17px;margin-bottom:5px}#bar{margin-bottom:5px;height:5px}#opts{gap:5px}#opts button{min-height:40px;font-size:16px}#why{font-size:14px;margin-top:4px}#msg{top:38%}#msg.count{font-size:96px;top:40%}#map{height:84px}#pause{margin-top:3px}}
+@media (max-height:480px){#rank{font-size:40px}#quiz{padding:7px 9px}#quiz b{font-size:17px;margin-bottom:5px}#bar{margin-bottom:5px;height:5px}#opts{gap:5px}#opts button{min-height:40px;font-size:16px}#why{font-size:14px;margin-top:4px}#msg,#quiz:not([hidden])~#msg{top:38%}#msg.count{font-size:96px;top:40%}#map{height:84px}#pause{margin-top:3px}}
 @media (orientation:portrait) and (max-width:700px){#quiz{top:214px;width:calc(100% - 24px)}#pad{gap:2px}#pad div{width:80px;height:92px}.touch #drift{bottom:250px;width:170px}.touch #hint{bottom:324px}.touch #warn{bottom:368px}#touch #tInst{width:68px;height:68px;right:110px}#pad div{width:76px}#msg.count{top:46%}#msg{top:50%}}
 </style>
 <div id="hud" hidden>
@@ -148,13 +153,13 @@ h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:40
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font-weight:500}.keys dt{font-weight:900}.keys dd{margin:0}
 .its{display:grid;grid-template-columns:42px 1fr;gap:8px 12px;align-items:center;margin-bottom:16px;font-weight:500}.its svg{width:42px;height:42px}
 #drops{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}#drops div{background:#f1e4d0;border-radius:12px;padding:8px;text-align:center}#drops strong{display:block;margin-bottom:4px}#drops svg{width:30px;height:30px;margin:0 1px}@media (max-width:560px){#drops{grid-template-columns:1fr 1fr}}
-@media (min-width:640px){.its{grid-template-columns:42px 1fr 42px 1fr}}#help .card{padding:18px 22px 0}@media (min-width:900px){#help .card{width:min(1080px,100%)}.hg{display:grid;grid-template-columns:1.05fr 1fr;gap:0 28px}.hg .its{grid-template-columns:42px 1fr}}#helpX{position:sticky;bottom:0;width:100%;margin-bottom:18px}
+@media (min-width:640px){.its{grid-template-columns:42px 1fr 42px 1fr}}#help .card{padding:18px 22px 0}@media (min-width:900px){#help .card{width:min(1160px,100%)}.hg{display:grid;grid-template-columns:1.3fr 1fr;gap:0 26px}#help h2{font-size:30px;margin-bottom:8px}#help ul{margin-bottom:10px}#help .keys{gap:3px 14px}.hg .its{grid-template-columns:42px 1fr}}#helpX{position:sticky;bottom:0;width:100%;margin-bottom:18px}
 </style>
-<style>@media (max-width:640px){#mapL{grid-template-columns:1fr 1fr}#mapL svg{height:84px}}@media (max-height:480px){#maps .card{width:min(800px,100%);padding:12px 16px}#maps h2{font-size:26px;margin-bottom:8px}#mapL svg{height:84px}}#maps .card{width:min(860px,100%)}</style>
+<style>@media (max-width:640px){#mapL{grid-template-columns:1fr 1fr;gap:8px}#mapL svg{height:66px}#mapL span{display:none}#maps .card{padding:16px}}@media (max-height:480px){#maps .card{width:min(800px,100%);padding:10px 14px}#maps h2{font-size:24px;margin-bottom:6px}#mapL{gap:7px;margin-bottom:8px}#mapL button{padding:5px 6px 6px}#mapL svg{height:54px;margin-bottom:2px}#mapL strong{font-size:16px}#mapL small{font-size:14px;line-height:1.2}#mapL span{display:none}}#maps .card{width:min(860px,100%)}</style>
 <div class="over" id="maps" hidden><div class="card"><h2 id="mapT">맵 고르기</h2><div id="mapL"></div><button class="sub" id="mapX">닫기</button></div></div>
 <div class="over" id="help" hidden><div class="card"><h2>게임 방법</h2><div class="hg"><div>
- <ul><li>3바퀴를 가장 먼저 달리면 이겨요.</li><li><strong>드리프트:</strong> 꺾으면서 Shift를 0.2초쯤 톡 눌러요. 떼도 계속 미끄러져요.</li><li><strong>순간부스터:</strong> 길 방향이 맞으면 반대쪽으로 꺾어요. 차가 펴지면서 저절로 나와요. 그때 ↑를 뗐다 다시 누르면(휴대폰은 파란 버튼) 하나 더 나와요.</li><li><strong>커팅:</strong> 반대로 꺾은 직후 드리프트를 한 번 더 누르면 빨리 펴지고 덜 느려져요.</li><li><strong>출발 부스터:</strong> ‘출발!’에 딱 맞춰 ↑(파란 버튼)를 눌러요.</li><li><strong>부스터:</strong> 드리프트 두 번쯤이면 게이지가 차서 부스터가 생겨요. 2개까지 모아 두고 Space(불꽃 버튼)로 써요.</li><li><strong>몸싸움:</strong> 옆 카트 쪽으로 꺾으면 밀어낼 수 있어요. 부스터를 쓸 때 더 세게 밀어요.</li>
- <li><strong>아이템:</strong> 달리는 동안 나오는 문제를 맞힌 다음 물음표 상자를 지나면 얻어요. 틀리거나 12초가 지나면 3초 동안 멈춰요.</li></ul>
+ <ul><li>3바퀴를 가장 먼저 달리면 이겨요.</li><li><strong>드리프트:</strong> 꺾으면서 Shift를 0.2초쯤 톡 눌러요. 떼도 계속 미끄러져요.</li><li><strong>순간부스터:</strong> 길 방향이 맞으면 반대쪽으로 꺾어요. 차가 펴지면서 저절로 나와요. 그때 ↑를 뗐다 다시 누르면(휴대폰은 파란 버튼) 하나 더 나와요.</li><li><strong>커팅:</strong> 반대로 꺾은 직후 드리프트를 한 번 더 누르면 빨리 펴지고 덜 느려져요.</li><li><strong>출발 부스터:</strong> ‘출발!’에 딱 맞춰 ↑(파란 버튼)를 눌러요.</li><li><strong>부스터:</strong> 드리프트 두 번쯤이면 하나 생겨요(한 번의 드리프트에 하나까지). 2개까지 모아 두고 Space(불꽃 버튼)로 써요.</li><li><strong>몸싸움:</strong> 옆 카트 쪽으로 꺾으면 밀어낼 수 있어요. 부스터를 쓸 때 더 세게 밀어요.</li><li><strong>점프대:</strong> 땅에 닿는 순간 ↑(파란 버튼)를 다시 누르면 착지 부스터가 나와요.</li>
+ <li><strong>아이템:</strong> 문제를 맞힌 다음 물음표 상자를 지나면 얻어요. 틀리거나 12초가 지나면 3초 동안 멈춰요. 문제가 드물수록 한 문제로 여는 상자가 많아져요.</li></ul>
  <dl class="keys"><dt>방향키 / WASD</dt><dd>운전</dd><dt>Shift</dt><dd>드리프트 (꺾으면서 톡, 길게 누르면 더 크게)</dd><dt>Space</dt><dd>부스터</dd><dt>E</dt><dd>아이템 쓰기 (Q로 순서 바꾸기)</dd><dt>1 2 3 4</dt><dd>문제 답하기</dd><dt>R / Esc</dt><dd>길로 돌아오기 / 멈춤</dd><dt>휴대폰</dt><dd>저절로 달려요. 부스터와 아이템 버튼은 생겼을 때만 나타나요. 가로로 돌리면 더 편해요.</dd></dl></div><div>
  <div class="its" id="its"></div>
  <p style="margin:0 0 6px;font-weight:900">순위에 따라 잘 나오는 아이템이 달라요</p><div id="drops"></div></div></div>
@@ -163,9 +168,9 @@ h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:40
 <div class="over" id="res" hidden><div class="card"><h2 id="rh"></h2><div id="rb"></div><div class="row"><button class="go" id="again">다시 달리기</button><button class="sub" id="home">처음으로</button></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="questions.js?v=0.5"></script>
-<script src="sim.js?v=0.5"></script>
-<script src="world.js?v=0.5"></script>
-<script src="view.js?v=0.5"></script>
+<script src="questions.js?v=0.6"></script>
+<script src="sim.js?v=0.6"></script>
+<script src="world.js?v=0.6"></script>
+<script src="view.js?v=0.6"></script>
 </body>
 </html>
