@@ -105,7 +105,7 @@ dialog{border:0;border-radius:6px;background:#1d2232;padding:26px;width:min(92vw
 #cards{display:none}
 @media print{body{background:#fff}#app,#demo,#sky,#toast{display:none!important}#cards{display:grid;grid-template-columns:1fr 1fr;gap:0}
 .pc{border:1px dashed #888;padding:7mm;height:52mm;break-inside:avoid;font-size:11pt}.pc h2{font-size:15pt;margin-bottom:2mm}.pc code{font-size:15pt}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}*:not(#sky),*:not(#sky)::before,*::after{animation:none!important}}
 </style>
 </head>
 <body>
