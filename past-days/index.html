@@ -190,7 +190,7 @@ let unlock=null; // 두 탭에서 동시에 고치지 못하게 잠금
 const hold=()=>new Promise(r=>{try{navigator.locks.request('teacher-diary',{ifAvailable:true},l=>{if(!l)return r(false);r(true);return new Promise(x=>unlock=x)}).catch(()=>r(true))}catch(e){r(true)}});
 
 /* ── 상태 ── */
-let trial=PREVIEW,api=noApi,pubs={},ready=false,broken=false,user=null,me=null,V=null,K=null,pass='',offs=[],gateKey='',ticker=null,last=Date.now(),dirty=()=>false,flush=async()=>true;
+let trial=PREVIEW,api=noApi,pubs={},ready=false,broken=false,user=null,me=null,V=null,K=null,pass='',held=null,offs=[],gateKey='',ticker=null,last=Date.now(),dirty=()=>false,flush=async()=>true;
 const T0={tab:'home',c:'',n:'',id:'',f:'',edit:false};let T={...T0};
 const clean=()=>{offs.forEach(f=>f());offs=[];ticker=null;dirty=()=>false;flush=async()=>true};
 const winOf=p=>Object.values(p?.w||{}).filter(w=>w&&w.open&&w.close>w.open);
@@ -206,7 +206,7 @@ let door=location.hash==='#class'?'class':'main',lastY='',entering=false;
 // 일기장을 만들기 전에는 예시 글로 안쪽을 둘러본다
 const peek=async()=>{if(!trial){trial=true;api=demoApi();V=sample;api.on('pub',v=>{pubs=v||{}});await api.init(route);demoBar()}V=sample;pass='demo';T={...T0};desk()};
 const cover=(title,lead,...k)=>h('div',{class:'gate'},h('h1',{},title),lead&&h('p',{class:'lead'},lead),h('div',{class:'panel'},k));
-const corner=(t,d)=>h('button',{class:'corner',onclick:()=>{door=d;gate()}},t);
+const corner=(t,d)=>h('button',{class:'corner',onclick:()=>{if(held)return endRehearse();door=d;gate()}},t);
 function gate(){clean();return door==='class'?classGate():mainGate()}
 function classGate(){
   const open=opened(),nx=nextWin();gateKey=[ready,broken,open,nx?.open].join('|');let body;const err=h('p',{class:'err',role:'alert'});
@@ -337,13 +337,13 @@ const nm=(y,n)=>{const s=y.students[n];return!s||s.name===n?n:`${n} ${s.name}`};
 function saver(st,apply){let tm,pend=false;const run=async()=>{clearTimeout(tm);if(!pend)return true;pend=false;if(apply()===false)return true;st.textContent='저장하는 중…';try{await keep();if(!pend)st.textContent=`${new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})} 이 컴퓨터에 저장`;return true}catch(e){pend=true;st.textContent='저장하지 못했어요.';toast('이 컴퓨터에 저장하지 못했어요. 글을 복사해 두고 다시 해 주세요.');return false}};flush=run;dirty=()=>pend;return{touch:()=>{pend=true;st.textContent='쓰는 중…';clearTimeout(tm);tm=setTimeout(run,900)},run}}
 function kidList(box){
   const y=Y(),c=T.c,ids=kids(y.students);if(!ids.length)return put(box,h('p',{style:'padding:30px 0 16px'},'‘여는 날’에서 학번을 넣으면 학생마다 편지를 쓸 수 있어요.'),h('button',{class:'main',onclick:go('open')},'학번 넣으러 가기'));
-  put(box,h('div',{class:'row'},h('p',{class:'hint grow'},`${ids.length}명 중 ${ids.filter(k=>y.notes[k]?.sealed).length}명의 편지를 완성했어요.`),y.up&&!y.cleared&&h('button',{onclick:async()=>{if(await fetchY(c)){toast('새 답장을 가져왔어요.');desk()}}},'답장 가져오기')),
+  put(box,h('div',{class:'row'},h('p',{class:'hint grow'},`${ids.length}명 중 ${ids.filter(k=>y.notes[k]?.sealed).length}명의 편지를 완성했어요.`),h('button',{onclick:()=>rehearse()},'학생 화면 미리 보기'),y.up&&!y.cleared&&h('button',{onclick:async()=>{if(await fetchY(c)){toast('새 답장을 가져왔어요.');desk()}}},'답장 가져오기')),
     ...ids.map(n=>{const a=y.notes[n],w=y.wall[n];return h('button',{class:'post',onclick:go('kids',{n,edit:!a?.letter})},h('span',{class:'t'},`${nm(y,n)}에게`),w&&h('q',{},w.text),a?.letter&&h('span',{class:'x'},a.letter),h('span',{class:'m'},y.replies[n]&&h('b',{},'답장이 왔어요  '),a?.sealed?'편지 완성':a?.letter?'쓰는 중':'아직 쓰지 않음'))}));
 }
 function letterView(box){
   const y=Y(),n=T.n;if(!y.students[n]){T.n='';return desk()}const note=y.notes[n]||{},r=y.replies[n],w=y.wall[n],ids=kids(y.students),i=ids.indexOf(n),near=(k,l)=>k&&h('button',{onclick:go('kids',{n:k,edit:!y.notes[k]?.letter})},l,h('b',{},`${nm(y,k)}에게`));
   box.classList.add('art');put(box,h('p',{class:'m'},CAT.kids),h('h1',{},`${nm(y,n)}에게`),h('p',{class:'m'},note.sealed?'완성한 편지예요. 여는 날에 올리면 이 학생만 읽을 수 있어요.':'쓰는 중이에요. ‘편지 완성’을 눌러야 학생에게 올라가요.'),w&&h('p',{class:'quote motto'},`‘${w.text}’`),
-    h('div',{class:'body pen'},note.letter||''),h('p',{class:'sign'},y.sign),h('div',{class:'acts'},h('button',{class:note.sealed?'':'main',onclick:async()=>{note.sealed=!note.sealed;try{await keep()}catch(e){fail(e)}desk()}},note.sealed?'다시 쓰는 중으로':'편지 완성'),h('button',{onclick:go('kids',{edit:true})},'고치기'),h('button',{style:'margin-left:auto',onclick:go('kids',{n:''})},'목록으로')),
+    h('div',{class:'body pen'},note.letter||''),h('p',{class:'sign'},y.sign),h('div',{class:'acts'},h('button',{class:note.sealed?'':'main',onclick:async()=>{note.sealed=!note.sealed;try{await keep()}catch(e){fail(e)}desk()}},note.sealed?'다시 쓰는 중으로':'편지 완성'),h('button',{onclick:go('kids',{edit:true})},'고치기'),h('button',{onclick:()=>rehearse(n)},'이 학생 화면 보기'),h('button',{style:'margin-left:auto',onclick:go('kids',{n:''})},'목록으로')),
     h('section',{class:'reply',style:'margin-top:28px'},h('h2',{},'답장'),r?[h('div',{class:'said'},r.text),h('p',{class:'hint',style:'margin-top:8px'},fmt(r.at))]:h('p',{class:'hint'},y.state[n]?.readAt?`${fmt(y.state[n].readAt)}에 읽었어요. 답장은 아직 없어요.`:'아직 답장이 없어요.')),h('nav',{class:'near'},near(ids[i-1],'이전'),near(ids[i+1],'다음')));
 }
 function letterEdit(box){
@@ -352,6 +352,17 @@ function letterEdit(box){
   const end=seal=>async()=>{if(!ta.value.trim()){if(!await flush())return;T.n='';T.edit=false;return seal?toast('아직 쓴 편지가 없어요.'):desk()}if(seal){note.sealed=true;S.touch()}if(!await flush())return;T.edit=false;desk()};
   box.classList.add('ed','art');put(box,h('p',{class:'m'},CAT.kids),h('h1',{},`${nm(y,n)}에게`),w?h('p',{class:'quote motto',style:'margin-bottom:26px'},`‘${w.text}’`):'',ta,h('div',{class:'row save'},st,h('button',{onclick:end(false)},'나중에 이어 쓰기'),h('button',{class:'main',onclick:end(true)},'편지 완성')));ta.focus({preventScroll:true});
 }
+
+/* ── 학생 화면 미리 보기: 인터넷에 올리지 않고 이 컴퓨터 안에서만 진짜 학생 화면을 돌린다 ── */
+async function rehearse(n){
+  if(!await flush())return;const{A,D,acc}=memApi(),now=Date.now(),c0=T.c;D.pub={};D.members={};for(const k of['students','rev','notes','state','replies','wall'])D[k]={};
+  for(const[c,y]of Object.entries(V.years)){const ids=kids(y.students);if(!ids.length)continue;D.pub[c]={title:y.title,year:y.year,sign:y.sign,w:{0:{label:'',open:now-6e4,close:now+3*36e5}}};for(const k of['students','rev','notes','state','replies','wall'])D[k][c]={};
+    for(const k of ids){const u=c+'_'+k;acc[mail(c,k,1)]={u,p:String(y.year)};D.members[u]={cohort:c,num:k};D.students[c][k]={name:y.students[k].name,uid:u};D.rev[c][k]=1;D.state[c][k]={pinSet:true};if(y.notes[k]?.sealed)D.notes[c][k]={letter:y.notes[k].letter,sealed:true};if(y.replies[k])D.replies[c][k]=structuredClone(y.replies[k]);if(y.wall[k])D.wall[c][k]=structuredClone(y.wall[k])}}
+  if(!Object.keys(D.pub).length)return toast('먼저 학번을 넣어 주세요.');
+  held={V,K,pass,api,pubs,user};V=null;api=A;pubs=structuredClone(D.pub);user=null;door='class';lastY=String(held.V.years[c0].year);
+  const b=$('#demo');b.replaceChildren(h('span',{},`학생 화면 미리 보기예요. 비밀번호는 연도와 같아요(${Object.values(D.pub).map(p=>p.year).sort().join(', ')}). 인터넷에 올라가지 않고, 여기서 쓴 답장도 저장되지 않아요.`),h('button',{class:'main',onclick:endRehearse},'미리 보기 끝내기'));b.hidden=false;const fit=()=>{$('#sky').style.top=(b.hidden?0:b.offsetHeight)+'px'};fit();onresize=fit;
+  await api.init(route);if(n)await api.login(mail(c0,n,1),String(held.V.years[c0].year))}
+function endRehearse(){if(!held)return;({V,K,pass,api,pubs,user}=held);held=null;me=null;door='main';dirty=()=>false;$('#demo').hidden=true;$('#sky').style.top='';desk()}
 
 /* ── 온라인으로 올리기 · 가져오기 · 비우기 ── */
 async function connect(){
@@ -398,7 +409,7 @@ function tOpen(box){
     h('ol',{class:'steps',oninput:e=>{if(e.target!==bulk)ch()}},
       h('li',{},h('h2',{},'학번 넣기'),h('p',{class:'hint'},'20501-20530처럼 한 번에 넣거나 한 줄에 하나씩 적어 주세요.'),bulk,h('div',{class:'row',style:'margin-top:10px'},h('button',{onclick:add},'학번 넣기')),ids.length>0&&h('details',{style:'margin-top:14px'},h('summary',{style:'cursor:pointer;padding:8px 0'},`학생 ${ids.length}명 보기`),ids.map(n=>h('div',{class:'who'},h('span',{},n),h('span',{},y.students[n].name===n?'':y.students[n].name),h('div',{class:'row'},y.state[n]?.pinSet?h('span',{class:'hint'},'자기 번호로 바꿈'):y.students[n].code?h('code',{},y.students[n].code):null,y.students[n].uid&&h('button',{onclick:async()=>{if(!await ask(`${n}의 번호를 새로 줄까요?`,'지금 번호는 바로 쓸 수 없게 되고, 새 첫 번호가 나와요.','새 번호 주기'))return;if(!await flush()||!await connect())return;try{await account(c,n,y.students[n]);toast(`새 첫 번호: ${y.students[n].code}`);desk()}catch(e){fail(e)}}},'새 번호'),h('button',{class:'danger',onclick:async()=>{if(!await ask(`${n}을 명단에서 뺄까요?`,'이 학생의 편지와 답장이 지워져요. 이미 올렸다면 다시 올려야 온라인에서도 지워져요.','명단에서 빼기'))return;if(!await flush())return;for(const k of['students','notes','replies','wall','state'])delete y[k][n];T.n='';await keep().catch(fail);desk()}},'빼기')))))),
       h('li',{},h('h2',{},'여는 시간 정하기'),h('p',{class:'hint'},'비워 두면 열리지 않아요. 시간을 바꾸면 다시 올려 주세요.'),W.map(x=>x.el),h('div',{class:'row',style:'align-items:end'},h('label',{class:'grow'},'학급 이름',ti),h('label',{class:'grow'},'편지 끝에 쓰는 말',si),h('button',{onclick:async()=>{touched=true;if(await flush()){toast('저장했어요.');desk()}}},'저장'))),
-      h('li',{},h('h2',{},'학생들에게 올리기'),h('p',{class:'hint'},`‘추억’에서 완성한 편지 ${nl}통이 올라가요. ‘기록’과 ‘기억’은 올라가지 않아요.`),h('div',{class:'row'},h('button',{class:y.up&&!y.cleared?'':'main',disabled:!ids.length,onclick:async e=>{const b=e.currentTarget;if(!await flush())return;let ok;await busy(b,async s=>ok=await upload(c,s));if(ok){toast('온라인에 올렸어요.');desk()}}},y.up&&!y.cleared?'고친 내용 다시 올리기':'온라인에 올리기'),cards.length>0&&h('button',{onclick:()=>printCards(c,cards)},`첫 번호 카드 ${cards.length}장 인쇄`),nowOpen&&h('button',{class:'danger',onclick:async()=>{if(!await ask('지금 닫을까요?','학생들이 바로 나가게 돼요. 남기지 않은 답장은 사라져요.','지금 닫기'))return;if(!await flush()||!await connect())return;for(const k in y.w)if(api.now()>=y.w[k].open&&api.now()<y.w[k].close)y.w[k].close=Math.max(y.w[k].open+1,Math.floor(api.now()));try{await api.set(`pub/${c}/w`,y.w);await keep();desk()}catch(e){fail(e)}}},'지금 닫기')),y.up?h('p',{class:'hint',style:'margin:10px 0 0'},`마지막으로 올린 때: ${fmt(y.up)}`):null),
+      h('li',{},h('h2',{},'학생들에게 올리기'),h('p',{class:'hint'},`‘추억’에서 완성한 편지 ${nl}통이 올라가요. ‘기록’과 ‘기억’은 올라가지 않아요.`),h('div',{class:'row'},ids.length>0&&h('button',{onclick:()=>rehearse()},'올리기 전에 학생 화면 미리 보기'),h('button',{class:y.up&&!y.cleared?'':'main',disabled:!ids.length,onclick:async e=>{const b=e.currentTarget;if(!await flush())return;let ok;await busy(b,async s=>ok=await upload(c,s));if(ok){toast('온라인에 올렸어요.');desk()}}},y.up&&!y.cleared?'고친 내용 다시 올리기':'온라인에 올리기'),cards.length>0&&h('button',{onclick:()=>printCards(c,cards)},`첫 번호 카드 ${cards.length}장 인쇄`),nowOpen&&h('button',{class:'danger',onclick:async()=>{if(!await ask('지금 닫을까요?','학생들이 바로 나가게 돼요. 남기지 않은 답장은 사라져요.','지금 닫기'))return;if(!await flush()||!await connect())return;for(const k in y.w)if(api.now()>=y.w[k].open&&api.now()<y.w[k].close)y.w[k].close=Math.max(y.w[k].open+1,Math.floor(api.now()));try{await api.set(`pub/${c}/w`,y.w);await keep();desk()}catch(e){fail(e)}}},'지금 닫기')),y.up?h('p',{class:'hint',style:'margin:10px 0 0'},`마지막으로 올린 때: ${fmt(y.up)}`):null),
       h('li',{},h('h2',{},'답장 가져오기'),h('p',{class:'hint'},'학생이 남긴 글을 이 컴퓨터의 일기장으로 옮겨요. 열려 있는 동안에도 여러 번 가져올 수 있어요.'),h('button',{class:due(y)?'main':'',disabled:!y.up||!!y.cleared,onclick:async e=>{const b=e.currentTarget;if(!await flush())return;let ok;await busy(b,async s=>{s('가져오는 중');ok=await fetchY(c)});if(ok){toast(`답장 ${kids(y.replies).length}통을 가져왔어요.`);desk()}}},'가져오기'),y.got?h('p',{class:'hint',style:'margin:10px 0 0'},`마지막으로 가져온 때: ${fmt(y.got)}`):null),
       h('li',{},h('h2',{},'온라인 비우기'),h('p',{class:'hint'},'먼저 답장을 한 번 더 가져온 다음 온라인의 글을 지워요. 학생의 번호는 남아서 졸업식 날 다시 올리면 그대로 쓸 수 있어요.'),h('div',{class:'row'},h('button',{disabled:!y.up||!!y.cleared||!!nowOpen,onclick:async e=>{const b=e.currentTarget;if(!await ask('온라인의 글을 비울까요?','답장은 이 컴퓨터로 가져온 뒤에 지워요.','가져오고 비우기'))return;if(!await flush())return;let ok;await busy(b,async s=>{s('비우는 중');ok=await clearY(c)});if(ok){toast('온라인을 비웠어요. 글은 이 컴퓨터에 있어요.');desk()}}},'가져오고 비우기'),y.up&&h('button',{class:'danger',disabled:!!nowOpen,onclick:async e=>{if(!await ask('학생 번호까지 모두 지울까요?','올해 더 열지 않을 때 쓰세요. 답장은 먼저 이 컴퓨터로 가져와요. 다시 열려면 첫 번호를 새로 나눠 줘야 해요.','모두 지우기'))return;if(!await flush())return;if(await clearY(c,true)){toast('이 학급의 온라인 자료를 모두 지웠어요.');desk()}}},'학생 번호까지 지우기'))))));
 }
@@ -427,7 +438,7 @@ addEventListener('beforeunload',e=>{if(dirty())e.preventDefault()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&V)flush()});
 setInterval(async()=>{ticker?.();
   if(me&&!openWin(me.c)){me=null;ticker=null;door='class';toast('문이 닫혔어요. 오늘 찾아와 줘서 고마워요.');return api.logout()}
-  if((user||V)&&Date.now()-last>30*6e4){last=Date.now();toast('30분 동안 쓰지 않아 일기장을 덮었어요.');return V?lock():api.logout()}
+  if(held&&Date.now()-last>30*6e4)return location.reload();if((user||V)&&Date.now()-last>30*6e4){last=Date.now();toast('30분 동안 쓰지 않아 일기장을 덮었어요.');return V?lock():api.logout()}
   if(!user&&!V&&door==='class'&&$('.gate')){const k=[ready,broken,opened(),nextWin()?.open].join('|');if(k!==gateKey)gate()}},1000);
 const load=s=>new Promise((r,j)=>{const e=document.createElement('script');e.src=s;e.onload=r;e.onerror=j;document.head.append(e)});
 async function start(){
@@ -435,13 +446,13 @@ async function start(){
   if(trial){api=demoApi();demoBar()}
   else if(FIREBASE_CONFIG)try{const v='https://www.gstatic.com/firebasejs/10.12.2/firebase-';await load(v+'app-compat.js');await Promise.all([load(v+'auth-compat.js'),load(v+'database-compat.js')]);api=fbApi()}catch(e){broken=true;return}
   else{ready=true;return}
-  api.on('pub',v=>{pubs=v||{};ready=true});
+  const a=api;api.on('pub',v=>{ready=true;if(held&&held.api===a)held.pubs=v||{};else pubs=v||{}});
   await api.init(route);
 }
 
 /* ── 미리보기용 예시 ── */
 let sample;
-function demoApi(){
+function memApi(){
   const D={},acc={};let cu=null,cb,subs=[];
   const walk=(p,mk)=>{let o=D;const k=p.split('/');for(const x of k.slice(0,-1)){if(o[x]==null){if(!mk)return[null];o[x]={}}o=o[x]}return[o,k.at(-1)]};
   const rd=p=>{const[o,k]=walk(p);const v=o&&o[k];return v==null?null:structuredClone(v)};
@@ -453,6 +464,9 @@ function demoApi(){
     get:async p=>rd(p),set:async(p,v)=>{wr(p,v);ping()},update:async o=>{for(const p in o)wr(p,o[p]);ping()},
     on:(p,f)=>{const s={p,f};subs.push(s);f(rd(p));return()=>subs=subs.filter(x=>x!==s)},
     make:async(m,p)=>{if(acc[m])throw{code:'auth/email-already-in-use'};const u='u'+rnd(8,'0123456789abcdef');acc[m]={u,p};return u}};
+  return{A,D,acc}}
+function demoApi(){
+  const{A,D,acc}=memApi();
   const n=Date.now(),H=36e5,c='y2026',z={label:'',open:0,close:0};acc[TEACHER_ID]={u:'T',p:'demo'};
   const y={year:2026,title:'2학년 5반 (예시)',sign:'너희의 담임선생님이',w:{0:{label:'연말',open:n-H,close:n+3*H},1:{...z,label:'졸업식 날'},2:z},log:{},students:{},notes:{},replies:{},wall:{},state:{},up:n-2*H,up0:n-2*H,got:n-H/2};
   const add=(date,title,text)=>y.log['e'+Object.keys(y.log).length]={date,title,text,at:+new Date(date)};
