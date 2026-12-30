@@ -113,6 +113,7 @@ dialog{border:0;border-radius:6px;background:#1d2232;padding:26px;width:min(92vw
 <div id="demo" hidden></div>
 <main id="app"></main>
 <div id="cards"></div>
+<input type="file" id="inbox" accept=".json" aria-label="편지 묶음 받기" hidden>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div>
 
@@ -157,6 +158,7 @@ const kids=o=>Object.keys(o||{}).sort((a,b)=>a.localeCompare(b,'ko',{numeric:tru
 const mail=(c,n,r)=>`s-${c}-${n}-${r}@letter.example.com`;
 const ask=(title,text,yes,danger)=>new Promise(r=>{const d=$('#dlg');d.oncancel=()=>r(false);d.replaceChildren(h('h2',{},title),h('p',{},text),h('div',{class:'row',style:'margin-top:20px'},h('button',{class:'main',onclick:()=>{d.close();r(true)}},yes),h('button',{onclick:()=>{d.close();r(false)}},'그만두기')));d.showModal()});
 
+const put=(b,...k)=>b.append(...k.flat().filter(x=>x!=null&&x!==false));
 /* ── 온라인(Firebase): 여는 날에만 쓴다 ── */
 const TS=()=>api.stamp;
 const noApi={online:false,now:()=>Date.now(),login:async()=>{throw{code:'none'}},logout:async()=>{},me:()=>null};
@@ -200,11 +202,11 @@ const netErr=e=>/too-many/.test(e?.code)?'여러 번 틀려서 잠시 막혔어�
 
 
 /* ── 표지: 선생님의 일기장이 첫 화면, 학생은 오른쪽 귀퉁이 ── */
-let door=location.hash==='#class'?'class':'main',lastY='',setup=location.hash==='#start';if(setup)history.replaceState(null,'',location.pathname+location.search);
+let door=location.hash==='#class'?'class':'main',lastY='',entering=false;
 // 일기장을 만들기 전에는 예시 글로 안쪽을 둘러본다
 const peek=async()=>{if(!trial){trial=true;api=demoApi();V=sample;api.on('pub',v=>{pubs=v||{}});await api.init(route);demoBar()}V=sample;pass='demo';T={...T0};desk()};
 const cover=(title,lead,...k)=>h('div',{class:'gate'},h('h1',{},title),lead&&h('p',{class:'lead'},lead),h('div',{class:'panel'},k));
-const corner=(t,d)=>h('button',{class:'corner',onclick:()=>{door=d;setup=false;gate()}},t);
+const corner=(t,d)=>h('button',{class:'corner',onclick:()=>{door=d;gate()}},t);
 function gate(){clean();return door==='class'?classGate():mainGate()}
 function classGate(){
   const open=opened(),nx=nextWin();gateKey=[ready,broken,open,nx?.open].join('|');let body;const err=h('p',{class:'err',role:'alert'});
@@ -225,20 +227,23 @@ function classGate(){
 }
 async function mainGate(){
   let e=null,bad=false;try{e=await vault.read()}catch(x){bad=true}if(door!=='main'||V)return;
-  const err=h('p',{class:'err',role:'alert'});
-  const enter=async(v,k,p)=>{if(!await hold()){err.textContent='다른 탭에 일기장이 열려 있어요. 그 탭을 닫고 다시 해 주세요.';return}V=v;K=k;pass=p;setup=false;navigator.storage?.persist?.().catch(()=>{});T={...T0};desk()};
-  const file=()=>fileBtn('일기장 파일 불러오기',async env=>{const p=await askPw('일기장 파일의 비밀번호','파일을 저장할 때 쓰던 일기장 비밀번호예요.');if(!p)return;const o=await tryOpen(env,p);if(!o)return;if(e&&!await ask('이 컴퓨터의 일기장을 바꿀까요?',`지금 이 컴퓨터에 있는 일기장(${fmt(e.savedAt)} 저장)은 사라지고 파일의 일기장(${fmt(env.savedAt)} 저장)으로 바뀌어요.`,'파일로 바꾸기'))return;await enter(o.V,o.K,p);if(V)await keep().catch(fail)});
-  let body,foot;
-  if(setup&&!e){const a=h('input',{id:'n1',type:'password',autocomplete:'new-password',required:true}),c=h('input',{id:'n2',type:'password',autocomplete:'new-password',required:true}),g=h('button',{class:'main'},'새 일기장 만들기');
-    body=h('form',{onsubmit:async x=>{x.preventDefault();const m=a.value.length<10?'10자 이상으로 정해 주세요.':a.value!==c.value?'두 비밀번호가 서로 달라요.':'';err.textContent=m;if(m)return;g.disabled=true;await enter({years:{}},await vault.make(a.value),a.value);if(V)await keep().catch(fail)}},h('label',{},'새 비밀번호',a),h('label',{},'한 번 더',c),h('p',{class:'hint'},'잊어버리면 아무도 일기를 열 수 없어요. 따로 적어 두세요.'),g,err);
-    foot=h('div',{class:'row foot'},file(),h('button',{onclick:()=>{setup=false;gate()}},'돌아가기'))}
-  else{const pw=h('input',{type:'password',id:'tpw',autocomplete:'current-password',required:!!e||!!FIREBASE_CONFIG}),b=h('button',{class:'main'},'일기장 펼치기');
-    body=bad?h('p',{},'이 브라우저에는 일기장을 저장할 수 없어요. 시크릿 창이 아닌 크롬이나 엣지에서 열어 주세요.'):h('form',{onsubmit:async x=>{x.preventDefault();err.textContent='';if(trial||!e&&!FIREBASE_CONFIG)return peek();
-      if(!e){err.textContent='이 기기에는 아직 일기장이 없어요. 아래의 ‘내 일기장 쓰기 시작하기’를 눌러 비밀번호를 정해 주세요.';pw.value='';return}
-      b.disabled=true;b.textContent='여는 중…';try{const o=await vault.open(e,pw.value);await enter(o.V,o.K,pw.value)}catch(z){err.textContent='비밀번호가 맞지 않아요.';pw.value=''}b.disabled=false;b.textContent='일기장 펼치기'}},h('label',{},'비밀번호',pw),b,err);
-    foot=trial||bad?null:h('div',{class:'row foot'},e?file():h('button',{onclick:()=>{setup=true;gate()}},'내 일기장 쓰기 시작하기'))}
-  show(corner('우리 반 학생','class'),cover('지난 날의 기억','지나간 하루들을 적어 둡니다. 어두운 날에도 빛은 조금씩 들었습니다.',body,foot||''));
+  const err=h('p',{class:'err',role:'alert'}),pw=h('input',{type:'password',id:'tpw',autocomplete:'current-password',required:!PREVIEW}),b=h('button',{class:'main'},'일기장 펼치기');
+  const enter=async(v,k,p)=>{if(!await hold()){err.textContent='다른 탭에 일기장이 열려 있어요. 그 탭을 닫고 다시 해 주세요.';return}V=v;K=k;pass=p;navigator.storage?.persist?.().catch(()=>{});T={...T0};
+    let box=null;try{box=await idb('readonly',s=>s.get('inbox'))}catch(x){}const n=box?mergePack(box):0;
+    if(!kids(V.years).length){const d=new Date(),y=d.getFullYear()-(d.getMonth()<2);V.years['y'+y]=blank(y,'나의 일기')}
+    try{await keep();if(box)await idb('readwrite',s=>s.delete('inbox'))}catch(x){fail(x)}desk();if(n)toast(`편지 ${n}통을 넣었어요.`)};
+  // 이 기기에 일기장이 없으면 선생님 계정의 비밀번호가 맞는지 확인하고 바로 연다
+  const first=async p=>{for(let i=0;i<40&&!api.online&&!broken;i++)await new Promise(r=>setTimeout(r,250));if(!api.online)throw{code:'network'};entering=true;try{await api.login(TEACHER_ID,p);if(await api.get(`admin/${api.me().uid}`)!==true)throw{code:'admin'};await enter({years:{}},await vault.make(p),p)}catch(x){if(api.me())await api.logout();throw x}finally{entering=false}};
+  const body=bad?h('p',{},'이 브라우저에는 일기장을 저장할 수 없어요. 시크릿 창이 아닌 크롬이나 엣지에서 열어 주세요.'):h('form',{onsubmit:async()=>{if(trial||!e&&!FIREBASE_CONFIG)return peek();
+    err.textContent='';b.disabled=true;b.textContent='여는 중…';try{if(e){const o=await vault.open(e,pw.value);await enter(o.V,o.K,pw.value)}else await first(pw.value)}catch(z){err.textContent=e?'비밀번호가 맞지 않아요.':netErr(z)||(z?.code==='admin'?'이 계정이 아직 선생님으로 등록되지 않았어요.':'비밀번호가 맞지 않아요.');pw.value=''}b.disabled=false;b.textContent='일기장 펼치기'}},h('label',{},'비밀번호',pw),b,err);
+  show(corner('우리 반 학생','class'),cover('지난 날의 기억','지나간 하루들을 적어 둡니다. 어두운 날에도 빛은 조금씩 들었습니다.',body));
 }
+const blank=(year,title)=>{const z={label:'',open:0,close:0};return{year,title,sign:'선생님이',w:{0:{...z,label:'연말'},1:{...z,label:'졸업식 날'},2:z},log:{},memo:{},students:{},notes:{},replies:{},wall:{},state:{}}};
+// 편지 묶음 합치기: 이미 쓴 편지는 건드리지 않고 빈 곳만 채운다
+function mergePack(p){let n=0;if(p?.app!=='teacher-diary-pack')return 0;for(const[c,q]of Object.entries(p.years||{})){if(!/^y\d{4}$/.test(c))continue;const y=V.years[c]??=blank(+c.slice(1),String(q.title||'나의 일기'));
+  for(const[k,t]of Object.entries(q.letters||{})){if(!/^\d{1,8}$/.test(k))continue;y.students[k]??={name:k};if(!y.notes[k]?.letter){y.notes[k]={letter:String(t),sealed:true,at:Date.now()};n++}}
+  for(const m of q.memo||[]){const id=String(m.id).replace(/\W/g,'');if(id&&!y.memo[id])y.memo[id]={date:String(m.date),title:String(m.title),text:String(m.text),at:Date.now()}}}return n}
+$('#inbox').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let p;try{p=JSON.parse(await f.text())}catch(x){}if(p?.app!=='teacher-diary-pack')return toast('편지 묶음 파일이 아니에요.');if(V&&!trial){if(!await flush())return;const n=mergePack(p);await keep().catch(fail);desk();return toast(`편지 ${n}통을 넣었어요.`)}await idb('readwrite',s=>s.put(p,'inbox'));toast('편지를 받아 두었어요. 비밀번호를 넣고 펼치면 들어가 있어요.')};
 const askPw=(title,text)=>new Promise(r=>{const d=$('#dlg'),i=h('input',{type:'password',id:'dpw','aria-label':title,required:true});d.oncancel=()=>r(null);d.replaceChildren(h('h2',{},title),h('form',{onsubmit:e=>{e.preventDefault();d.close();r(i.value)}},h('p',{class:'hint'},text),i,h('div',{class:'row'},h('button',{class:'main'},'확인'),h('button',{type:'button',onclick:()=>{d.close();r(null)}},'그만두기'))));d.showModal()});
 const tryOpen=async(env,p)=>{try{const o=await vault.open(env,p);if(!o.V?.years)throw{code:'file'};return o}catch(e){toast(e?.code==='pw'?'비밀번호가 맞지 않거나 파일이 손상되었어요.':'일기장 파일이 아니에요.');return null}};
 const fileBtn=(t,f)=>{const i=h('input',{type:'file',accept:'.diary,.json',hidden:true,onchange:async()=>{const x=i.files[0];i.value='';if(!x)return;let env;try{env=JSON.parse(await x.text())}catch(e){return toast('일기장 파일이 아니에요.')}await f(env)}});return h('span',{},i,h('button',{type:'button',onclick:()=>trial?toast('둘러보기에서는 파일을 쓸 수 없어요.'):i.click()},t))};
@@ -307,11 +312,11 @@ function feed(box,k){
     mo.replaceChildren(...ms.map(m=>h('button',{'aria-pressed':String(T.f===m),onclick:()=>{T.f=T.f===m?'':m;draw()}},`${+m.slice(5)}월 ${P.filter(e=>e.date.startsWith(m)).length}`)));
     list.replaceChildren(...L.map(e=>{const t=titleOf(e),x=e.title?e.text:e.text.trim().slice(t.length).trim();return h('button',{class:'post',onclick:go(e.k,{id:e.id,edit:false})},h('span',{class:'t'},t),x&&h('span',{class:'x'},x),h('span',{class:'m'},k==='home'&&h('b',{},CAT[e.k]+'  '),day(e.date)))}));
     if(!L.length)list.append(h('p',{class:'hint',style:'padding:50px 0'},P.length?'찾는 글이 없어요.':'아직 쓴 글이 없어요. ‘글쓰기’를 눌러 첫 글을 남겨 보세요.'))};
-  box.append(k==='home'&&due(y)?h('p',{class:'alert'},'여는 시간이 끝났어요. ',h('button',{class:'text',style:'color:inherit',onclick:go('open')},'답장 가져오러 가기')):'',P.length>5||ms.length>1?q:'',ms.length>1?mo:'',list);draw();
+  put(box,k==='home'&&due(y)?h('p',{class:'alert'},'여는 시간이 끝났어요. ',h('button',{class:'text',style:'color:inherit',onclick:go('open')},'답장 가져오러 가기')):'',P.length>5||ms.length>1?q:'',ms.length>1?mo:'',list);draw();
 }
 function postView(box,k){
   const y=Y(),e=y[k][T.id];if(!e){T.id='';return desk()}const P=allPosts(y,k),i=P.findIndex(p=>p.id===T.id),t=titleOf(e),near=(p,l)=>p&&h('button',{onclick:go(k,{id:p.id})},l,h('b',{},titleOf(p)));
-  box.classList.add('art');box.append(h('p',{class:'m'},CAT[k]),h('h1',{},t),h('p',{class:'m'},day(e.date)),h('div',{class:'body'},e.title?e.text:e.text.trim().slice(t.length).trim()||e.text),
+  box.classList.add('art');put(box,h('p',{class:'m'},CAT[k]),h('h1',{},t),h('p',{class:'m'},day(e.date)),h('div',{class:'body'},e.title?e.text:e.text.trim().slice(t.length).trim()||e.text),
     h('div',{class:'acts'},h('button',{onclick:go(k,{edit:true})},'고치기'),h('button',{onclick:async()=>{if(!await ask('이 글을 지울까요?','지우면 되돌릴 수 없어요.','글 지우기'))return;delete y[k][T.id];T.id='';await keep().catch(fail);desk()}},'지우기'),h('button',{style:'margin-left:auto',onclick:go(k,{id:''})},'목록으로')),
     h('nav',{class:'near'},near(P[i-1],'다음 글'),near(P[i+1],'이전 글')));
 }
@@ -321,23 +326,23 @@ function editor(box,k0){
   const st=h('span',{class:'hint grow'},'이 컴퓨터에만 저장돼요.'),ti=h('input',{id:'mt',class:'tt',maxlength:60,placeholder:'제목','aria-label':'제목',value:e.title||''}),dt=h('input',{id:'dt',type:'date','aria-label':'날짜',value:e.date}),ca=h('select',{id:'ca','aria-label':'갈래',value:k},h('option',{value:'log'},CAT.log),h('option',{value:'memo'},CAT.memo)),tx=grow(h('textarea',{id:'tx',class:'tx','aria-label':'본문',placeholder:'오늘, 무엇이 남았나요?',value:e.text}));
   const S=saver(st,()=>{if(!id&&!tx.value.trim()&&!ti.value.trim())return false;const nk=ca.value,at=(id&&y[k][id]?.at)||Date.now();if(!id)id=Date.now().toString(36)+rnd(4,'abcdefghjkmnpqrstuvwxyz');if(nk!==k)delete y[k][id];k=nk;y[k][id]={date:dt.value||today(),title:ti.value.trim(),text:tx.value,at}});
   tx.addEventListener('input',S.touch);ti.oninput=dt.onchange=ca.onchange=S.touch;
-  box.classList.add('ed');box.append(ti,h('div',{class:'opt'},dt,ca),tx,h('div',{class:'row save'},st,h('button',{onclick:async()=>{if(!await flush())return;T.edit=false;T.id=id;T.tab=k;desk()}},'다 썼어요')));box.querySelector('.save button').className='main';(id?tx:ti).focus({preventScroll:true});
+  box.classList.add('ed');put(box,ti,h('div',{class:'opt'},dt,ca),tx,h('div',{class:'row save'},st,h('button',{onclick:async()=>{if(!await flush())return;T.edit=false;T.id=id;T.tab=k;desk()}},'다 썼어요')));box.querySelector('.save button').className='main';(id?tx:ti).focus({preventScroll:true});
 }
 function newYear(cs){
   const y=h('input',{id:'ny',inputmode:'numeric',maxlength:4,value:new Date().getFullYear()}),t=h('input',{id:'nt',placeholder:'예: 2학년 5반',maxlength:30});
-  show(cover('새로운 한 해','어떤 해의 이야기를 쓸까요?',h('form',{onsubmit:async e=>{e.preventDefault();const c='y'+y.value.trim();if(!/^y\d{4}$/.test(c))return toast('학급연도를 네 자리로 적어 주세요.');if(V.years[c])return toast('그 해의 일기장이 이미 있어요.');const z={label:'',open:0,close:0};V.years[c]={year:+y.value,title:t.value.trim()||'나의 일기',sign:'선생님이',w:{0:{...z,label:'연말'},1:{...z,label:'졸업식 날'},2:z},log:{},memo:{},students:{},notes:{},replies:{},wall:{},state:{}};Object.assign(T,{...T0,c});try{await keep()}catch(x){fail(x)}desk()}},h('label',{},'학급연도',y),h('label',{},'학급 이름',t),h('button',{class:'main'},'시작하기')),h('button',{class:'text',style:'padding-left:0',onclick:cs.length?()=>{T.tab='home';desk()}:lock},cs.length?'돌아가기':'나가기')));
+  show(cover('새로운 한 해','어떤 해의 이야기를 쓸까요?',h('form',{onsubmit:async e=>{e.preventDefault();const c='y'+y.value.trim();if(!/^y\d{4}$/.test(c))return toast('학급연도를 네 자리로 적어 주세요.');if(V.years[c])return toast('그 해의 일기장이 이미 있어요.');V.years[c]=blank(+y.value,t.value.trim()||'나의 일기');Object.assign(T,{...T0,c});try{await keep()}catch(x){fail(x)}desk()}},h('label',{},'학급연도',y),h('label',{},'학급 이름',t),h('button',{class:'main'},'시작하기')),h('button',{class:'text',style:'padding-left:0',onclick:cs.length?()=>{T.tab='home';desk()}:lock},cs.length?'돌아가기':'나가기')));
 }
 const nm=(y,n)=>{const s=y.students[n];return!s||s.name===n?n:`${n} ${s.name}`};
 // 글자를 쓰는 동안 1초쯤 뒤에 저장
 function saver(st,apply){let tm,pend=false;const run=async()=>{clearTimeout(tm);if(!pend)return true;pend=false;if(apply()===false)return true;st.textContent='저장하는 중…';try{await keep();if(!pend)st.textContent=`${new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})} 이 컴퓨터에 저장`;return true}catch(e){pend=true;st.textContent='저장하지 못했어요.';toast('이 컴퓨터에 저장하지 못했어요. 글을 복사해 두고 다시 해 주세요.');return false}};flush=run;dirty=()=>pend;return{touch:()=>{pend=true;st.textContent='쓰는 중…';clearTimeout(tm);tm=setTimeout(run,900)},run}}
 function kidList(box){
-  const y=Y(),c=T.c,ids=kids(y.students);if(!ids.length)return box.append(h('p',{style:'padding:30px 0 16px'},'‘여는 날’에서 학번을 넣으면 학생마다 편지를 쓸 수 있어요.'),h('button',{class:'main',onclick:go('open')},'학번 넣으러 가기'));
-  box.append(h('div',{class:'row'},h('p',{class:'hint grow'},`${ids.length}명 중 ${ids.filter(k=>y.notes[k]?.sealed).length}명의 편지를 완성했어요.`),y.up&&!y.cleared&&h('button',{onclick:async()=>{if(await fetchY(c)){toast('새 답장을 가져왔어요.');desk()}}},'답장 가져오기')),
+  const y=Y(),c=T.c,ids=kids(y.students);if(!ids.length)return put(box,h('p',{style:'padding:30px 0 16px'},'‘여는 날’에서 학번을 넣으면 학생마다 편지를 쓸 수 있어요.'),h('button',{class:'main',onclick:go('open')},'학번 넣으러 가기'));
+  put(box,h('div',{class:'row'},h('p',{class:'hint grow'},`${ids.length}명 중 ${ids.filter(k=>y.notes[k]?.sealed).length}명의 편지를 완성했어요.`),y.up&&!y.cleared&&h('button',{onclick:async()=>{if(await fetchY(c)){toast('새 답장을 가져왔어요.');desk()}}},'답장 가져오기')),
     ...ids.map(n=>{const a=y.notes[n],w=y.wall[n];return h('button',{class:'post',onclick:go('kids',{n,edit:!a?.letter})},h('span',{class:'t'},`${nm(y,n)}에게`),w&&h('q',{},w.text),a?.letter&&h('span',{class:'x'},a.letter),h('span',{class:'m'},y.replies[n]&&h('b',{},'답장이 왔어요  '),a?.sealed?'편지 완성':a?.letter?'쓰는 중':'아직 쓰지 않음'))}));
 }
 function letterView(box){
   const y=Y(),n=T.n;if(!y.students[n]){T.n='';return desk()}const note=y.notes[n]||{},r=y.replies[n],w=y.wall[n],ids=kids(y.students),i=ids.indexOf(n),near=(k,l)=>k&&h('button',{onclick:go('kids',{n:k,edit:!y.notes[k]?.letter})},l,h('b',{},`${nm(y,k)}에게`));
-  box.classList.add('art');box.append(h('p',{class:'m'},CAT.kids),h('h1',{},`${nm(y,n)}에게`),h('p',{class:'m'},note.sealed?'완성한 편지예요. 여는 날에 올리면 이 학생만 읽을 수 있어요.':'쓰는 중이에요. ‘편지 완성’을 눌러야 학생에게 올라가요.'),w&&h('p',{class:'quote motto'},`‘${w.text}’`),
+  box.classList.add('art');put(box,h('p',{class:'m'},CAT.kids),h('h1',{},`${nm(y,n)}에게`),h('p',{class:'m'},note.sealed?'완성한 편지예요. 여는 날에 올리면 이 학생만 읽을 수 있어요.':'쓰는 중이에요. ‘편지 완성’을 눌러야 학생에게 올라가요.'),w&&h('p',{class:'quote motto'},`‘${w.text}’`),
     h('div',{class:'body pen'},note.letter||''),h('p',{class:'sign'},y.sign),h('div',{class:'acts'},h('button',{class:note.sealed?'':'main',onclick:async()=>{note.sealed=!note.sealed;try{await keep()}catch(e){fail(e)}desk()}},note.sealed?'다시 쓰는 중으로':'편지 완성'),h('button',{onclick:go('kids',{edit:true})},'고치기'),h('button',{style:'margin-left:auto',onclick:go('kids',{n:''})},'목록으로')),
     h('section',{class:'reply',style:'margin-top:28px'},h('h2',{},'답장'),r?[h('div',{class:'said'},r.text),h('p',{class:'hint',style:'margin-top:8px'},fmt(r.at))]:h('p',{class:'hint'},y.state[n]?.readAt?`${fmt(y.state[n].readAt)}에 읽었어요. 답장은 아직 없어요.`:'아직 답장이 없어요.')),h('nav',{class:'near'},near(ids[i-1],'이전'),near(ids[i+1],'다음')));
 }
@@ -345,7 +350,7 @@ function letterEdit(box){
   const y=Y(),n=T.n,note=y.notes[n]||{letter:'',sealed:false},w=y.wall[n],st=h('span',{class:'hint grow'},'이 컴퓨터에만 저장돼요.'),ta=grow(h('textarea',{id:'let',class:'tx pen','aria-label':'편지',placeholder:'이 학생에게 하고 싶은 말을 적어 주세요.',value:note.letter||''}));
   const S=saver(st,()=>{note.letter=ta.value;if(!ta.value.trim())note.sealed=false;note.at=Date.now();y.notes[n]=note});ta.addEventListener('input',S.touch);
   const end=seal=>async()=>{if(!ta.value.trim()){if(!await flush())return;T.n='';T.edit=false;return seal?toast('아직 쓴 편지가 없어요.'):desk()}if(seal){note.sealed=true;S.touch()}if(!await flush())return;T.edit=false;desk()};
-  box.classList.add('ed','art');box.append(h('p',{class:'m'},CAT.kids),h('h1',{},`${nm(y,n)}에게`),w?h('p',{class:'quote motto',style:'margin-bottom:26px'},`‘${w.text}’`):'',ta,h('div',{class:'row save'},st,h('button',{onclick:end(false)},'나중에 이어 쓰기'),h('button',{class:'main',onclick:end(true)},'편지 완성')));ta.focus({preventScroll:true});
+  box.classList.add('ed','art');put(box,h('p',{class:'m'},CAT.kids),h('h1',{},`${nm(y,n)}에게`),w?h('p',{class:'quote motto',style:'margin-bottom:26px'},`‘${w.text}’`):'',ta,h('div',{class:'row save'},st,h('button',{onclick:end(false)},'나중에 이어 쓰기'),h('button',{class:'main',onclick:end(true)},'편지 완성')));ta.focus({preventScroll:true});
 }
 
 /* ── 온라인으로 올리기 · 가져오기 · 비우기 ── */
@@ -388,7 +393,7 @@ function tOpen(box){
   const nl=ids.filter(n=>y.notes[n]?.sealed).length,nowOpen=y.up&&openWin(c);
   const bulk=h('textarea',{id:'bulk',rows:3,placeholder:'20501-20530'}),cards=ids.filter(n=>y.students[n].code&&!y.state[n]?.pinSet);
   const add=async()=>{if(!await flush())return;let k=0;for(const x of bulk.value.split('\n').map(x=>x.trim()).filter(Boolean)){const g=x.match(/^(\d{1,8})\s*[-~]\s*(\d{1,8})$/),m=x.match(/^(\d{1,8})(?:[\s,]+(.{1,20}))?$/);let l;if(g){const a=+g[1],b=+g[2];if(b<a||b-a>59)return toast(`범위를 확인해 주세요: ${x}`);l=Array.from({length:b-a+1},(_,i)=>[String(a+i)])}else if(m)l=[[m[1],m[2]]];else return toast(`이 줄을 읽지 못했어요: ${x}`);for(const[n,name]of l)if(!y.students[n]){y.students[n]={name:(name||n).trim()};k++}}if(!k)return toast('새로 넣을 학번이 없어요.');await keep().catch(fail);toast(`${k}명을 넣었어요.`);desk()};
-  box.append(h('section',{class:'pg'},h('h1',{},'여는 날'),due(y)&&h('p',{class:'alert'},'여는 시간이 끝났어요. 답장을 가져오고 온라인을 비워 주세요.'),
+  put(box,h('section',{class:'pg'},h('h1',{},'여는 날'),due(y)&&h('p',{class:'alert'},'여는 시간이 끝났어요. 답장을 가져오고 온라인을 비워 주세요.'),
     h('p',{class:'hint',style:'margin-bottom:10px'},nowOpen?`지금 학생들에게 열려 있어요. ${fmt(nowOpen.close)}에 닫혀요.`:y.up&&!y.cleared?'온라인에 올라가 있어요. 여는 시간에만 학생이 볼 수 있어요.':'지금 모든 글은 이 컴퓨터에만 있어요.'),
     h('ol',{class:'steps',oninput:e=>{if(e.target!==bulk)ch()}},
       h('li',{},h('h2',{},'학번 넣기'),h('p',{class:'hint'},'20501-20530처럼 한 번에 넣거나 한 줄에 하나씩 적어 주세요.'),bulk,h('div',{class:'row',style:'margin-top:10px'},h('button',{onclick:add},'학번 넣기')),ids.length>0&&h('details',{style:'margin-top:14px'},h('summary',{style:'cursor:pointer;padding:8px 0'},`학생 ${ids.length}명 보기`),ids.map(n=>h('div',{class:'who'},h('span',{},n),h('span',{},y.students[n].name===n?'':y.students[n].name),h('div',{class:'row'},y.state[n]?.pinSet?h('span',{class:'hint'},'자기 번호로 바꿈'):y.students[n].code?h('code',{},y.students[n].code):null,y.students[n].uid&&h('button',{onclick:async()=>{if(!await ask(`${n}의 번호를 새로 줄까요?`,'지금 번호는 바로 쓸 수 없게 되고, 새 첫 번호가 나와요.','새 번호 주기'))return;if(!await flush()||!await connect())return;try{await account(c,n,y.students[n]);toast(`새 첫 번호: ${y.students[n].code}`);desk()}catch(e){fail(e)}}},'새 번호'),h('button',{class:'danger',onclick:async()=>{if(!await ask(`${n}을 명단에서 뺄까요?`,'이 학생의 편지와 답장이 지워져요. 이미 올렸다면 다시 올려야 온라인에서도 지워져요.','명단에서 빼기'))return;if(!await flush())return;for(const k of['students','notes','replies','wall','state'])delete y[k][n];T.n='';await keep().catch(fail);desk()}},'빼기')))))),
@@ -400,9 +405,9 @@ function tOpen(box){
 function down(name,text){const a=h('a',{href:URL.createObjectURL(new Blob([text],{type:'application/octet-stream'})),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
 function tBox(box){
   const c=T.c,y=Y();const old=!V.filedAt||Date.now()-V.filedAt>14*864e5;
-  box.append(h('section',{class:'pg'},h('h1',{},'보관'),old&&!trial&&h('p',{class:'alert'},V.filedAt?'파일로 저장한 지 2주가 넘었어요. 다시 저장해 두면 안전해요.':'아직 파일로 저장한 적이 없어요. 브라우저 기록을 지우면 일기도 사라지니 파일로 꼭 저장해 주세요.'),
+  put(box,h('section',{class:'pg'},h('h1',{},'보관'),old&&!trial&&h('p',{class:'alert'},V.filedAt?'파일로 저장한 지 2주가 넘었어요. 다시 저장해 두면 안전해요.':'아직 파일로 저장한 적이 없어요. 브라우저 기록을 지우면 일기도 사라지니 파일로 꼭 저장해 주세요.'),
     h('div',{class:'sec'},h('h2',{},'일기장 파일로 저장'),h('p',{class:'hint',style:'margin-bottom:12px'},`모든 해의 일기를 암호화한 파일 하나로 저장해요. 열 때는 일기장 비밀번호가 필요해요.${V.filedAt?` 마지막 저장: ${fmt(V.filedAt)}`:''}`),h('button',{class:'main',onclick:async()=>{if(trial)return toast('둘러보기에서는 파일을 쓸 수 없어요.');V.filedAt=Date.now();try{const e=await vault.pack();down(`지난 날의 기억 ${today()}.diary`,JSON.stringify(e));await keep();desk()}catch(x){fail(x)}}},'파일로 저장')),
-    h('div',{class:'sec'},h('h2',{},'일기장 파일 불러오기'),h('p',{class:'hint',style:'margin-bottom:12px'},'다른 컴퓨터에서 쓰던 일기장을 이어 쓸 때 사용해요. 지금 일기장은 파일의 내용으로 바뀌어요.'),fileBtn('파일 불러오기',async env=>{const p=await askPw('일기장 파일의 비밀번호','파일을 저장할 때 쓰던 일기장 비밀번호예요.');if(!p)return;const o=await tryOpen(env,p);if(!o)return;const cnt=v=>Object.values(v.years).reduce((s,x)=>s+Object.keys(x.log||{}).length+Object.keys(x.memo||{}).length,0);if(!await ask('파일의 일기장으로 바꿀까요?',`지금 일기장에는 글이 ${cnt(V)}개, 파일(${fmt(env.savedAt)} 저장)에는 ${cnt(o.V)}개 있어요. 지금 일기장은 사라져요.`,'파일로 바꾸기'))return;V=o.V;K=o.K;pass=p;T={...T0};await keep().catch(fail);toast('일기장을 불러왔어요.');desk()})),
+    h('div',{class:'sec'},h('h2',{},'일기장 파일 불러오기'),h('p',{class:'hint',style:'margin-bottom:12px'},'다른 컴퓨터에서 쓰던 일기장을 이어 쓸 때 사용해요. 지금 일기장은 파일의 내용으로 바뀌어요. 편지 묶음 파일을 고르면 바뀌지 않고 빈 편지만 채워져요.'),fileBtn('파일 불러오기',async env=>{if(env?.app==='teacher-diary-pack'){const n=mergePack(env);await keep().catch(fail);desk();return toast(`편지 ${n}통을 넣었어요.`)}const p=await askPw('일기장 파일의 비밀번호','파일을 저장할 때 쓰던 일기장 비밀번호예요.');if(!p)return;const o=await tryOpen(env,p);if(!o)return;const cnt=v=>Object.values(v.years).reduce((s,x)=>s+Object.keys(x.log||{}).length+Object.keys(x.memo||{}).length,0);if(!await ask('파일의 일기장으로 바꿀까요?',`지금 일기장에는 글이 ${cnt(V)}개, 파일(${fmt(env.savedAt)} 저장)에는 ${cnt(o.V)}개 있어요. 지금 일기장은 사라져요.`,'파일로 바꾸기'))return;V=o.V;K=o.K;pass=p;T={...T0};await keep().catch(fail);toast('일기장을 불러왔어요.');desk()})),
     h('div',{class:'sec'},h('h2',{},'읽기 쉬운 글로 저장'),h('p',{class:'hint',style:'margin-bottom:12px'},`${y.year}년의 기록, 기억, 추억을 메모장에서 읽는 글 파일로 저장해요. 이 파일은 암호화되지 않으니 보관에 주의해 주세요.`),h('button',{onclick:()=>trial?toast('둘러보기에서는 파일을 쓸 수 없어요.'):down(`${y.year}년 일기장.txt`,'\ufeff'+plain(y).replace(/\n/g,'\r\n'))},'글 파일로 저장')),
     h('div',{class:'sec'},h('h2',{},`${y.year}년 일기장 지우기`),h('p',{class:'hint',style:'margin-bottom:12px'},y.up?'온라인에 학생 번호가 남아 있어요. ‘여는 날’에서 ‘학생 번호까지 지우기’를 먼저 해 주세요.':'이 해의 일기, 편지, 답장이 이 컴퓨터에서 모두 지워져요.'),h('button',{class:'danger',disabled:!!y.up,onclick:async()=>{if(!await ask(`${y.year}년 일기장을 지울까요?`,'되돌릴 수 없어요. 먼저 파일로 저장했는지 확인해 주세요.','일기장 지우기'))return;delete V.years[c];T.c='';T.tab='home';await keep().catch(fail);desk()}},'일기장 지우기'))));
 }
@@ -411,7 +416,7 @@ function printCards(c,ids){if(trial)return toast('둘러보기에서는 인쇄�
 
 /* ── 흐름 ── */
 async function route(u){
-  user=u;if(V)return;if($('#dlg').open)$('#dlg').close();
+  user=u;if(V||entering)return;if($('#dlg').open)$('#dlg').close();
   if(!u){me=null;if($('#tpw,#n1'))return;return gate()}
   if(u.email===TEACHER_ID)return api.logout();
   clean();me=null;try{const m=await api.get(`members/${u.uid}`);if(!m){toast('비밀번호가 새로 바뀌었어요. 선생님께 새 카드를 받아 주세요.');return api.logout()}
@@ -467,7 +472,7 @@ function demoApi(){
   A.raw=D;ready=true;return A}
 function demoBar(){const d=$('#demo');d.hidden=false;const p=api.raw.pub.y2026,n=()=>Date.now(),g=(t,f)=>h('button',{onclick:async()=>{await flush();dirty=()=>false;V=null;door='class';unlock?.();unlock=null;await api.logout();if(api.raw.pub.y2026)api.raw.pub.y2026.w[0]={label:'연말',open:n()-36e5,close:n()+3*36e5};pubs=structuredClone(api.raw.pub);await f()}},t);
   const st=(num,pw)=>()=>api.login(mail('y2026',num,1),pw).catch(()=>{toast('이미 바뀐 번호예요. 새로고침하면 처음부터 볼 수 있어요.');gate()});
-  d.append(h('span',{},'예시 글로 둘러보는 중이에요. 여기서 쓴 글은 저장되지 않아요.'),PREVIEW?'':h('button',{class:'main',onclick:()=>{dirty=()=>false;location.hash='start';location.reload()}},'내 일기장 쓰기 시작하기'),g('첫 화면',()=>{door='main';gate()}),g('일기장 안쪽',()=>{V=sample;pass='demo';T={...T0};desk()}),g('학생으로 보기',st('20501','240815')),g('처음 온 학생',st('20506','first234')),g('닫힌 학생 화면',()=>{pubs.y2026.w[0]={label:'연말',open:n()+26*36e5,close:n()+30*36e5};gate()}));const fit=()=>{$('#sky').style.top=d.offsetHeight+'px'};fit();addEventListener('resize',fit)}
+  d.append(h('span',{},'예시 글로 둘러보는 중이에요. 여기서 쓴 글은 저장되지 않아요.'),g('첫 화면',()=>{door='main';gate()}),g('일기장 안쪽',()=>{V=sample;pass='demo';T={...T0};desk()}),g('학생으로 보기',st('20501','240815')),g('처음 온 학생',st('20506','first234')),g('닫힌 학생 화면',()=>{pubs.y2026.w[0]={label:'연말',open:n()+26*36e5,close:n()+30*36e5};gate()}));const fit=()=>{$('#sky').style.top=d.offsetHeight+'px'};fit();addEventListener('resize',fit)}
 
 start().catch(e=>{console.warn(e);broken=true});
 }
