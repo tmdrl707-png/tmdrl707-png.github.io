@@ -254,7 +254,7 @@ function mainForm(){
   let e=null;const got=vault.read().then(x=>{e=x},()=>{f.replaceChildren(h('p',{},'이 브라우저에는 일기장을 저장할 수 없어요. 시크릿 창이 아닌 크롬이나 엣지에서 열어 주세요.'))});
   const err=h('p',{class:'err',role:'alert'}),pw=h('input',{type:'password',id:'tpw',autocomplete:'current-password',required:!PREVIEW}),b=h('button',{class:'main'},'들어가기');
   const enter=async(v,k,p)=>{if(!await hold()){err.textContent='다른 탭에 일기장이 열려 있어요. 그 탭을 닫고 다시 해 주세요.';return}V=v;K=k;pass=p;navigator.storage?.persist?.().catch(()=>{});T={...T0};
-    let box=null;try{box=await idb('readonly',s=>s.get('inbox'))}catch(x){}const n=box?mergePack(box):0;
+    let box=null;try{box=await idb('readonly',s=>s.get('inbox'))}catch(x){}const n=box?mergePack(box):0;for(const y of Object.values(V.years))for(const k in y.students)if(y.students[k].name===k)y.students[k].name=nameIn(y.notes[k]?.letter||'')||k;
     if(!kids(V.years).length){const d=new Date(),y=d.getFullYear()-(d.getMonth()<2);V.years['y'+y]=blank(y,'나의 일기')}
     try{await keep();if(box)await idb('readwrite',s=>s.delete('inbox'))}catch(x){fail(x)}shut();desk();if(n)toast(`편지 ${n}통을 넣었어요.`);finish()};
   // 이 기기에 일기장이 없으면 선생님 계정의 비밀번호가 맞는지 확인하고 바로 연다
