@@ -171,15 +171,20 @@ const $=s=>document.querySelector(s),app=$('#app');
 // 양식 제출이 막힌 창에서도 버튼과 Enter가 동작하도록 클릭에서 직접 처리한다
 const h=(t,p,...k)=>{const e=document.createElement(t);if(t==='form'&&p?.onsubmit){const f=p.onsubmit;p={...p,onsubmit:x=>x.preventDefault(),onclick:x=>{const b=x.target.closest('button');if(!b||b.type!=='submit'||b.disabled)return;x.preventDefault();if(e.reportValidity())f(x)}}}for(const[a,v]of Object.entries(p||{})){if(v==null||v===false)continue;if(a.startsWith('on'))e.addEventListener(a.slice(2),v);else if(a==='value')e.value=v;else if(a==='class')e.className=v;else e.setAttribute(a,v===true?'':v)}e.append(...k.flat().filter(x=>x!=null&&x!==false));if(p&&p.value!=null&&t==='select')e.value=p.value;return e};
 const art=s=>{const d=document.createElement('div');d.innerHTML=s;return d.firstElementChild}; // 고정 그림 전용
-const show=(...n)=>{app.replaceChildren(...n,h('p',{class:'credit'},'은하수 사진 Axel Mellinger'));document.body.classList.toggle('lit',!!$('.blog'));scrollTo(0,0)};
-// 배경음악: 들어가기를 누르면 서서히 시작하고, 단추로 끄고 켠다
-const bgm=(()=>{if(!MUSIC.length)return{first(){},play(){}};const a=new Audio();let n=0;a.preload='none';a.onended=()=>{n=(n+1)%MUSIC.length;a.src=MUSIC[n];if(on)a.play().catch(()=>{})};let on=false,used=false,tm;
-  const b=h('button',{id:'bgm',type:'button',onclick:()=>set(!on)},art('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>'));
+const show=(...n)=>{app.replaceChildren(...n,h('p',{class:'credit'},'은하수 사진 Axel Mellinger'));document.body.classList.toggle('lit',!!$('.blog'));bgm.scene($('.blog')?'in':'gate');scrollTo(0,0)};
+// 배경음악: 첫 화면은 3번 곡, 안으로 들어가면 1번 곡부터. 브라우저가 소리를 막으면 처음 누를 때 시작한다
+const bgm=(()=>{if(!MUSIC.length)return{scene(){},play(){}};const LIST={gate:[2],in:[0,1,2]},a=new Audio();a.preload='none';let name='',list=[],n=0,now=-1,on=false,used=false,tm;
+  const load=()=>{const k=list[n];if(now!==k){now=k;a.src=MUSIC[k]}};
+  const b=h('button',{id:'bgm',type:'button',onclick:()=>{used=true;on?off():start()}},art('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>'));
   const draw=()=>{b.classList.toggle('on',on);b.setAttribute('aria-label',on?'배경음악 끄기':'배경음악 켜기');b.title=on?'배경음악 끄기':'배경음악 켜기'};
   const fade=(to,ms,end)=>{clearInterval(tm);const v=a.volume,t=Date.now();tm=setInterval(()=>{const k=Math.min(1,(Date.now()-t)/ms);a.volume=v+(to-v)*k;if(k===1){clearInterval(tm);end?.()}},60)};
-  const set=v=>{used=true;on=v;draw();if(v){if(!a.src)a.src=MUSIC[n];if(a.paused)a.volume=0;a.play().then(()=>on&&fade(1,4000)).catch(()=>{on=false;draw()})}else fade(0,900,()=>a.pause())};
+  const start=()=>{load();if(a.paused)a.volume=0;on=true;draw();return a.play().then(()=>{used=true;if(on)fade(1,3000)}).catch(e=>{if(e.name==='AbortError')return;on=false;draw()})};
+  const off=()=>{on=false;draw();fade(0,900,()=>a.pause())};
+  const swap=()=>on&&fade(0,1200,()=>{if(on)start()});
+  a.onended=()=>{if(now===list[n])n=(n+1)%list.length;load();if(on)a.play().catch(()=>{})};
+  const wake=e=>{if(!used&&!on&&!b.contains(e.target))start()};addEventListener('click',wake,true);addEventListener('keydown',wake,true);
   document.addEventListener('visibilitychange',()=>{if(!on)return;if(document.hidden)a.pause();else a.play().catch(()=>{})});draw();document.body.append(b);
-  return{first(){if(!used)set(true)},play(i){n=i;a.src=MUSIC[i];set(true)}}})();
+  return{scene(s){if(s===name)return;const first=!name;name=s;list=LIST[s];n=0;first?start():swap()},play(i){used=true;list=[i];n=0;on?swap():start()}}})();
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4200)};
 const fail=e=>{console.warn(e&&e.code);toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')};
 const fmt=t=>new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'});
@@ -255,7 +260,7 @@ let door='',lastY='',entering=false;
 const peek=async()=>{if(!trial){trial=true;api=demoApi();V=sample;api.on('pub',v=>{pubs=v||{}});await api.init(route);demoBar()}V=sample;pass='demo';shut();T={...T0};desk()};
 const cover=(title,lead,...k)=>h('div',{class:'gate'},h('h1',{},title),lead&&h('p',{class:'lead'},lead),h('div',{class:'panel'},k));
 const shut=()=>{door='';const d=$('#dlg');if(d.open)d.close()};
-function gate(){clean();shut();show(cover('지난 날의 기억','',h('button',{class:'main enter',onclick:()=>{bgm.first();openDoor('pick')}},'들어가기')));$('.gate').append(h('p',{class:'verse',lang:'en'},'I have loved the stars too truly to be fearful of the night.',h('cite',{},'Sarah Williams, 1868')));if(held&&held.ask){held.ask=false;openDoor('class')}}
+function gate(){clean();shut();show(cover('지난 날의 기억','',h('button',{class:'main enter',onclick:()=>openDoor('pick')},'들어가기')));$('.gate').append(h('p',{class:'verse',lang:'en'},'I have loved the stars too truly to be fearful of the night.',h('cite',{},'Sarah Williams, 1868')));if(held&&held.ask){held.ask=false;openDoor('class')}}
 function openDoor(to){door=to;const d=$('#dlg');d.oncancel=()=>{door=''};const back=h('button',{type:'button',class:'text back',onclick:()=>to==='pick'?shut():openDoor('pick')},to==='pick'?'닫기':'뒤로');
   if(to==='pick')d.replaceChildren(h('h2',{id:'pick'},'누구인가요?'),h('div',{class:'who2'},h('button',{onclick:()=>held?endRehearse():openDoor('main')},'선생님'),h('button',{onclick:()=>openDoor('class')},'학생')),back);
   else d.replaceChildren(h('h2',{},to==='main'?'선생님':'학생'),h('div',{class:'panel'},to==='main'?mainForm():classForm()),back);
