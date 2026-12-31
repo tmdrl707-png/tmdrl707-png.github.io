@@ -517,11 +517,23 @@ function tOpen(box){
     y.up&&!on&&!bk&&h('div',{class:'sec'},h('h2',{},'온라인 자료 모두 지우기'),h('button',{class:'danger',onclick:async()=>{if(!await ask('학생 번호까지 모두 지울까요?','이 컴퓨터의 글과 번호는 그대로 있어요.','모두 지우기'))return;if(await clearY(c,true)){y.w={};await keep();toast('온라인 자료를 모두 지웠어요.');desk()}}},'학생 번호까지 지우기'))));
 }
 function down(name,text){const a=h('a',{href:URL.createObjectURL(new Blob([text],{type:'application/octet-stream'})),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+// 비밀번호 바꾸기: 온라인 선생님 계정과 이 일기장의 잠금을 함께 바꾸고, 한쪽이 실패하면 되돌린다
+async function changePw(old,nw){
+  if(old!==pass)return'지금 비밀번호가 맞지 않아요.';if(!await flush()||!V)return'';if(dir)await wakeDir();
+  if(!await connect())return'온라인에 연결해야 바꿀 수 있어요.';
+  const k0=K,k1=await vault.make(nw);
+  try{await api.setPw(nw)}catch(e){console.warn(e?.code);if(e?.code==='auth/requires-recent-login'){await api.logout();return'다시 한 번 눌러 주세요.'}return netErr(e)||(e?.code==='auth/weak-password'?'더 긴 비밀번호로 정해 주세요.':'바꾸지 못했어요. 비밀번호는 그대로예요.')}
+  try{K=k1;await keep();pass=nw;return null}catch(e){K=k0;try{await api.setPw(old);return'저장하지 못해서 원래 비밀번호로 되돌렸어요.'}catch(x){return'일기장은 원래 비밀번호 그대로이고, 온라인 비밀번호만 바뀌었어요.'}}}
+function pwBox(){const f=(id,l,a)=>[h('label',{},l,h('input',{id,type:'password',autocomplete:a,required:true}))],err=h('p',{class:'err',role:'alert'}),b=h('button',{class:'main'},'비밀번호 바꾸기'),v=i=>$('#'+i).value;
+  return h('form',{style:'display:grid;gap:14px;max-width:360px',onsubmit:async e=>{e.preventDefault();err.textContent='';if(trial)return toast('데모에서는 쓸 수 없어요.');
+    if(v('pw1').length<8)return err.textContent='새 비밀번호는 8자 이상으로 정해 주세요.';if(v('pw1')!==v('pw2'))return err.textContent='새 비밀번호 두 칸이 서로 달라요.';if(v('pw1')===v('pw0'))return err.textContent='지금과 다른 비밀번호로 정해 주세요.';
+    b.disabled=true;const t=b.textContent;b.textContent='바꾸는 중…';let r;try{r=await changePw(v('pw0'),v('pw1'))}catch(x){console.warn(x);r='바꾸지 못했어요. 비밀번호는 그대로예요.'}b.disabled=false;b.textContent=t;if(r===null){desk();toast(dirBad?'비밀번호를 바꿨어요. 폴더에는 저장하지 못했으니 폴더를 다시 골라 주세요.':'비밀번호를 바꿨어요. 다음부터 새 비밀번호로 들어오세요.')}else err.textContent=r}},f('pw0','지금 비밀번호','current-password'),f('pw1','새 비밀번호 (8자 이상)','new-password'),f('pw2','새 비밀번호 한 번 더','new-password'),b,err)}
 function tBox(box){
   const c=T.c,y=Y(),no=()=>toast('데모에서는 쓸 수 없어요.');
   put(box,h('section',{class:'pg'},h('h1',{},'보관'),
     canDir()||trial?h('div',{class:'sec'},h('h2',{},'일기장 폴더'),h('p',{class:'hint',style:'margin-bottom:12px'},dir&&!dirBad?`‘${dir.name}’ 폴더에 저장하고 있어요. PC를 바꿀 때는 이 폴더만 옮기면 돼요.`:dirBad?'폴더를 찾지 못했어요. 다시 골라 주세요.':'아직 고르지 않았어요.'),h('button',{class:dir&&!dirBad?'':'main',onclick:()=>trial?no():pickDir()},dir&&!dirBad?'다른 폴더 고르기':'폴더 고르기')):
       h('div',{class:'sec'},h('h2',{},'파일로 저장'),h('p',{class:'hint',style:'margin-bottom:12px'},V.filedAt?`마지막 저장 ${fmt(V.filedAt)}`:'아직 저장하지 않았어요.'),h('button',{class:'main',onclick:async()=>{V.filedAt=Date.now();try{const e=await vault.pack();down(`지난 날의 기억 ${today()}.diary`,JSON.stringify(e));await keep();desk()}catch(x){fail(x)}}},'파일로 저장')),
+    h('div',{class:'sec'},h('h2',{},'비밀번호 바꾸기'),pwBox()),
     h('div',{class:'sec'},h('h2',{},'파일 불러오기'),fileBtn('파일 고르기',async env=>{if(env?.app==='teacher-diary-pack'){const n=mergePack(env);await keep().catch(fail);desk();return toast(`새 글 ${n}개를 넣었어요.`)}const p=await askPw('일기장 비밀번호','이 파일을 저장할 때의 비밀번호예요.');if(!p)return;const o=await tryOpen(env,p);if(!o)return;if(!await ask('이 파일의 일기장으로 바꿀까요?',`${fmt(env.savedAt)}에 저장된 일기장으로 바뀌고, 지금 일기장은 사라져요.`,'파일로 바꾸기'))return;V=o.V;K=o.K;pass=p;T={...T0};await keep().catch(fail);toast('일기장을 불러왔어요.');desk()})),
     h('div',{class:'sec'},h('h2',{},`${y.year}년 글 내려받기`),h('button',{onclick:()=>trial?no():down(`${y.year}년 일기장.txt`,'\ufeff'+plain(y).replace(/\n/g,'\r\n'))},'메모장 파일로 저장')),
     h('div',{class:'sec'},h('h2',{},`${y.year}년 지우기`),h('button',{class:'danger',onclick:async()=>{if(y.up)return toast('‘게시’에서 온라인 자료를 먼저 지워 주세요.');if(!await ask(`${y.year}년 일기장을 지울까요?`,'이 해의 글과 편지, 답장이 모두 사라지고 되돌릴 수 없어요.','일기장 지우기'))return;delete V.years[c];T.c='';T.tab='home';await keep().catch(fail);desk()}},'지우기'))));
