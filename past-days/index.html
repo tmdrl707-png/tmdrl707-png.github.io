@@ -7,7 +7,7 @@
 <meta name="claude:search" content="교사가 해마다 이어 쓰는 개인 블로그 형식의 일기 ‘지난 날의 기억’. 어두운 바탕에 은하수 사진이 걸려 있고 1년 간의 기록, 기억, 추억 글이 목록으로 이어진다. 학생은 연도, 학번, 비밀번호로 들어와 자기에 관한 편지만 읽고 답장한다.">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<!--CSP--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src data:; connect-src https://*.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebasedatabase.app https://*.firebaseio.com; base-uri 'none'; form-action 'none'"><!--/CSP-->
+<!--CSP--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src data:; media-src 'self'; connect-src https://*.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebasedatabase.app https://*.firebaseio.com; base-uri 'none'; form-action 'none'"><!--/CSP-->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap">
 <style>
@@ -43,7 +43,7 @@ body.lit #sky{height:520px}
 .gate h1{font-size:clamp(42px,6vw,76px);line-height:1.25;font-weight:400;letter-spacing:.02em}
 .gate .lead{font:17px/1.8 var(--ui);color:#dcdee6;margin-bottom:44px;max-width:30em}
 .panel{max-width:360px}.panel label,.panel .hint{color:#d5d3dc}.panel form{display:grid;gap:16px}.panel .when{font:22px/1.5 var(--book)}.panel h2{font-size:22px;font-weight:400}
-.gate{position:relative}.verse{position:absolute;left:24px;right:24px;bottom:max(64px,9vh);font:italic 500 clamp(22px,2.1vw,28px)/1.35 "Cormorant Garamond","Nanum Myeongjo",serif;color:#e6e0d4;text-wrap:balance;margin:0}.verse cite{display:block;font-size:.72em;color:var(--soft);margin-top:8px}@media(max-height:620px){.verse{position:static;margin-top:44px}}.count{display:flex;gap:20px;margin-top:18px;font-family:var(--book)}.count b{display:block;font-size:34px;font-weight:400;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--glow)}.count span{font-size:14px;color:var(--soft)}
+.gate{position:relative}.verse{position:absolute;left:24px;right:24px;bottom:max(64px,9vh);font:italic 500 clamp(22px,2.1vw,28px)/1.35 "Cormorant Garamond","Nanum Myeongjo",serif;color:#e6e0d4;text-wrap:balance;margin:0}.verse cite{display:block;font-size:.72em;color:var(--soft);margin-top:8px}@media(max-height:620px){.verse{position:static;margin-top:44px}}#bgm{position:fixed;left:16px;bottom:14px;z-index:15;width:44px;padding:0;border-radius:22px;background:#0b0d14cc;border:1px solid #30333d;color:var(--soft);display:grid;place-items:center}#bgm.on{color:var(--lamp)}#bgm:not(.on) .w{display:none}#bgm.on .x{display:none}@media print{#bgm{display:none}}.count{display:flex;gap:20px;margin-top:18px;font-family:var(--book)}.count b{display:block;font-size:34px;font-weight:400;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--glow)}.count span{font-size:14px;color:var(--soft)}
 .gate h1+.panel{margin-top:36px}
 button.main.enter{min-width:168px;min-height:52px;border-radius:26px;border:1px solid var(--lamp);background:#04050999;color:var(--lamp);font:400 19px/1.3 var(--book)}button.main.enter:hover{background:var(--lamp);color:#2a1c0e;filter:none}
 dialog .panel{max-width:none}dialog .back{margin-top:10px;padding-left:0;color:var(--soft)}.who2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.who2 button{min-height:84px;border-radius:12px;border:1px solid #4d505c;background:none;font:400 21px/1.3 var(--book)}.who2 button:hover{border-color:var(--lamp);color:var(--lamp);filter:none}
@@ -159,6 +159,8 @@ const FIREBASE_CONFIG = {
 const TEACHER_ID = "teacher@letter.example.com";
 const PREVIEW = false;
 const PACK = null;
+/* 배경음악 파일 이름. 차례대로 이어서 되풀이합니다. 비워 두면 음악 단추가 나오지 않습니다. */
+const MUSIC = ["music1.mp3","music2.mp3","music3.mp3"];
 </script>
 <script>
 "use strict";
@@ -170,6 +172,14 @@ const $=s=>document.querySelector(s),app=$('#app');
 const h=(t,p,...k)=>{const e=document.createElement(t);if(t==='form'&&p?.onsubmit){const f=p.onsubmit;p={...p,onsubmit:x=>x.preventDefault(),onclick:x=>{const b=x.target.closest('button');if(!b||b.type!=='submit'||b.disabled)return;x.preventDefault();if(e.reportValidity())f(x)}}}for(const[a,v]of Object.entries(p||{})){if(v==null||v===false)continue;if(a.startsWith('on'))e.addEventListener(a.slice(2),v);else if(a==='value')e.value=v;else if(a==='class')e.className=v;else e.setAttribute(a,v===true?'':v)}e.append(...k.flat().filter(x=>x!=null&&x!==false));if(p&&p.value!=null&&t==='select')e.value=p.value;return e};
 const art=s=>{const d=document.createElement('div');d.innerHTML=s;return d.firstElementChild}; // 고정 그림 전용
 const show=(...n)=>{app.replaceChildren(...n,h('p',{class:'credit'},'은하수 사진 Axel Mellinger'));document.body.classList.toggle('lit',!!$('.blog'));scrollTo(0,0)};
+// 배경음악: 들어가기를 누르면 서서히 시작하고, 단추로 끄고 켠다
+const bgm=(()=>{if(!MUSIC.length)return{first(){},play(){}};const a=new Audio();let n=0;a.preload='none';a.onended=()=>{n=(n+1)%MUSIC.length;a.src=MUSIC[n];if(on)a.play().catch(()=>{})};let on=false,used=false,tm;
+  const b=h('button',{id:'bgm',type:'button',onclick:()=>set(!on)},art('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>'));
+  const draw=()=>{b.classList.toggle('on',on);b.setAttribute('aria-label',on?'배경음악 끄기':'배경음악 켜기');b.title=on?'배경음악 끄기':'배경음악 켜기'};
+  const fade=(to,ms,end)=>{clearInterval(tm);const v=a.volume,t=Date.now();tm=setInterval(()=>{const k=Math.min(1,(Date.now()-t)/ms);a.volume=v+(to-v)*k;if(k===1){clearInterval(tm);end?.()}},60)};
+  const set=v=>{used=true;on=v;draw();if(v){if(!a.src)a.src=MUSIC[n];if(a.paused)a.volume=0;a.play().then(()=>on&&fade(1,4000)).catch(()=>{on=false;draw()})}else fade(0,900,()=>a.pause())};
+  document.addEventListener('visibilitychange',()=>{if(!on)return;if(document.hidden)a.pause();else a.play().catch(()=>{})});draw();document.body.append(b);
+  return{first(){if(!used)set(true)},play(i){n=i;a.src=MUSIC[i];set(true)}}})();
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4200)};
 const fail=e=>{console.warn(e&&e.code);toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')};
 const fmt=t=>new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'});
@@ -245,7 +255,7 @@ let door='',lastY='',entering=false;
 const peek=async()=>{if(!trial){trial=true;api=demoApi();V=sample;api.on('pub',v=>{pubs=v||{}});await api.init(route);demoBar()}V=sample;pass='demo';shut();T={...T0};desk()};
 const cover=(title,lead,...k)=>h('div',{class:'gate'},h('h1',{},title),lead&&h('p',{class:'lead'},lead),h('div',{class:'panel'},k));
 const shut=()=>{door='';const d=$('#dlg');if(d.open)d.close()};
-function gate(){clean();shut();show(cover('지난 날의 기억','',h('button',{class:'main enter',onclick:()=>openDoor('pick')},'들어가기')));$('.gate').append(h('p',{class:'verse',lang:'en'},'I have loved the stars too truly to be fearful of the night.',h('cite',{},'Sarah Williams, 1868')));if(held&&held.ask){held.ask=false;openDoor('class')}}
+function gate(){clean();shut();show(cover('지난 날의 기억','',h('button',{class:'main enter',onclick:()=>{bgm.first();openDoor('pick')}},'들어가기')));$('.gate').append(h('p',{class:'verse',lang:'en'},'I have loved the stars too truly to be fearful of the night.',h('cite',{},'Sarah Williams, 1868')));if(held&&held.ask){held.ask=false;openDoor('class')}}
 function openDoor(to){door=to;const d=$('#dlg');d.oncancel=()=>{door=''};const back=h('button',{type:'button',class:'text back',onclick:()=>to==='pick'?shut():openDoor('pick')},to==='pick'?'닫기':'뒤로');
   if(to==='pick')d.replaceChildren(h('h2',{id:'pick'},'누구인가요?'),h('div',{class:'who2'},h('button',{onclick:()=>held?endRehearse():openDoor('main')},'선생님'),h('button',{onclick:()=>openDoor('class')},'학생')),back);
   else d.replaceChildren(h('h2',{},to==='main'?'선생님':'학생'),h('div',{class:'panel'},to==='main'?mainForm():classForm()),back);
@@ -554,7 +564,7 @@ function demoApi(){
 function demoBar(){const d=$('#demo');d.hidden=false;const g=(t,f,k)=>h('button',{class:k||'',onclick:async()=>{await flush();dirty=()=>false;V=null;unlock?.();unlock=null;await api.logout();const now=Date.now();for(const p of Object.values(api.raw.pub))p.w[0]={label:'',open:now-36e5,close:now+3*36e5};pubs=structuredClone(api.raw.pub);await f()}},t);
   const c='y2026',num='20501',pw=PACK?pad('2026'):'240815';
   d.append(h('span',{},PACK?'데모 비밀번호는 연도 4자리예요.':'데모: 쓴 글은 저장되지 않아요.'),
-    g('학생 로그인 화면',()=>{gate();openDoor('class')},'main'),g(`${num} 학생으로 보기`,()=>api.login(mail(c,num,1),pw).catch(()=>gate())),g('선생님 화면',peek),g('첫 화면',gate));const fit=()=>{$('#sky').style.top=d.offsetHeight+'px'};fit();addEventListener('resize',fit)}
+    g('학생 로그인 화면',()=>{gate();openDoor('class')},'main'),g(`${num} 학생으로 보기`,()=>api.login(mail(c,num,1),pw).catch(()=>gate())),g('선생님 화면',peek),g('첫 화면',gate),...MUSIC.map((_,i)=>h('button',{onclick:()=>bgm.play(i)},`음악 ${i+1}`)));const fit=()=>{$('#sky').style.top=d.offsetHeight+'px'};fit();addEventListener('resize',fit)}
 
 start().catch(e=>{console.warn(e);broken=true});
 }
