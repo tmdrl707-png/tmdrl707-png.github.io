@@ -112,6 +112,7 @@ button.cell:hover{filter:none;background:#ffffff0d}.cell.off{background:#ffffff0
 .ed .save{position:sticky;bottom:0;background:var(--night);padding:14px 0;border-top:1px solid var(--line);margin-top:30px}
 /* 관리 */
 .pg h1{font-size:32px;margin-bottom:14px}.pg h2{font-size:21px;margin-bottom:8px}
+.note.off{opacity:.5}.note.off:hover{border-color:#30333d;color:#dcd6ca}.times{display:grid;gap:12px;margin-bottom:18px}.times .row>span{width:70px}.times input{width:236px;max-width:100%}.chip{min-height:38px;padding:4px 14px;font-size:15px}.times .hint{margin:0;min-height:1.6em}.times .hint.err{color:#ffb3a1}
 .sec{border-top:1px solid var(--line);padding:26px 0}
 .alert{background:var(--lamp);color:#2a1c0e;padding:12px 16px;border-radius:4px;margin-bottom:22px}
 ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}ol.steps>li{counter-increment:s;padding:24px 0 26px 48px;border-top:1px solid var(--line);position:relative}ol.steps>li:first-child{border-top:0}
@@ -239,7 +240,7 @@ async function pickDir(){let d;try{d=await showDirectoryPicker({id:'diary',mode:
   let e;try{e=await readDir(d)}catch(x){return toast('폴더의 일기장 파일이 손상되어 읽지 못했어요.')}
   if(e){let q=pass,o=null;try{o=await vault.open(e,q)}catch(x){q=await askPw('일기장 비밀번호','이 폴더의 일기장을 열어요.');if(!q)return;o=await tryOpen(e,q);if(!o)return}
     const has=Object.values(V.years).some(y=>kids(y.log).length+kids(y.memo).length+kids(y.notes).length);if(has){if(!await ask('폴더의 일기장을 열까요?',`${fmt(e.savedAt)}에 저장된 일기장으로 바뀌어요. 지금 일기장은 폴더의 ‘백업’에 남겨 둘게요.`,'폴더의 일기장 열기'))return;await backup(d,JSON.stringify(await vault.pack()),`바꾸기 전 ${Date.now()}.diary`)}
-    V=o.V;K=o.K;pass=q;T={...T0}}
+    V=o.V;K=o.K;pass=q;T={...T0};toAll()}
   dir=d;dirBad=false;await idb('readwrite',s=>s.put(d,'dir'));await keep().catch(fail);if(!dirBad)toast(e?'폴더의 일기장을 열었어요.':'이 폴더에 저장하기 시작했어요.');desk()}
 let unlock=null; // 두 탭에서 동시에 고치지 못하게 잠금
 const hold=()=>new Promise(r=>{try{navigator.locks.request('teacher-diary',{ifAvailable:true},l=>{if(!l)return r(false);r(true);return new Promise(x=>unlock=x)}).catch(()=>r(true))}catch(e){r(true)}});
@@ -265,10 +266,10 @@ const shut=()=>{door='';const d=$('#dlg');if(d.open)d.close()};
 // 첫 화면의 시
 const POEM=[['칠흑 같은 밤하늘은','누구에게나 두려움으로 먼저 다가옵니다.'],['그러나 그 어둠 속에서도','빛나고 있는 별을 발견하는 순간,','밤은 비로소 낭만이 됩니다.'],['두려워만 하기에는','너무도 많은 별이 곁을 지키고 있었습니다.'],['그리고 어느덧,','나 역시 누군가의 별이었음을 깨닫습니다.'],['작은 별들이 스스로 빛날 때까지','그들의 별이 되어 주는 것,','그것이 나의 역할입니다.']];
 const verse=()=>h('div',{class:'verse'},POEM.map(L=>h('p',{},L.map(x=>h('span',{},x)))));
-const noteBtn=()=>h('button',{type:'button',class:'note',onclick:()=>{shut();const d=$('#dlg');d.replaceChildren(h('h2',{},'나에게 보내는 메시지'),verse(),h('button',{type:'button',class:'text',onclick:shut},'닫기'));d.showModal();d.scrollTop=0}},art('<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.9 6 3.6 9 10 10-6.400 1-9.100 4-10 10-.9-6-3.600-9-10-10 6.400-1 9.100-4 10-10z"/></svg>'),'나에게 보내는 메시지');
+const noteBtn=()=>h('button',{type:'button',class:'note off',onclick:()=>{if(!opened().length)return toast(ready||broken?'지금은 닫혀 있어요. 편지가 열리면 볼 수 있어요.':'여는 시간을 확인하고 있어요.');shut();const d=$('#dlg');d.replaceChildren(h('h2',{},'나에게 보내는 메시지'),verse(),h('button',{type:'button',class:'text',onclick:shut},'닫기'));d.showModal();d.scrollTop=0}},art('<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.9 6 3.6 9 10 10-6.400 1-9.100 4-10 10-.9-6-3.600-9-10-10 6.400-1 9.100-4 10-10z"/></svg>'),'나에게 보내는 메시지');
 // 첫 화면: 얼마 뒤에 열리고 닫히는지
 const span=t=>{const s=Math.max(1,Math.ceil((t-api.now())/1e3)),d=s/86400|0,H=(s/3600|0)%24,m=(s/60|0)%60;return d?`${d}일${H?` ${H}시간`:''}`:H?`${H}시간${m?` ${m}분`:''}`:m?`${m}분`:`${s}초`};
-function hours(){const p=$('.hours');if(!p)return;const o=opened().map(c=>openWin(c).close).sort((a,b)=>b-a)[0],n=nextWin(),t=o?`지금 열려 있어요. ${span(o)} 뒤에 닫혀요.`:n?`${span(n.open)} 뒤에 열리고, ${span(n.close)} 뒤에 닫혀요.`:ready?'지금은 닫혀 있어요.':'';if(p.textContent!==t)p.textContent=t}
+function hours(){const p=$('.hours');if(!p)return;const o=opened().map(c=>openWin(c).close).sort((a,b)=>b-a)[0],n=nextWin(),t=o?`지금 열려 있어요. ${span(o)} 뒤에 닫혀요.`:n?`${span(n.open)} 뒤에 열리고, ${span(n.close)} 뒤에 닫혀요.`:ready?'지금은 닫혀 있어요.':'';if(p.textContent!==t)p.textContent=t;const b=$('.note');b?.classList.toggle('off',!o);b?.setAttribute('aria-disabled',String(!o));if(!o&&$('#dlg .verse'))shut()}
 function gate(){clean();shut();show(cover('지난 날의 기억','',h('button',{class:'main enter',onclick:()=>openDoor(held?'class':'main')},'들어가기')));$('.gate').append(h('p',{class:'hours'}),noteBtn());hours();if(held&&held.ask){held.ask=false;openDoor('class')}}
 // 기본은 나(선생님)의 일기장. 학생은 아래 작은 글씨로 들어간다
 function openDoor(to){if(to==='main'&&held)return endRehearse();door=to;const d=$('#dlg'),my=to==='main';d.oncancel=()=>{door=''};
@@ -295,7 +296,7 @@ function mainForm(){
   let e=null;const got=vault.read().then(x=>{e=x},()=>{f.replaceChildren(h('p',{},'이 브라우저에는 일기장을 저장할 수 없어요. 시크릿 창이 아닌 크롬이나 엣지에서 열어 주세요.'))});
   const err=h('p',{class:'err',role:'alert'}),pw=h('input',{type:'password',id:'tpw',autocomplete:'current-password',required:!PREVIEW}),b=h('button',{class:'main'},'들어가기');
   const enter=async(v,k,p)=>{if(!await hold()){err.textContent='다른 탭에 일기장이 열려 있어요. 그 탭을 닫고 다시 해 주세요.';return}V=v;K=k;pass=p;navigator.storage?.persist?.().catch(()=>{});T={...T0};
-    let box=null;try{box=await idb('readonly',s=>s.get('inbox'))}catch(x){}const n=box?mergePack(box):0;for(const y of Object.values(V.years))for(const k in y.students)if(y.students[k].name===k)y.students[k].name=nameIn(y.notes[k]?.letter||'')||k;
+    let box=null;try{box=await idb('readonly',s=>s.get('inbox'))}catch(x){}const n=box?mergePack(box):0;toAll();for(const y of Object.values(V.years))for(const k in y.students)if(y.students[k].name===k)y.students[k].name=nameIn(y.notes[k]?.letter||'')||k;
     if(!kids(V.years).length){const d=new Date(),y=d.getFullYear()-(d.getMonth()<2);V.years['y'+y]=blank(y,'나의 일기')}
     try{await keep();if(box)await idb('readwrite',s=>s.delete('inbox'))}catch(x){fail(x)}shut();desk();if(n)toast(`새 글 ${n}개를 넣었어요.`);finish()};
   // 이 기기에 일기장이 없으면 선생님 계정의 비밀번호가 맞는지 확인하고 바로 연다
@@ -306,6 +307,8 @@ function mainForm(){
 }
 const blank=(year,title)=>{const z={label:'',open:0,close:0};return{year,title,sign:'선생님이',w:{0:{...z,label:'연말'},1:{...z,label:'졸업식 날'},2:z},log:{},memo:{},students:{},notes:{},replies:{},wall:{},state:{}}};
 const nameIn=t=>{let s=(String(t).split('\n')[0].match(/^우리 반 ([가-힣]{2,5})에게$/)||[])[1]||'';if(s.length>1&&s.endsWith('이')&&(s.charCodeAt(s.length-2)-44032)%28)s=s.slice(0,-1);return s};
+// 예전에는 '1년 간의 기억'에 넣어 두던 학급 전체 편지를 '모두에게 전하는 편지' 자리로 옮긴다
+const toAll=()=>{for(const[c,y]of Object.entries(V.years)){const k='all'+c.slice(1),m=y.memo?.[k];if(m?.text&&(!y.all?.text||y.all.text===m.text)){if(!y.all?.text)y.all={text:m.text,at:m.at||Date.now()};delete y.memo[k]}}};
 // 편지 묶음 합치기: 이미 쓴 편지는 건드리지 않고 빈 곳만 채운다
 function mergePack(p){let n=0;if(p?.app!=='teacher-diary-pack')return 0;for(const[c,q]of Object.entries(p.years||{})){if(!/^y\d{4}$/.test(c))continue;const y=V.years[c]??=blank(+c.slice(1),String(q.title||'나의 일기'));
   for(const[k,t]of Object.entries(q.letters||{})){if(!/^\d{1,8}$/.test(k))continue;y.students[k]??={name:k};if(y.students[k].name===k)y.students[k].name=nameIn(t)||k;if(!y.notes[k]?.letter||p.force&&y.notes[k].letter!==String(t)){y.notes[k]={...y.notes[k],letter:String(t),sealed:true,at:Date.now()};n++}}
@@ -313,7 +316,7 @@ function mergePack(p){let n=0;if(p?.app!=='teacher-diary-pack')return 0;for(cons
   if(q.all&&(!y.all?.text||p.force&&y.all.text!==String(q.all))){y.all={text:String(q.all),at:Date.now()};n++}
   if(q.cal){const L=q.cal;for(const[id,e]of Object.entries(y.log))if(e.cal&&!L[e.date]){if(e.text||e.title)delete e.cal;else delete y.log[id]}
     for(const[d,v]of Object.entries(L)){if(!/^\d{4}-\d\d-\d\d$/.test(d)||!Array.isArray(v))continue;const id='cal'+d.replace(/-/g,''),e=y.log[id]??={date:d,title:'',text:'',at:+new Date(d)};e.cal=v.map(x=>String(Array.isArray(x)?x[0]:x));e.hue=Object.fromEntries(v.filter(x=>Array.isArray(x)&&/^[a-z]$/.test(x[1])).map(x=>[String(x[0]),x[1]]));n++}}
-  for(const m of q.memo||[]){const id=String(m.id).replace(/\W/g,'');if(id&&!y.memo[id])y.memo[id]={date:String(m.date),title:String(m.title),text:String(m.text),at:Date.now()}}}return n}
+  for(const m of q.memo||[]){const id=String(m.id).replace(/\W/g,'');if(id&&!y.memo[id])y.memo[id]={date:String(m.date),title:String(m.title),text:String(m.text),at:Date.now()}}}toAll();return n}
 $('#inbox').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let p;try{p=JSON.parse(await f.text())}catch(x){}if(p?.app!=='teacher-diary-pack')return toast('편지 묶음 파일이 아니에요.');if(V&&!trial){if(!await flush())return;const n=mergePack(p);await keep().catch(fail);desk();return toast(`새 글 ${n}개를 넣었어요.`)}await idb('readwrite',s=>s.put(p,'inbox'));toast('편지를 받아 두었어요. 비밀번호를 넣고 펼치면 들어가 있어요.')};
 const askPw=(title,text)=>new Promise(r=>{const d=$('#dlg'),i=h('input',{type:'password',id:'dpw','aria-label':title,required:true});d.oncancel=()=>r(null);d.replaceChildren(h('h2',{},title),h('form',{onsubmit:e=>{e.preventDefault();d.close();r(i.value)}},h('p',{class:'hint'},text),i,h('div',{class:'row'},h('button',{class:'main'},'확인'),h('button',{type:'button',onclick:()=>{d.close();r(null)}},'그만두기'))));d.showModal()});
 const tryOpen=async(env,p)=>{try{const o=await vault.open(env,p);if(!o.V?.years)throw{code:'file'};return o}catch(e){toast(e?.code==='pw'?'비밀번호가 맞지 않거나 파일이 손상되었어요.':'일기장 파일이 아니에요.');return null}};
@@ -502,27 +505,42 @@ async function clearY(c,all){ // 반드시 가져와서 저장한 뒤에만 지�
   const y=V.years[c],u={};for(const k of['notes','replies','wall'])u[`${k}/${c}`]=null;
   try{if(all){const on=await api.get(`students/${c}`)||{};for(const n in on)u[`members/${on[n].uid}`]=null;for(const k of['students','state','pub'])u[`${k}/${c}`]=null}
     await api.update(u);y.cleared=Date.now();if(all){y.up=0;y.cleared=0;for(const s of Object.values(y.students)){delete s.uid;delete s.set}y.state={}}await keep();return true}catch(e){toast('비우지 못했어요. 다시 눌러 주세요.');return false}}
+// 온라인에 정해진 시각이 일기장과 다르면(다른 컴퓨터에서 바꾼 때) 온라인을 따른다
+let sending=false;const sig=w=>JSON.stringify(winOf({w}).map(x=>[x.open,x.close]));
+function follow(){if(!V||held||trial||sending)return;let k=0;for(const[c,y]of Object.entries(V.years)){const p=pubs[c];if(p?.w&&y.up&&!y.cleared&&sig(p.w)!==sig(y.w)){y.w={...p.w};k++}}if(k){keep().catch(fail);if(T.tab==='open')desk()}}
 function tOpen(box){
   const c=T.c,y=Y(),ids=kids(y.students),on=live(y),bk=booked(y),nl=ids.filter(n=>y.notes[n]?.sealed).length,nw=ids.filter(n=>!y.notes[n]?.letter).length;
-  const busy=async(b,f)=>{const t=b.textContent;b.disabled=true;try{await f(x=>{b.textContent=x})}finally{b.disabled=false;b.textContent=t}};
+  const busy=async(b,f)=>{const t=b.textContent;b.disabled=sending=true;try{await f(x=>{b.textContent=x})}finally{b.disabled=sending=false;b.textContent=t}};
   const bulk=h('textarea',{id:'bulk',rows:3,placeholder:'20501-20530\n20501, 이름, 기억에 남고 싶은 모습, 4자리 번호'}),nop=ids.filter(n=>!y.students[n].pin),close=winOf(y)[0]?.close;
   const add=async()=>{let k=0;for(const x0 of bulk.value.split('\n').map(x=>x.trim()).filter(Boolean)){const pin=(x0.match(/[,\t]\s*(\d{4})$/)||[])[1]||'',x=pin?x0.replace(/\s*[,\t]\s*\d{4}$/,''):x0,g=x.match(/^(\d{1,8})\s*[-~]\s*(\d{1,8})$/),m=x.match(/^(\d{1,8})(?:\s*[\t,\s]\s*([^\t,]{1,20})(?:\s*[\t,]\s*(.{1,80}))?)?$/);let l;if(g){const a=+g[1],b=+g[2];if(b<a||b-a>59)return toast(`범위를 확인해 주세요: ${x}`);l=Array.from({length:b-a+1},(_,i)=>[String(a+i)])}else if(m)l=[[m[1],m[2],m[3]]];else return toast(`이 줄을 읽지 못했어요: ${x}`);for(const[n,name,mo]of l){if(y.students[n]&&!name&&!pin)continue;y.students[n]??={name:n};if(name)y.students[n].name=name.trim();if(pin)y.students[n].pin=pin;if(mo)y.wall[n]={name:n,text:mo.trim(),color:0,at:Date.now()};k++}}if(!k)return toast('새로 넣을 학번이 없어요.');await keep().catch(fail);toast(`${k}명을 넣었어요.`);desk()};
   const loc=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
-  const w0=winOf(y)[0],oat=h('input',{id:'oat',type:'datetime-local',hidden:!bk,'aria-label':'여는 시각',value:bk?loc(w0.open):''}),opn=h('select',{id:'opn','aria-label':'언제 열까요',onchange:()=>{oat.hidden=opn.value!=='at';pb.textContent=opn.value==='at'?(bk?'고친 내용으로 다시 예약':'예약하기'):'지금 게시하기'}},[['now','지금 바로'],['at','시각 정하기']].map(([v,l])=>h('option',{value:v},l)));if(bk)opn.value='at';
-  const from=()=>opn.value==='at'?+new Date(oat.value||0):Date.now(),pb=h('button',{class:'main',disabled:!ids.length,onclick:e=>publish(e.currentTarget)},on?'고친 내용으로 다시 게시':bk?'고친 내용으로 다시 예약':'지금 게시하기');
-  const mid=()=>{const d=new Date(from());d.setHours(24,0,0,0);return+d},dur=h('select',{id:'dur','aria-label':'언제 닫을까요',onchange:()=>{at.hidden=dur.value!=='at'}},[['3','3시간 뒤'],['6','6시간 뒤'],['12','12시간 뒤'],['mid','그날 자정'],['24','24시간 뒤'],['at','직접 정하기']].map(([v,l])=>h('option',{value:v},l))),at=h('input',{id:'at',type:'datetime-local',hidden:true,'aria-label':'닫는 시각'});dur.value='6';if(bk){dur.value='at';at.hidden=false;at.value=loc(w0.close)}
-  const until=()=>dur.value==='at'?+new Date(at.value||0):dur.value==='mid'?mid():(on?Date.now():from())+dur.value*36e5;
-  const publish=async b=>{const later=!on&&opn.value==='at',o=from(),e=until();if(later&&!(o>Date.now()+6e4))return toast('여는 시각을 지금보다 뒤로 정해 주세요.');if(!(e>(later?o:Date.now())+6e4))return toast(`닫는 시각을 ${later?'여는 시각':'지금'}보다 뒤로 정해 주세요.`);if(!nl)return toast('완성한 편지가 없어요. ‘1년 간의 추억’에서 편지를 완성해 주세요.');if(nop.length)return toast(`${nop.map(n=>nm(y,n)).slice(0,3).join(', ')}${nop.length>3?` 외 ${nop.length-3}명`:''}의 4자리 번호를 정해 주세요.`);if(!on&&!await ask(later?'이 시각으로 예약할까요?':'지금 게시할까요?',`${nw?`편지를 아직 쓰지 않은 학생이 ${nw}명 있어요. `:''}${nl}명의 글이 ${later?`${fmt(o)}에`:'학생들에게 바로'} 열리고, ${fmt(e)}에 저절로 닫혀요.`,later?'예약하기':'지금 게시하기'))return;
-    let ok;await busy(b,async say=>{if(!await connect())return;const old=y.w,z={label:'',open:0,close:0};y.w={0:{label:'',open:on?old[0].open:later?o:Math.floor(api.now())-1000,close:e},1:z,2:z};ok=await upload(c,say);if(!ok)y.w=old});if(ok){toast(later?`${fmt(o)}에 열려요.`:`${fmt(e)}까지 열려 있어요.`);desk()}};
+  // 여는 시각과 닫는 시각은 언제든, 지난 시각으로도 정할 수 있다. 이미 올린 뒤에는 글을 다시 올리지 않고 시각만 바꾼다
+  const w0=winOf(y)[0],posted=!!y.up&&!y.cleared&&!!w0,HR=36e5,z={label:'',open:0,close:0},now=()=>Date.now();
+  const inp=(id,l,t)=>h('input',{id,type:'datetime-local','aria-label':l,value:loc(t),oninput:()=>upd()}),oi=inp('oat','여는 시각',posted?w0.open:now()),ci=inp('at','닫는 시각',posted?w0.close:now()+HR);
+  const o0=oi.value,c0=ci.value,moved=()=>oi.value!==o0||ci.value!==c0,win=()=>({o:posted&&oi.value===o0?w0.open:+new Date(oi.value||NaN),e:posted&&ci.value===c0?w0.close:+new Date(ci.value||NaN)});
+  const bad=w=>!w.o||!w.e?'여는 시각과 닫는 시각을 모두 정해 주세요.':w.e<=w.o?'닫는 시각을 여는 시각보다 뒤로 정해 주세요.':w.e<=now()?'닫는 시각이 이미 지났어요. 지금보다 뒤로 정해 주세요.':'';
+  const len=m=>{const d=m/1440|0,H=(m/60|0)%24,M=m%60;return[d&&`${d}일`,H&&`${H}시간`,M&&`${M}분`].filter(Boolean).join(' ')};
+  const info=h('p',{class:'hint',role:'status'}),chip=(t,f)=>h('button',{type:'button',class:'chip',onclick:()=>{f();upd()}},t),after=f=>()=>{const d=new Date(Math.max(win().o||0,now()));d.setSeconds(0,0);f(d);ci.value=loc(+d)};
+  const pb=h('button',{class:'main',disabled:!ids.length,onclick:e=>publish(e.currentTarget)}),tb=h('button',{class:'main',onclick:e=>retime(e.currentTarget)},'시각 바꾸기');
+  const upd=()=>{const w=win(),x=bad(w);tb.disabled=!moved();if(!posted)pb.textContent=w.o>now()?'예약하기':'지금 게시하기';else pb.textContent='고친 글 올리기';pb.className=posted?'':'main';
+    info.classList.toggle('err',!!x&&(!posted||moved()));info.textContent=x?(posted&&!moved()?'':x):!posted&&w.o<=now()?`누르면 바로 열리고, ${fmt(w.e)}에 닫혀요.`:`${fmt(w.o)}부터 ${len(Math.round((w.e-w.o)/6e4))} 동안 열려요.${moved()&&posted?' 아직 바꾸지 않았어요.':''}`};
+  const setW=w=>({0:{label:'',open:w.o<=now()?Math.min(w.o,Math.floor(api.now())-1000):w.o,close:w.e},1:z,2:z});
+  const leave=w=>!on||w.o<=now()||ask('지금은 닫고 나중에 다시 열까요?',`보고 있는 학생은 나가게 되고, ${fmt(w.o)}에 다시 열려요. 올린 글과 답장은 그대로 있어요.`,'시각 바꾸기');
+  const said=w=>w.o>now()?`${fmt(w.o)}에 열려요.`:`${fmt(w.e)}까지 열려 있어요.`;
+  const retime=async b=>{const w=win(),x=bad(w);if(x)return toast(x);if(!await leave(w))return;let ok=false;await busy(b,async()=>{if(!await connect())return;const old=y.w;y.w=setW(w);try{await api.set(`pub/${c}/w`,y.w);ok=true}catch(e){y.w=old;fail(e)}if(ok)await keep().catch(fail)});if(ok){toast(`시각을 바꿨어요. ${said(w)}`);desk()}};
+  const publish=async b=>{const w=win(),x=bad(w),later=w.o>now();if(x)return toast(x);if(!nl)return toast('완성한 편지가 없어요. ‘1년 간의 추억’에서 편지를 완성해 주세요.');if(nop.length)return toast(`${nop.map(n=>nm(y,n)).slice(0,3).join(', ')}${nop.length>3?` 외 ${nop.length-3}명`:''}의 4자리 번호를 정해 주세요.`);
+    if(posted?!await leave(w):!await ask(later?'이 시각으로 예약할까요?':'지금 게시할까요?',`${nw?`편지를 아직 쓰지 않은 학생이 ${nw}명 있어요. `:''}${nl}명의 글이 ${later?`${fmt(w.o)}에`:'학생들에게 바로'} 열리고, ${fmt(w.e)}에 저절로 닫혀요. 시각은 나중에 언제든 바꿀 수 있어요.`,later?'예약하기':'지금 게시하기'))return;
+    let ok;await busy(b,async say=>{if(!await connect())return;const old=y.w;y.w=setW(w);ok=await upload(c,say);if(!ok)y.w=old});if(ok){toast(`${posted?'고친 글을 올렸어요. ':''}${said(w)}`);desk()}};
+  const st0=on+'|'+bk;ticker=()=>{if(live(y)+'|'+booked(y)!==st0&&!sending&&!moved()&&!bulk.value&&!$('dialog[open]'))desk()};
   const cancel=async()=>{if(!await ask('예약을 취소할까요?','온라인에 올려 둔 글도 함께 지워요.','예약 취소'))return;if(!await connect())return;const z={label:'',open:0,close:0},old=y.w;try{y.w={0:z,1:z,2:z};await api.set(`pub/${c}/w`,y.w);await keep();if(await clearY(c))toast('예약을 취소했어요.');desk()}catch(e){y.w=old;fail(e)}};
   const stop=async()=>{if(!await ask('지금 닫을까요?','학생들은 바로 나가게 되고, 답장은 가져온 뒤 온라인 자료를 지워요.','지금 닫기'))return;if(!await connect())return;y.w[0].close=Math.max(y.w[0].open+1,Math.floor(api.now()));try{await api.set(`pub/${c}/w`,y.w);await keep();await new Promise(r=>setTimeout(r,1200));if(await clearY(c))toast(`닫았어요. 학생 ${kids(y.replies).length}명의 글을 가져왔어요.`);desk()}catch(e){fail(e)}};
-  put(box,h('section',{class:'pg'},h('h1',{},'게시'),
+  upd();put(box,h('section',{class:'pg'},h('h1',{},'게시'),
     due(y)&&h('div',{class:'alert',style:'margin-top:20px'},'게시가 끝났어요. ',h('button',{class:'text',style:'color:inherit',onclick:async()=>{if(await clearY(c)){toast(`학생 ${kids(y.replies).length}명의 글을 가져왔어요.`);desk()}}},'답장을 가져오고 온라인 자료 지우기')),
     h('div',{class:'sec',style:'margin-top:22px'},h('h2',{},on?`${fmt(close)}까지 열려 있어요`:bk?`${fmt(w0.open)}에 열려요`:'지금은 닫혀 있어요'),h('p',{class:'hint',style:'margin-bottom:14px'},`완성 ${nl}명 / 학생 ${ids.length}명${nw?`, 편지를 아직 쓰지 않은 학생 ${nw}명`:''}`),
-      !on&&h('div',{class:'row',style:'margin-bottom:12px'},h('span',{},'언제 열까요?'),h('span',{style:'width:150px'},opn),h('span',{},oat)),
-      h('div',{class:'row'},h('span',{},on?'닫는 시각 바꾸기':'언제 닫을까요?'),h('span',{style:'width:150px'},dur),h('span',{},at),pb,bk&&h('button',{class:'danger',onclick:cancel},'예약 취소'),on&&h('button',{class:'danger',onclick:stop},'지금 닫기')),
+      h('div',{class:'times'},h('div',{class:'row'},h('span',{},'여는 시각'),oi,chip('지금',()=>{oi.value=loc(now())})),h('div',{class:'row'},h('span',{},'닫는 시각'),ci,...[['1시간 뒤',1],['3시간 뒤',3],['하루 뒤',24]].map(([t,k])=>chip(t,after(d=>d.setTime(+d+k*HR)))),chip('자정',after(d=>d.setHours(24,0,0,0)))),info),
+      h('div',{class:'row'},posted&&tb,pb,bk&&h('button',{class:'danger',onclick:cancel},'예약 취소'),on&&h('button',{class:'danger',onclick:stop},'지금 닫기')),
       h('div',{class:'row',style:'margin-top:14px'},ids.length>0&&h('button',{onclick:()=>rehearse()},'학생 화면 미리 보기'),nop.length>0?h('button',{onclick:async()=>{for(const n of nop)y.students[n].pin=newPin();await keep().catch(fail);toast(`${nop.length}명의 번호를 만들었어요.`);desk()}},`번호 없는 ${nop.length}명 번호 만들기`):ids.length>0&&h('button',{onclick:()=>printCards(c,ids)},`번호 카드 ${ids.length}장 인쇄`))),
-    h('div',{class:'sec'},h('h2',{},`학생 ${ids.length}명`),bulk,h('div',{class:'row',style:'margin-top:10px'},h('button',{onclick:add},'학번 넣기')),ids.length>0&&h('details',{style:'margin-top:12px'},h('summary',{style:'cursor:pointer;padding:8px 0'},'학번 모두 보기'),ids.map(n=>h('div',{class:'who'},h('span',{},n),h('span',{},y.students[n].name===n?'':y.students[n].name),h('div',{class:'row'},y.students[n].pin?h('code',{},y.students[n].pin):h('span',{class:'hint'},'번호 없음'),h('button',{onclick:go('kids',{...{d:'',id:'',f:''},n,edit:true})},'고치기'),h('button',{class:'danger',onclick:async()=>{if(!await ask(`${n}을 명단에서 뺄까요?`,'이 학생의 편지와 답장이 지워져요. 게시 중이라면 다시 게시해야 온라인에서도 지워져요.','명단에서 빼기'))return;for(const k of['students','notes','replies','wall','state'])delete y[k][n];await keep().catch(fail);desk()}},'빼기')))))),
+    h('div',{class:'sec'},h('h2',{},`학생 ${ids.length}명`),bulk,h('div',{class:'row',style:'margin-top:10px'},h('button',{onclick:add},'학번 넣기')),ids.length>0&&h('details',{style:'margin-top:12px'},h('summary',{style:'cursor:pointer;padding:8px 0'},'학번 모두 보기'),ids.map(n=>h('div',{class:'who'},h('span',{},n),h('span',{},y.students[n].name===n?'':y.students[n].name),h('div',{class:'row'},y.students[n].pin?h('code',{},y.students[n].pin):h('span',{class:'hint'},'번호 없음'),h('button',{onclick:go('kids',{...{d:'',id:'',f:''},n,edit:true})},'고치기'),h('button',{class:'danger',onclick:async()=>{if(!await ask(`${n}을 명단에서 뺄까요?`,'이 학생의 편지와 답장이 지워져요. 게시 중이라면 ‘고친 글 올리기’를 눌러야 온라인에서도 지워져요.','명단에서 빼기'))return;for(const k of['students','notes','replies','wall','state'])delete y[k][n];await keep().catch(fail);desk()}},'빼기')))))),
     h('div',{class:'sec'},h('h2',{},'표시되는 말'),(()=>{const ti=h('input',{id:'ti',value:y.title,maxlength:30});return h('div',{class:'row',style:'align-items:end'},h('label',{class:'grow'},'학급 이름',ti),h('button',{onclick:async()=>{y.title=ti.value.trim()||y.title;await keep().catch(fail);toast('저장했어요.');desk()}},'저장'))})()),
     y.up&&!on&&!bk&&h('div',{class:'sec'},h('h2',{},'온라인 자료 모두 지우기'),h('button',{class:'danger',onclick:async()=>{if(!await ask('학생 번호까지 모두 지울까요?','이 컴퓨터의 글과 번호는 그대로 있어요.','모두 지우기'))return;if(await clearY(c,true)){y.w={};await keep();toast('온라인 자료를 모두 지웠어요.');desk()}}},'학생 번호까지 지우기'))));
 }
@@ -573,7 +591,7 @@ async function start(){
   if(trial){api=demoApi();demoBar()}
   else if(FIREBASE_CONFIG)try{const v='https://www.gstatic.com/firebasejs/10.12.2/firebase-';await load(v+'app-compat.js');await Promise.all([load(v+'auth-compat.js'),load(v+'database-compat.js')]);api=fbApi()}catch(e){broken=true;return}
   else{ready=true;return}
-  const a=api;api.on('pub',v=>{ready=true;if(held&&held.api===a)held.pubs=v||{};else pubs=v||{}});
+  const a=api;api.on('pub',v=>{ready=true;if(held&&held.api===a)held.pubs=v||{};else{pubs=v||{};follow()}});
   await api.init(route);
 }
 
