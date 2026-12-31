@@ -293,12 +293,18 @@ function classForm(){
   return body;
 }
 function mainForm(){
-  let e=null;const got=vault.read().then(x=>{e=x},()=>{f.replaceChildren(h('p',{},'이 브라우저에는 일기장을 저장할 수 없어요. 시크릿 창이 아닌 크롬이나 엣지에서 열어 주세요.'))});
+  let e=null;const got=vault.read().then(x=>{e=x;if(!e&&!trial&&canDir())f.append(h('div',{style:'margin-top:18px'},h('p',{class:'hint',style:'margin-bottom:10px'},'이 컴퓨터에서 처음이신가요? 옮겨 온 일기장 폴더가 있으면 비밀번호를 넣고 바로 열 수 있어요.'),h('button',{type:'button',id:'fromdir',onclick:fromDir},'일기장 폴더에서 열기')))},()=>{f.replaceChildren(h('p',{},'이 브라우저에는 일기장을 저장할 수 없어요. 시크릿 창이 아닌 크롬이나 엣지에서 열어 주세요.'))});
   const err=h('p',{class:'err',role:'alert'}),pw=h('input',{type:'password',id:'tpw',autocomplete:'current-password',required:!PREVIEW}),b=h('button',{class:'main'},'들어가기');
   const enter=async(v,k,p)=>{if(!await hold()){err.textContent='다른 탭에 일기장이 열려 있어요. 그 탭을 닫고 다시 해 주세요.';return}V=v;K=k;pass=p;navigator.storage?.persist?.().catch(()=>{});T={...T0};
     let box=null;try{box=await idb('readonly',s=>s.get('inbox'))}catch(x){}const n=box?mergePack(box):0;toAll();for(const y of Object.values(V.years))for(const k in y.students)if(y.students[k].name===k)y.students[k].name=nameIn(y.notes[k]?.letter||'')||k;
     if(!kids(V.years).length){const d=new Date(),y=d.getFullYear()-(d.getMonth()<2);V.years['y'+y]=blank(y,'나의 일기')}
     try{await keep();if(box)await idb('readwrite',s=>s.delete('inbox'))}catch(x){fail(x)}shut();desk();if(n)toast(`새 글 ${n}개를 넣었어요.`);finish()};
+  // 옮겨 온 폴더만으로 연다. 온라인 계정이나 인터넷이 없어도 되고, 일기장 파일이 상했으면 가장 새 백업으로 연다
+  const fromDir=async()=>{err.textContent='';if(!pw.value){err.textContent='비밀번호를 먼저 넣어 주세요.';return pw.focus()}let d;try{d=await showDirectoryPicker({id:'diary',mode:'readwrite',startIn:'desktop'})}catch(x){if(x?.name!=='AbortError')err.textContent='이 폴더는 쓸 수 없어요. 다른 폴더를 골라 주세요.';return}
+    let env=null,old='';try{env=await readDir(d)}catch(x){}if(env?.app!=='teacher-diary'){env=null;try{const k=await d.getDirectoryHandle('백업'),L=[];for await(const n of k.keys())if(/^일기장 \d{4}-\d\d-\d\d\.diary$/.test(n))L.push(n);for(const n of L.sort().reverse()){try{const x=JSON.parse(await(await(await k.getFileHandle(n)).getFile()).text());if(x?.app==='teacher-diary'){env=x;old=n;break}}catch(z){}}}catch(x){}}
+    if(!env){err.textContent='이 폴더에는 일기장이 없어요. ‘일기장.diary’가 들어 있는 폴더를 골라 주세요.';return}
+    let o;try{o=await vault.open(env,pw.value)}catch(x){err.textContent='비밀번호가 맞지 않아요.';pw.value='';return}
+    dir=d;dirBad=false;await idb('readwrite',s=>s.put(d,'dir')).catch(()=>{});await enter(o.V,o.K,pw.value);if(V)toast(old?`일기장 파일을 읽지 못해 백업(${old.slice(4,14)})으로 열었어요.`:'폴더의 일기장을 열었어요.')};
   // 이 기기에 일기장이 없으면 선생님 계정의 비밀번호가 맞는지 확인하고 바로 연다
   const first=async p=>{for(let i=0;i<40&&!api.online&&!broken;i++)await new Promise(r=>setTimeout(r,250));if(!api.online)throw{code:'network'};entering=true;try{await api.login(TEACHER_ID,p);if(await api.get(`admin/${api.me().uid}`)!==true)throw{code:'admin'};await enter({years:{}},await vault.make(p),p);if(V&&canDir()&&!dir&&await ask('일기장을 저장할 폴더를 골라 주세요','다른 PC에서 쓰던 폴더를 고르면 그 일기장이 열려요.','폴더 고르기'))await pickDir()}catch(x){if(api.me())await api.logout();throw x}finally{entering=false}};
   const f=h('form',{onsubmit:async()=>{await got;if(trial||!e&&!FIREBASE_CONFIG)return peek();
