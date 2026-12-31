@@ -77,6 +77,20 @@ dialog .panel{max-width:none}dialog .back{margin-top:10px;padding-left:0;color:v
 .post q{display:block;font:600 17px/1.6 var(--kid);color:#f3c79b;margin-top:6px;quotes:"‘" "’"}
 .dayrow{display:grid;grid-template-columns:112px 1fr;gap:14px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:14px 0}.dayrow:hover{filter:none;color:var(--lamp)}.dayrow .m{color:var(--soft);font-size:15px;line-height:1.75}.dayrow .c{display:block;font-size:17px;line-height:1.6}
 ul.did{margin:26px 0 0;padding:0 0 0 18px;font-size:17px;line-height:1.9;color:#dfe1e8}ul.did li::marker{color:var(--lamp)}.ed .tx.did{min-height:0;font-size:17px;color:#c3c8d4;margin-bottom:24px;padding-left:14px;border-left:2px solid var(--lamp)}
+/* 달력 */
+.mast.slim{min-height:180px}.col.calbox{max-width:1080px}
+.calhead{display:flex;align-items:center;gap:6px;margin:14px 0 4px}.calhead h2{font-size:26px;min-width:200px;text-align:center}.calhead button{background:none;font-size:30px;line-height:1;padding:4px 14px}
+.calbox .months{margin-bottom:14px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:solid var(--line);border-width:1px 0 0 1px;background:#0a0c12c4}
+.wd{padding:8px 10px;font-size:14px;color:var(--soft);border:solid var(--line);border-width:0 1px 1px 0}
+.cell{min-height:124px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;text-align:left;padding:6px;background:none;border:solid var(--line);border-width:0 1px 1px 0;border-radius:0}
+button.cell:hover{filter:none;background:#ffffff0d}.cell.off{background:#ffffff05}
+.cell .n{font-size:14px;line-height:24px;min-width:24px;padding:0 4px;align-self:flex-start;color:#dfe1e8}.wd.sun,.sun .n{color:var(--rust)}.wd.sat,.sat .n{color:#9db8ee}
+.cell.now .n{background:var(--lamp);color:#2a1c0e;border-radius:12px;text-align:center}
+.cell .c{font-size:13px;line-height:20px;padding:0 6px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;color:#eceef4;background:color-mix(in srgb,var(--h,#8a93ab) 30%,transparent);border-left:3px solid var(--h,#8a93ab)}
+.cell .c.run{opacity:.72}.cell .more{font-size:13px;color:var(--soft);padding-left:6px}.cell .dots,.calbox .list{display:none}.calbox .list.on{display:block;margin-top:24px}
+.b{--h:#5b9bea}.r{--h:#e8786b}.v{--h:#a48be0}.g{--h:#58b27c}.o{--h:#ee9a4d}.y{--h:#dcc05a}.cell .c.w{--h:var(--lamp);font-weight:600;color:var(--glow)}.dots i.w{--h:var(--lamp)}
+.dayrow .c[class*=" "]{padding-left:12px;position:relative}.dayrow .c::before{content:"";position:absolute;left:0;top:.35em;height:1em;width:3px;border-radius:2px;background:var(--h,#8a93ab)}.dayrow .w{display:block;font:600 18px/1.6 var(--book);color:var(--glow)}
 /* 글 한 편 */
 .art{padding-top:46px}.art .m{font-size:15px;color:var(--soft)}
 .art h1{font-size:clamp(27px,4.6vw,37px);line-height:1.4;margin:6px 0 12px;font-weight:600}
@@ -107,7 +121,7 @@ ol.steps .hint{margin-bottom:12px}
 code{font:700 17px/1 ui-monospace,Consolas,monospace;letter-spacing:.06em;color:var(--lamp)}
 /* 학생 */
 .mast .quote{font:600 21px/1.6 var(--ui);color:#f3c79b;margin-top:12px}.mast .quote:empty{display:none}.mast .mo{padding:8px 0;color:var(--soft);font-size:15px}.me{padding-top:0}.me .post{border-top:1px solid var(--line)}.me .no{font:400 clamp(44px,9vw,64px)/1.15 var(--book);margin:0}.me .quote{font-size:23px;margin-top:10px}.me .none{color:var(--soft);margin-top:10px}
-@media(max-width:700px){.dayrow{grid-template-columns:104px 1fr;gap:8px}.dayrow .m{white-space:nowrap}.two{grid-template-columns:1fr}.win{grid-template-columns:minmax(0,1fr);padding-bottom:14px;border-bottom:1px solid var(--line)}.who{grid-template-columns:64px 1fr}.who .row{grid-column:1/-1}.mast{padding:6px 20px 0;min-height:240px}.bar select{width:96px;padding:6px}.bar{gap:4px 14px}.art{padding-top:30px}.cats,.col{padding-inline:20px}.cats{gap:4px 20px}.bar{padding:10px 20px}body.lit #sky{height:400px}#demo{padding:6px 8px;gap:6px;font-size:14px}#demo button{padding:4px 8px;font-size:13px}.gate{padding-top:14vh}}
+@media(max-width:700px){.mast.slim{min-height:150px}.calhead{justify-content:space-between}.calhead h2{font-size:23px;min-width:0}.calbox .months{display:grid;grid-template-columns:repeat(6,1fr);gap:0}.calbox .months button{padding:4px 0}.wd{padding:6px 0;text-align:center}.cell{min-height:54px;padding:4px 0;align-items:center}.cell .n{align-self:center;text-align:center}.cell .c,.cell .more{display:none}.cell .dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.dots i{width:6px;height:6px;border-radius:3px;background:var(--h,#8a93ab)}.calbox .list{display:block;margin-top:18px}.dayrow{grid-template-columns:104px 1fr;gap:8px}.dayrow .m{white-space:nowrap}.two{grid-template-columns:1fr}.win{grid-template-columns:minmax(0,1fr);padding-bottom:14px;border-bottom:1px solid var(--line)}.who{grid-template-columns:64px 1fr}.who .row{grid-column:1/-1}.mast{padding:6px 20px 0;min-height:240px}.bar select{width:96px;padding:6px}.bar{gap:4px 14px}.art{padding-top:30px}.cats,.col{padding-inline:20px}.cats{gap:4px 20px}.bar{padding:10px 20px}body.lit #sky{height:400px}#demo{padding:6px 8px;gap:6px;font-size:14px}#demo button{padding:4px 8px;font-size:13px}.gate{padding-top:14vh}}
 .credit{position:absolute;right:24px;font-size:13px;color:#8d94a6;margin-top:30px}.gate~.credit{position:fixed;bottom:14px}
 dialog{border:0;border-radius:6px;background:#1d2232;padding:26px;width:min(92vw,440px);color:var(--ink)}dialog::backdrop{background:#0a0d17d9}dialog h2{font-size:22px;margin-bottom:8px}dialog form{display:grid;gap:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--lamp);color:#2a1c0e;padding:12px 20px;border-radius:8px;z-index:20;max-width:92vw}
@@ -214,7 +228,7 @@ const hold=()=>new Promise(r=>{try{navigator.locks.request('teacher-diary',{ifAv
 
 /* ── 상태 ── */
 let trial=PREVIEW,api=noApi,pubs={},ready=false,broken=false,user=null,me=null,V=null,K=null,pass='',held=null,offs=[],gateKey='',ticker=null,last=Date.now(),dirty=()=>false,flush=async()=>true;
-const T0={tab:'home',c:'',n:'',id:'',f:'',edit:false};let T={...T0};
+const T0={d:'',tab:'home',c:'',n:'',id:'',f:'',edit:false};let T={...T0};
 const clean=()=>{offs.forEach(f=>f());offs=[];ticker=null;dirty=()=>false;flush=async()=>true};
 const winOf=p=>Object.values(p?.w||{}).filter(w=>w&&w.open&&w.close>w.open);
 const openWin=c=>winOf(pubs[c]).find(w=>api.now()>=w.open&&api.now()<w.close);
@@ -271,7 +285,7 @@ const nameIn=t=>{let s=(String(t).split('\n')[0].match(/^우리 반 ([가-힣]{2
 function mergePack(p){let n=0;if(p?.app!=='teacher-diary-pack')return 0;for(const[c,q]of Object.entries(p.years||{})){if(!/^y\d{4}$/.test(c))continue;const y=V.years[c]??=blank(+c.slice(1),String(q.title||'나의 일기'));
   for(const[k,t]of Object.entries(q.letters||{})){if(!/^\d{1,8}$/.test(k))continue;y.students[k]??={name:k};if(y.students[k].name===k)y.students[k].name=nameIn(t)||k;if(!y.notes[k]?.letter){y.notes[k]={letter:String(t),sealed:true,at:Date.now()};n++}}
   if(q.cal){const L=q.cal;for(const[id,e]of Object.entries(y.log))if(e.cal&&!L[e.date]){if(e.text||e.title)delete e.cal;else delete y.log[id]}
-    for(const[d,v]of Object.entries(L)){if(!/^\d{4}-\d\d-\d\d$/.test(d)||!Array.isArray(v))continue;const id='cal'+d.replace(/-/g,''),e=y.log[id]??={date:d,title:'',text:'',at:+new Date(d)};e.cal=v.map(String);n++}}
+    for(const[d,v]of Object.entries(L)){if(!/^\d{4}-\d\d-\d\d$/.test(d)||!Array.isArray(v))continue;const id='cal'+d.replace(/-/g,''),e=y.log[id]??={date:d,title:'',text:'',at:+new Date(d)};e.cal=v.map(x=>String(Array.isArray(x)?x[0]:x));e.hue=Object.fromEntries(v.filter(x=>Array.isArray(x)&&/^[a-z]$/.test(x[1])).map(x=>[String(x[0]),x[1]]));n++}}
   for(const m of q.memo||[]){const id=String(m.id).replace(/\W/g,'');if(id&&!y.memo[id])y.memo[id]={date:String(m.date),title:String(m.title),text:String(m.text),at:Date.now()}}}return n}
 $('#inbox').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let p;try{p=JSON.parse(await f.text())}catch(x){}if(p?.app!=='teacher-diary-pack')return toast('편지 묶음 파일이 아니에요.');if(V&&!trial){if(!await flush())return;const n=mergePack(p);await keep().catch(fail);desk();return toast(`새 글 ${n}개를 넣었어요.`)}await idb('readwrite',s=>s.put(p,'inbox'));toast('편지를 받아 두었어요. 비밀번호를 넣고 펼치면 들어가 있어요.')};
 const askPw=(title,text)=>new Promise(r=>{const d=$('#dlg'),i=h('input',{type:'password',id:'dpw','aria-label':title,required:true});d.oncancel=()=>r(null);d.replaceChildren(h('h2',{},title),h('form',{onsubmit:e=>{e.preventDefault();d.close();r(i.value)}},h('p',{class:'hint'},text),i,h('div',{class:'row'},h('button',{class:'main'},'확인'),h('button',{type:'button',onclick:()=>{d.close();r(null)}},'그만두기'))));d.showModal()});
@@ -319,17 +333,40 @@ const CAT={home:'전체',log:'1년 간의 기록',memo:'1년 간의 기억',kids
 function desk(){
   clean();const cs=kids(V.years).reverse();if(!V.years[T.c]){T.c=cs[0]||'';T.n='';T.id=''}
   if(!T.c||T.tab==='new')return newYear(cs);
-  const y=Y(),box=h('main',{class:'col'}),tab=T.tab,base={id:'',n:'',f:'',edit:false};
+  const y=Y(),box=h('main',{class:'col'}),tab=T.tab,base={d:'',id:'',n:'',f:'',edit:false};
   show(h('div',{class:'blog'},h('nav',{class:'bar'},h('select',{id:'year','aria-label':'해 고르기',value:T.c,onchange:async e=>{const v=e.target.value;if(!await flush())return;Object.assign(T,v==='+'?{tab:'new'}:{...T0,c:v});desk()}},cs.map(c=>h('option',{value:c},`${V.years[c].year}년`)),h('option',{value:'+'},'새 해 시작하기')),h('button',{class:'end','aria-current':tab==='open'&&'page',onclick:go('open',base)},'게시'),h('button',{'aria-current':tab==='box'&&'page',onclick:go('box',base)},'보관'),h('button',{onclick:lock},'나가기')),
-    h('header',{class:'mast'},h('h1',{},h('button',{onclick:go('home',base)},'지난 날의 기억')),h('p',{},`${y.year}년, ${y.title}`)),
+    h('header',{class:tab==='log'?'mast slim':'mast'},h('h1',{},h('button',{onclick:go('home',base)},'지난 날의 기억')),h('p',{},`${y.year}년, ${y.title}`)),
     h('nav',{class:'cats','aria-label':'글 갈래'},Object.entries(CAT).map(([t,l])=>h('button',{'aria-current':tab===t&&'page',onclick:go(t,base)},l)),!T.edit&&tab!=='kids'&&CAT[tab]&&h('button',{class:'write',onclick:go(tab==='memo'?'memo':'log',{...base,edit:true})},'글쓰기')),box));
   if(tab==='open'||tab==='box'){box.classList.add('wide');return(tab==='open'?tOpen:tBox)(box)}
   if(tab==='kids')return T.n?(T.edit?letterEdit:letterView)(box):kidList(box);
-  if(T.edit)return editor(box,tab);if(T.id)return postView(box,tab);feed(box,tab);
+  if(T.edit)return editor(box,tab);if(T.id)return postView(box,tab);tab==='log'?calendar(box):feed(box,tab);
 }
 const bare=e=>!!e.cal&&!e.title&&!e.text.trim();
 const titleOf=e=>e.title||(bare(e)?e.cal.join(', '):'')||(e.text.trim().split(/\n/)[0].match(/^.{1,34}?[.!?…](?=\s|$)/)?.[0]||e.text.trim().split(/\n/)[0].slice(0,30))||'제목 없는 글';
 const allPosts=(y,k)=>(k==='home'?['log','memo']:[k]).flatMap(t=>Object.entries(y[t]).map(([id,e])=>({id,k:t,...e}))).sort((a,b)=>a.date===b.date?b.at-a.at:a.date<b.date?1:-1);
+// 달력: 한 달씩. 날짜 칸을 누르면 그날의 기록이 열리고, 빈 날이면 새 글을 쓴다
+const dayRow=e=>h('button',{class:'dayrow',onclick:go('log',{id:e.id,edit:false})},h('span',{class:'m'},new Date(e.date+'T00:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'})),h('span',{},!bare(e)&&h('b',{class:'w'},titleOf(e)),(e.cal||[]).map(c=>h('span',{class:'c '+(e.hue?.[c]||'')},c))));
+function calendar(box){
+  const y=Y(),P=allPosts(y,'log'),by={},run={};for(const e of P)(by[e.date]??=[]).push(e);
+  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  for(const e of P)for(const c of e.cal||[]){const m=c.match(/^(.*) \(~(\d+)월 (\d+)일\)$/);if(!m)continue;const d=new Date(e.date+'T00:00'),z=new Date(d.getFullYear()+(m[2]-1<d.getMonth()?1:0),m[2]-1,+m[3]);for(let i=0;i<60&&d<z;i++){d.setDate(d.getDate()+1);(run[iso(d)]??=[]).push([m[1],e.hue?.[c]||''])}}
+  const ms=[...new Set([...Array.from({length:12},(_,i)=>iso(new Date(y.year,2+i,1)).slice(0,7)),...P.map(e=>e.date.slice(0,7))])].sort(),now=today().slice(0,7);
+  if(!ms.includes(T.f))T.f=ms.includes(now)?now:P[0]?.date.slice(0,7)||ms[0];
+  const q=h('input',{id:'q',class:'find',type:'search',placeholder:'지난 기록에서 찾기','aria-label':'지난 기록에서 찾기',oninput:()=>draw()}),out=h('div',{});
+  const move=m=>{T.f=m;draw()};
+  const draw=()=>{const s=q.value.trim();if(s){const L=P.filter(e=>(e.title+' '+e.text+' '+(e.cal||[]).join(' ')).includes(s));return out.replaceChildren(...L.length?L.map(dayRow):[h('p',{class:'hint',style:'padding:40px 0'},'찾는 기록이 없어요.')])}
+    const[Yr,M]=T.f.split('-').map(Number),i=ms.indexOf(T.f),n=new Date(Yr,M,0).getDate(),off=new Date(Yr,M-1,1).getDay(),cells=[];
+    for(let k=0;k<off;k++)cells.push(h('div',{class:'cell off'}));
+    for(let d=1;d<=n;d++){const D=`${T.f}-${String(d).padStart(2,'0')}`,E=by[D]||[],w=(off+d-1)%7,items=[...E.filter(e=>!bare(e)).map(e=>[titleOf(e),'w']),...(run[D]||[]).map(([t,c])=>[t,c+' run']),...E.flatMap(e=>(e.cal||[]).map(c=>[c,e.hue?.[c]||'']))],max=items.length>4?3:4;
+      cells.push(h('button',{class:'cell'+(w===0?' sun':w===6?' sat':'')+(D===today()?' now':''),'aria-label':`${M}월 ${d}일, ${items.length?items.map(x=>x[0]).join(', '):'기록 없음'}`,onclick:E.length>1?()=>{const r=out.querySelector(`[data-d="${D}"]`);r?.scrollIntoView({block:'center'});r?.focus()}:go('log',E.length?{id:E[0].id,edit:false}:{id:'',edit:true,d:D})},h('span',{class:'n'},String(d)),items.slice(0,max).map(([t,c])=>h('span',{class:'c '+c},t)),items.length>max&&h('span',{class:'more'},`+${items.length-max}`),items.length>0&&h('span',{class:'dots'},items.slice(0,4).map(([,c])=>h('i',{class:c})))))}
+    while(cells.length%7)cells.push(h('div',{class:'cell off'}));
+    const L=P.filter(e=>e.date.startsWith(T.f)).reverse(),many=L.some(e=>by[e.date].length>1);
+    out.replaceChildren(h('div',{class:'calhead'},h('button',{'aria-label':'이전 달',disabled:i<1,onclick:()=>move(ms[i-1])},'‹'),h('h2',{},`${Yr}년 ${M}월`),h('button',{'aria-label':'다음 달',disabled:i>=ms.length-1,onclick:()=>move(ms[i+1])},'›')),
+      h('div',{class:'months'},ms.map(m=>h('button',{'aria-pressed':String(m===T.f),onclick:()=>move(m)},`${+m.slice(5)}월`))),
+      h('div',{class:'cal'},['일','월','화','수','목','금','토'].map((d,k)=>h('div',{class:'wd'+(k===0?' sun':k===6?' sat':'')},d)),cells),
+      h('div',{class:many?'list on':'list'},L.map(e=>{const r=dayRow(e);r.dataset.d=e.date;return r})))};
+  box.classList.add('calbox');put(box,q,out);draw();
+}
 function feed(box,k){
   const y=Y(),P=allPosts(y,k).filter(e=>k!=='home'||!bare(e)),list=h('div',{}),ms=[...new Set(P.map(e=>e.date.slice(0,7)))].sort();
   const q=h('input',{id:'q',class:'find',type:'search',placeholder:'지난 글에서 찾기','aria-label':'지난 글에서 찾기',oninput:()=>draw()}),mo=h('div',{class:'months'});
@@ -347,9 +384,9 @@ function postView(box,k){
 }
 const grow=t=>{const f=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};t.addEventListener('input',f);requestAnimationFrame(f);document.fonts?.ready.then(f);return t};
 function editor(box,k0){
-  let k=k0==='memo'?'memo':'log',id=T.id;const y=Y(),e=y[k][id]||{date:today(),title:'',text:''};
+  let k=k0==='memo'?'memo':'log',id=T.id;const y=Y(),e=y[k][id]||{date:T.d||today(),title:'',text:''};
   const st=h('span',{class:'hint grow'},''),ti=h('input',{id:'mt',class:'tt',maxlength:60,placeholder:'제목','aria-label':'제목',value:e.title||''}),dt=h('input',{id:'dt',type:'date','aria-label':'날짜',value:e.date}),ca=h('select',{id:'ca','aria-label':'갈래',value:k},h('option',{value:'log'},CAT.log),h('option',{value:'memo'},CAT.memo)),tx=grow(h('textarea',{id:'tx',class:'tx','aria-label':'본문',placeholder:'오늘, 무엇이 남았나요?',value:e.text}));
-  const ci=e.cal&&grow(h('textarea',{id:'cal',class:'tx did','aria-label':'그날의 일정',value:e.cal.join('\n')})),cal=()=>{const L=ci?ci.value.split('\n').map(x=>x.trim()).filter(Boolean):[];return L.length?{cal:L}:{}};
+  const ci=e.cal&&grow(h('textarea',{id:'cal',class:'tx did','aria-label':'그날의 일정',value:e.cal.join('\n')})),cal=()=>{const L=ci?ci.value.split('\n').map(x=>x.trim()).filter(Boolean):[];return L.length?{cal:L,hue:e.hue||{}}:{}};
   const S=saver(st,()=>{if(!id&&!tx.value.trim()&&!ti.value.trim())return false;const nk=ca.value,at=(id&&y[k][id]?.at)||Date.now();if(!id)id=Date.now().toString(36)+rnd(4,'abcdefghjkmnpqrstuvwxyz');if(nk!==k)delete y[k][id];k=nk;y[k][id]={date:dt.value||today(),title:ti.value.trim(),text:tx.value,at,...cal()}});
   ci&&ci.addEventListener('input',S.touch);tx.addEventListener('input',S.touch);ti.oninput=dt.onchange=ca.onchange=S.touch;
   box.classList.add('ed');put(box,ti,h('div',{class:'opt'},dt,ca),ci||'',tx,h('div',{class:'row save'},st,h('button',{onclick:async()=>{if(!await flush())return;T.edit=false;T.id=id;T.tab=k;desk()}},'다 썼어요')));box.querySelector('.save button').className='main';(id?tx:ti).focus({preventScroll:true});
@@ -515,7 +552,7 @@ function demoApi(){
     if(i<4)y.notes[num]={sealed:i<3,at:n,letter:'한 해 동안 네가 교실 문을 열며 하던 인사가 선생님에게는 하루의 시작이었어. 어려운 문제 앞에서 “한 번만 더 해 볼게요” 하던 목소리도 오래 기억할 거야.\n\n내년에도 서두르지 말고, 지금처럼 네 걸음으로 가면 돼. 새해 복 많이 받아.'};if(i<3)D.notes[c][num]=pubNote(y,num)});
   y.replies['20502']=D.replies[c]['20502']={text:'선생님, 1년 동안 제 질문을 다 받아 주셔서 감사합니다. 3학년 때도 질문하러 가도 되죠?',at:n-H/2};
   sample={years:{[c]:y,y2025:{year:2025,title:'1학년 3반 (예시)',sign:'선생님이',w:{0:z,1:z,2:z},memo:{},log:{p1:{date:'2025-12-31',title:'한 권을 덮으며',text:'한 권을 덮는다. 내년 첫 장은 조금 더 천천히 써야지.',at:n}},students:{},notes:{},replies:{},wall:{},state:{}}}};
-  if(PACK){V=sample;if(PACK.years[c]?.cal)y.log={};mergePack(PACK);V=null;delete sample.years.y2025;{const z=sample.years.y2024;for(const n in z.students){z.notes[n].about='(예시) 선생님이 이 학생을 기억하며 쓴 글이 이 자리에 보여요.';z.wall[n]={name:n,text:'(예시) 늘 열심히 하는 학생',color:0,at:n}}}seed(D,acc,'y2024',sample.years.y2024);lastY='2024'}
+  if(PACK){V=sample;delete sample.years.y2025;if(PACK.years[c]?.cal)y.log={};mergePack(PACK);V=null;{const z=sample.years.y2024;for(const n in z.students){z.notes[n].about='(예시) 선생님이 이 학생을 기억하며 쓴 글이 이 자리에 보여요.';z.wall[n]={name:n,text:'(예시) 늘 열심히 하는 학생',color:0,at:n}}}seed(D,acc,'y2024',sample.years.y2024);lastY='2024'}
   A.raw=D;ready=true;return A}
 function demoBar(){const d=$('#demo');d.hidden=false;const g=(t,f,k)=>h('button',{class:k||'',onclick:async()=>{await flush();dirty=()=>false;V=null;unlock?.();unlock=null;await api.logout();const now=Date.now();for(const p of Object.values(api.raw.pub))p.w[0]={label:'',open:now-36e5,close:now+3*36e5};pubs=structuredClone(api.raw.pub);await f()}},t);
   const c=PACK?'y2024':'y2026',num=PACK?'20801':'20501',pw=PACK?'2024':'240815';
