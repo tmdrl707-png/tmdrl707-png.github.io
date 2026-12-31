@@ -75,6 +75,8 @@ dialog .panel{max-width:none}dialog .back{margin-top:10px;padding-left:0;color:v
 .post .x{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:16.5px/1.8 var(--ui);color:#c3c8d4;margin-top:10px}
 .post .m{display:block;font-size:15px;color:var(--soft);margin-top:14px}.post .m b{font-weight:400;color:var(--lamp);margin-right:14px}
 .post q{display:block;font:600 17px/1.6 var(--kid);color:#f3c79b;margin-top:6px;quotes:"‘" "’"}
+.dayrow{display:grid;grid-template-columns:112px 1fr;gap:14px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:14px 0}.dayrow:hover{filter:none;color:var(--lamp)}.dayrow .m{color:var(--soft);font-size:15px;line-height:1.75}.dayrow .c{display:block;font-size:17px;line-height:1.6}
+ul.did{margin:26px 0 0;padding:0 0 0 18px;font-size:17px;line-height:1.9;color:#dfe1e8}ul.did li::marker{color:var(--lamp)}.ed .tx.did{min-height:0;font-size:17px;color:#c3c8d4;margin-bottom:24px;padding-left:14px;border-left:2px solid var(--lamp)}
 /* 글 한 편 */
 .art{padding-top:46px}.art .m{font-size:15px;color:var(--soft)}
 .art h1{font-size:clamp(27px,4.6vw,37px);line-height:1.4;margin:6px 0 12px;font-weight:600}
@@ -105,7 +107,7 @@ ol.steps .hint{margin-bottom:12px}
 code{font:700 17px/1 ui-monospace,Consolas,monospace;letter-spacing:.06em;color:var(--lamp)}
 /* 학생 */
 .mast .quote{font:600 21px/1.6 var(--ui);color:#f3c79b;margin-top:12px}.mast .quote:empty{display:none}.mast .mo{padding:8px 0;color:var(--soft);font-size:15px}.me{padding-top:0}.me .post{border-top:1px solid var(--line)}.me .no{font:400 clamp(44px,9vw,64px)/1.15 var(--book);margin:0}.me .quote{font-size:23px;margin-top:10px}.me .none{color:var(--soft);margin-top:10px}
-@media(max-width:700px){.two{grid-template-columns:1fr}.win{grid-template-columns:minmax(0,1fr);padding-bottom:14px;border-bottom:1px solid var(--line)}.who{grid-template-columns:64px 1fr}.who .row{grid-column:1/-1}.mast{padding:6px 20px 0;min-height:240px}.bar select{width:96px;padding:6px}.bar{gap:4px 14px}.art{padding-top:30px}.cats,.col{padding-inline:20px}.cats{gap:4px 20px}.bar{padding:10px 20px}body.lit #sky{height:400px}#demo{padding:6px 8px;gap:6px;font-size:14px}#demo button{padding:4px 8px;font-size:13px}.gate{padding-top:14vh}}
+@media(max-width:700px){.dayrow{grid-template-columns:104px 1fr;gap:8px}.dayrow .m{white-space:nowrap}.two{grid-template-columns:1fr}.win{grid-template-columns:minmax(0,1fr);padding-bottom:14px;border-bottom:1px solid var(--line)}.who{grid-template-columns:64px 1fr}.who .row{grid-column:1/-1}.mast{padding:6px 20px 0;min-height:240px}.bar select{width:96px;padding:6px}.bar{gap:4px 14px}.art{padding-top:30px}.cats,.col{padding-inline:20px}.cats{gap:4px 20px}.bar{padding:10px 20px}body.lit #sky{height:400px}#demo{padding:6px 8px;gap:6px;font-size:14px}#demo button{padding:4px 8px;font-size:13px}.gate{padding-top:14vh}}
 .credit{position:absolute;right:24px;font-size:13px;color:#8d94a6;margin-top:30px}.gate~.credit{position:fixed;bottom:14px}
 dialog{border:0;border-radius:6px;background:#1d2232;padding:26px;width:min(92vw,440px);color:var(--ink)}dialog::backdrop{background:#0a0d17d9}dialog h2{font-size:22px;margin-bottom:8px}dialog form{display:grid;gap:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--lamp);color:#2a1c0e;padding:12px 20px;border-radius:8px;z-index:20;max-width:92vw}
@@ -225,7 +227,7 @@ const netErr=e=>/too-many/.test(e?.code)?'여러 번 틀려서 잠시 막혔어�
 /* ── 표지: 들어가기 버튼 하나. 누르면 팝업에서 선생님과 학생을 고른다 ── */
 let door='',lastY='',entering=false;
 // 일기장을 만들기 전에는 예시 글로 안쪽을 둘러본다
-const peek=async()=>{if(!trial){trial=true;api=demoApi();V=sample;api.on('pub',v=>{pubs=v||{}});await api.init(route);demoBar()}V=sample;pass='demo';shut();T={...T0,c:PACK?'y2024':''};desk()};
+const peek=async()=>{if(!trial){trial=true;api=demoApi();V=sample;api.on('pub',v=>{pubs=v||{}});await api.init(route);demoBar()}V=sample;pass='demo';shut();T={...T0};desk()};
 const cover=(title,lead,...k)=>h('div',{class:'gate'},h('h1',{},title),lead&&h('p',{class:'lead'},lead),h('div',{class:'panel'},k));
 const shut=()=>{door='';const d=$('#dlg');if(d.open)d.close()};
 function gate(){clean();shut();show(cover('지난 날의 기억','',h('button',{class:'main enter',onclick:()=>openDoor('pick')},'들어가기')));if(held&&held.ask){held.ask=false;openDoor('class')}}
@@ -256,7 +258,7 @@ function mainForm(){
   const enter=async(v,k,p)=>{if(!await hold()){err.textContent='다른 탭에 일기장이 열려 있어요. 그 탭을 닫고 다시 해 주세요.';return}V=v;K=k;pass=p;navigator.storage?.persist?.().catch(()=>{});T={...T0};
     let box=null;try{box=await idb('readonly',s=>s.get('inbox'))}catch(x){}const n=box?mergePack(box):0;for(const y of Object.values(V.years))for(const k in y.students)if(y.students[k].name===k)y.students[k].name=nameIn(y.notes[k]?.letter||'')||k;
     if(!kids(V.years).length){const d=new Date(),y=d.getFullYear()-(d.getMonth()<2);V.years['y'+y]=blank(y,'나의 일기')}
-    try{await keep();if(box)await idb('readwrite',s=>s.delete('inbox'))}catch(x){fail(x)}shut();desk();if(n)toast(`편지 ${n}통을 넣었어요.`);finish()};
+    try{await keep();if(box)await idb('readwrite',s=>s.delete('inbox'))}catch(x){fail(x)}shut();desk();if(n)toast(`새 글 ${n}개를 넣었어요.`);finish()};
   // 이 기기에 일기장이 없으면 선생님 계정의 비밀번호가 맞는지 확인하고 바로 연다
   const first=async p=>{for(let i=0;i<40&&!api.online&&!broken;i++)await new Promise(r=>setTimeout(r,250));if(!api.online)throw{code:'network'};entering=true;try{await api.login(TEACHER_ID,p);if(await api.get(`admin/${api.me().uid}`)!==true)throw{code:'admin'};await enter({years:{}},await vault.make(p),p);if(V&&canDir()&&!dir&&await ask('일기장을 저장할 폴더를 골라 주세요','다른 PC에서 쓰던 폴더를 고르면 그 일기장이 열려요.','폴더 고르기'))await pickDir()}catch(x){if(api.me())await api.logout();throw x}finally{entering=false}};
   const f=h('form',{onsubmit:async()=>{await got;if(trial||!e&&!FIREBASE_CONFIG)return peek();
@@ -268,8 +270,10 @@ const nameIn=t=>{let s=(String(t).split('\n')[0].match(/^우리 반 ([가-힣]{2
 // 편지 묶음 합치기: 이미 쓴 편지는 건드리지 않고 빈 곳만 채운다
 function mergePack(p){let n=0;if(p?.app!=='teacher-diary-pack')return 0;for(const[c,q]of Object.entries(p.years||{})){if(!/^y\d{4}$/.test(c))continue;const y=V.years[c]??=blank(+c.slice(1),String(q.title||'나의 일기'));
   for(const[k,t]of Object.entries(q.letters||{})){if(!/^\d{1,8}$/.test(k))continue;y.students[k]??={name:k};if(y.students[k].name===k)y.students[k].name=nameIn(t)||k;if(!y.notes[k]?.letter){y.notes[k]={letter:String(t),sealed:true,at:Date.now()};n++}}
+  if(q.cal){const L=q.cal;for(const[id,e]of Object.entries(y.log))if(e.cal&&!L[e.date]){if(e.text||e.title)delete e.cal;else delete y.log[id]}
+    for(const[d,v]of Object.entries(L)){if(!/^\d{4}-\d\d-\d\d$/.test(d)||!Array.isArray(v))continue;const id='cal'+d.replace(/-/g,''),e=y.log[id]??={date:d,title:'',text:'',at:+new Date(d)};e.cal=v.map(String);n++}}
   for(const m of q.memo||[]){const id=String(m.id).replace(/\W/g,'');if(id&&!y.memo[id])y.memo[id]={date:String(m.date),title:String(m.title),text:String(m.text),at:Date.now()}}}return n}
-$('#inbox').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let p;try{p=JSON.parse(await f.text())}catch(x){}if(p?.app!=='teacher-diary-pack')return toast('편지 묶음 파일이 아니에요.');if(V&&!trial){if(!await flush())return;const n=mergePack(p);await keep().catch(fail);desk();return toast(`편지 ${n}통을 넣었어요.`)}await idb('readwrite',s=>s.put(p,'inbox'));toast('편지를 받아 두었어요. 비밀번호를 넣고 펼치면 들어가 있어요.')};
+$('#inbox').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let p;try{p=JSON.parse(await f.text())}catch(x){}if(p?.app!=='teacher-diary-pack')return toast('편지 묶음 파일이 아니에요.');if(V&&!trial){if(!await flush())return;const n=mergePack(p);await keep().catch(fail);desk();return toast(`새 글 ${n}개를 넣었어요.`)}await idb('readwrite',s=>s.put(p,'inbox'));toast('편지를 받아 두었어요. 비밀번호를 넣고 펼치면 들어가 있어요.')};
 const askPw=(title,text)=>new Promise(r=>{const d=$('#dlg'),i=h('input',{type:'password',id:'dpw','aria-label':title,required:true});d.oncancel=()=>r(null);d.replaceChildren(h('h2',{},title),h('form',{onsubmit:e=>{e.preventDefault();d.close();r(i.value)}},h('p',{class:'hint'},text),i,h('div',{class:'row'},h('button',{class:'main'},'확인'),h('button',{type:'button',onclick:()=>{d.close();r(null)}},'그만두기'))));d.showModal()});
 const tryOpen=async(env,p)=>{try{const o=await vault.open(env,p);if(!o.V?.years)throw{code:'file'};return o}catch(e){toast(e?.code==='pw'?'비밀번호가 맞지 않거나 파일이 손상되었어요.':'일기장 파일이 아니에요.');return null}};
 const fileBtn=(t,f)=>{const i=h('input',{type:'file',accept:'.diary,.json',hidden:true,onchange:async()=>{const x=i.files[0];i.value='';if(!x)return;let env;try{env=JSON.parse(await x.text())}catch(e){return toast('일기장 파일이 아니에요.')}await f(env)}});return h('span',{},i,h('button',{type:'button',onclick:()=>trial?toast('데모에서는 파일을 쓸 수 없어요.'):i.click()},t))};
@@ -323,30 +327,32 @@ function desk(){
   if(tab==='kids')return T.n?(T.edit?letterEdit:letterView)(box):kidList(box);
   if(T.edit)return editor(box,tab);if(T.id)return postView(box,tab);feed(box,tab);
 }
-const titleOf=e=>e.title||(e.text.trim().split(/\n/)[0].match(/^.{1,34}?[.!?…](?=\s|$)/)?.[0]||e.text.trim().split(/\n/)[0].slice(0,30))||'제목 없는 글';
+const bare=e=>!!e.cal&&!e.title&&!e.text.trim();
+const titleOf=e=>e.title||(bare(e)?e.cal.join(', '):'')||(e.text.trim().split(/\n/)[0].match(/^.{1,34}?[.!?…](?=\s|$)/)?.[0]||e.text.trim().split(/\n/)[0].slice(0,30))||'제목 없는 글';
 const allPosts=(y,k)=>(k==='home'?['log','memo']:[k]).flatMap(t=>Object.entries(y[t]).map(([id,e])=>({id,k:t,...e}))).sort((a,b)=>a.date===b.date?b.at-a.at:a.date<b.date?1:-1);
 function feed(box,k){
-  const y=Y(),P=allPosts(y,k),list=h('div',{}),ms=[...new Set(P.map(e=>e.date.slice(0,7)))].sort();
+  const y=Y(),P=allPosts(y,k).filter(e=>k!=='home'||!bare(e)),list=h('div',{}),ms=[...new Set(P.map(e=>e.date.slice(0,7)))].sort();
   const q=h('input',{id:'q',class:'find',type:'search',placeholder:'지난 글에서 찾기','aria-label':'지난 글에서 찾기',oninput:()=>draw()}),mo=h('div',{class:'months'});
-  const draw=()=>{const s=q.value.trim(),L=P.filter(e=>(!T.f||e.date.startsWith(T.f))&&(!s||(e.title+' '+e.text).includes(s)));
+  const draw=()=>{const s=q.value.trim(),L=P.filter(e=>(!T.f||e.date.startsWith(T.f))&&(!s||(e.title+' '+e.text+' '+(e.cal||[]).join(' ')).includes(s)));
     mo.replaceChildren(...ms.map(m=>h('button',{'aria-pressed':String(T.f===m),onclick:()=>{T.f=T.f===m?'':m;draw()}},`${+m.slice(5)}월 ${P.filter(e=>e.date.startsWith(m)).length}`)));
-    list.replaceChildren(...L.map(e=>{const t=titleOf(e),x=e.title?e.text:e.text.trim().slice(t.length).trim();return h('button',{class:'post',onclick:go(e.k,{id:e.id,edit:false})},h('span',{class:'t'},t),x&&h('span',{class:'x'},x),h('span',{class:'m'},k==='home'&&h('b',{},CAT[e.k]+'  '),day(e.date)))}));
+    list.replaceChildren(...L.map(e=>{if(bare(e))return h('button',{class:'dayrow',onclick:go(e.k,{id:e.id,edit:false})},h('span',{class:'m'},new Date(e.date+'T00:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'})),h('span',{},e.cal.map(c=>h('span',{class:'c'},c))));const t=titleOf(e),x=e.title?e.text:e.text.trim().slice(t.length).trim();return h('button',{class:'post',onclick:go(e.k,{id:e.id,edit:false})},h('span',{class:'t'},t),x&&h('span',{class:'x'},x),h('span',{class:'m'},k==='home'&&h('b',{},CAT[e.k]+'  '),day(e.date)))}));
     if(!L.length)list.append(h('p',{class:'hint',style:'padding:50px 0'},P.length?'찾는 글이 없어요.':'아직 쓴 글이 없어요.'))};
   put(box,k==='home'&&due(y)?h('p',{class:'alert'},'게시가 끝났어요. ',h('button',{class:'text',style:'color:inherit',onclick:go('open')},'답장 가져오러 가기')):'',P.length>5||ms.length>1?q:'',ms.length>1?mo:'',list);draw();
 }
 function postView(box,k){
   const y=Y(),e=y[k][T.id];if(!e){T.id='';return desk()}const P=allPosts(y,k),i=P.findIndex(p=>p.id===T.id),t=titleOf(e),near=(p,l)=>p&&h('button',{onclick:go(k,{id:p.id})},l,h('b',{},titleOf(p)));
-  box.classList.add('art');put(box,h('p',{class:'m'},CAT[k]),h('h1',{},t),h('p',{class:'m'},day(e.date)),h('div',{class:'body'},e.title?e.text:e.text.trim().slice(t.length).trim()||e.text),
-    h('div',{class:'acts'},h('button',{onclick:go(k,{edit:true})},'고치기'),h('button',{onclick:async()=>{if(!await ask('이 글을 지울까요?','지우면 되돌릴 수 없어요.','글 지우기'))return;delete y[k][T.id];T.id='';await keep().catch(fail);desk()}},'지우기'),h('button',{style:'margin-left:auto',onclick:go(k,{id:''})},'목록으로')),
+  box.classList.add('art');put(box,h('p',{class:'m'},CAT[k]),h('h1',{},bare(e)?day(e.date):t),!bare(e)&&h('p',{class:'m'},day(e.date)),e.cal&&h('ul',{class:'did'},e.cal.map(c=>h('li',{},c))),!bare(e)&&h('div',{class:'body'},e.title?e.text:e.text.trim().slice(t.length).trim()||e.text),
+    h('div',{class:'acts'},h('button',{class:bare(e)?'main':'',onclick:go(k,{edit:true})},bare(e)?'일기 쓰기':'고치기'),h('button',{onclick:async()=>{if(!await ask('이 글을 지울까요?','지우면 되돌릴 수 없어요.','글 지우기'))return;delete y[k][T.id];T.id='';await keep().catch(fail);desk()}},'지우기'),h('button',{style:'margin-left:auto',onclick:go(k,{id:''})},'목록으로')),
     h('nav',{class:'near'},near(P[i-1],'다음 글'),near(P[i+1],'이전 글')));
 }
 const grow=t=>{const f=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};t.addEventListener('input',f);requestAnimationFrame(f);document.fonts?.ready.then(f);return t};
 function editor(box,k0){
   let k=k0==='memo'?'memo':'log',id=T.id;const y=Y(),e=y[k][id]||{date:today(),title:'',text:''};
   const st=h('span',{class:'hint grow'},''),ti=h('input',{id:'mt',class:'tt',maxlength:60,placeholder:'제목','aria-label':'제목',value:e.title||''}),dt=h('input',{id:'dt',type:'date','aria-label':'날짜',value:e.date}),ca=h('select',{id:'ca','aria-label':'갈래',value:k},h('option',{value:'log'},CAT.log),h('option',{value:'memo'},CAT.memo)),tx=grow(h('textarea',{id:'tx',class:'tx','aria-label':'본문',placeholder:'오늘, 무엇이 남았나요?',value:e.text}));
-  const S=saver(st,()=>{if(!id&&!tx.value.trim()&&!ti.value.trim())return false;const nk=ca.value,at=(id&&y[k][id]?.at)||Date.now();if(!id)id=Date.now().toString(36)+rnd(4,'abcdefghjkmnpqrstuvwxyz');if(nk!==k)delete y[k][id];k=nk;y[k][id]={date:dt.value||today(),title:ti.value.trim(),text:tx.value,at}});
-  tx.addEventListener('input',S.touch);ti.oninput=dt.onchange=ca.onchange=S.touch;
-  box.classList.add('ed');put(box,ti,h('div',{class:'opt'},dt,ca),tx,h('div',{class:'row save'},st,h('button',{onclick:async()=>{if(!await flush())return;T.edit=false;T.id=id;T.tab=k;desk()}},'다 썼어요')));box.querySelector('.save button').className='main';(id?tx:ti).focus({preventScroll:true});
+  const ci=e.cal&&grow(h('textarea',{id:'cal',class:'tx did','aria-label':'그날의 일정',value:e.cal.join('\n')})),cal=()=>{const L=ci?ci.value.split('\n').map(x=>x.trim()).filter(Boolean):[];return L.length?{cal:L}:{}};
+  const S=saver(st,()=>{if(!id&&!tx.value.trim()&&!ti.value.trim())return false;const nk=ca.value,at=(id&&y[k][id]?.at)||Date.now();if(!id)id=Date.now().toString(36)+rnd(4,'abcdefghjkmnpqrstuvwxyz');if(nk!==k)delete y[k][id];k=nk;y[k][id]={date:dt.value||today(),title:ti.value.trim(),text:tx.value,at,...cal()}});
+  ci&&ci.addEventListener('input',S.touch);tx.addEventListener('input',S.touch);ti.oninput=dt.onchange=ca.onchange=S.touch;
+  box.classList.add('ed');put(box,ti,h('div',{class:'opt'},dt,ca),ci||'',tx,h('div',{class:'row save'},st,h('button',{onclick:async()=>{if(!await flush())return;T.edit=false;T.id=id;T.tab=k;desk()}},'다 썼어요')));box.querySelector('.save button').className='main';(id?tx:ti).focus({preventScroll:true});
 }
 function newYear(cs){
   const y=h('input',{id:'ny',inputmode:'numeric',maxlength:4,value:new Date().getFullYear()}),t=h('input',{id:'nt',placeholder:'예: 2학년 5반',maxlength:30});
@@ -443,11 +449,11 @@ function tBox(box){
   put(box,h('section',{class:'pg'},h('h1',{},'보관'),
     canDir()||trial?h('div',{class:'sec'},h('h2',{},'일기장 폴더'),h('p',{class:'hint',style:'margin-bottom:12px'},dir&&!dirBad?`‘${dir.name}’ 폴더에 저장하고 있어요. PC를 바꿀 때는 이 폴더만 옮기면 돼요.`:dirBad?'폴더를 찾지 못했어요. 다시 골라 주세요.':'아직 고르지 않았어요.'),h('button',{class:dir&&!dirBad?'':'main',onclick:()=>trial?no():pickDir()},dir&&!dirBad?'다른 폴더 고르기':'폴더 고르기')):
       h('div',{class:'sec'},h('h2',{},'파일로 저장'),h('p',{class:'hint',style:'margin-bottom:12px'},V.filedAt?`마지막 저장 ${fmt(V.filedAt)}`:'아직 저장하지 않았어요.'),h('button',{class:'main',onclick:async()=>{V.filedAt=Date.now();try{const e=await vault.pack();down(`지난 날의 기억 ${today()}.diary`,JSON.stringify(e));await keep();desk()}catch(x){fail(x)}}},'파일로 저장')),
-    h('div',{class:'sec'},h('h2',{},'파일 불러오기'),fileBtn('파일 고르기',async env=>{if(env?.app==='teacher-diary-pack'){const n=mergePack(env);await keep().catch(fail);desk();return toast(`편지 ${n}통을 넣었어요.`)}const p=await askPw('일기장 비밀번호','이 파일을 저장할 때의 비밀번호예요.');if(!p)return;const o=await tryOpen(env,p);if(!o)return;if(!await ask('이 파일의 일기장으로 바꿀까요?',`${fmt(env.savedAt)}에 저장된 일기장으로 바뀌고, 지금 일기장은 사라져요.`,'파일로 바꾸기'))return;V=o.V;K=o.K;pass=p;T={...T0};await keep().catch(fail);toast('일기장을 불러왔어요.');desk()})),
+    h('div',{class:'sec'},h('h2',{},'파일 불러오기'),fileBtn('파일 고르기',async env=>{if(env?.app==='teacher-diary-pack'){const n=mergePack(env);await keep().catch(fail);desk();return toast(`새 글 ${n}개를 넣었어요.`)}const p=await askPw('일기장 비밀번호','이 파일을 저장할 때의 비밀번호예요.');if(!p)return;const o=await tryOpen(env,p);if(!o)return;if(!await ask('이 파일의 일기장으로 바꿀까요?',`${fmt(env.savedAt)}에 저장된 일기장으로 바뀌고, 지금 일기장은 사라져요.`,'파일로 바꾸기'))return;V=o.V;K=o.K;pass=p;T={...T0};await keep().catch(fail);toast('일기장을 불러왔어요.');desk()})),
     h('div',{class:'sec'},h('h2',{},`${y.year}년 글 내려받기`),h('button',{onclick:()=>trial?no():down(`${y.year}년 일기장.txt`,'\ufeff'+plain(y).replace(/\n/g,'\r\n'))},'메모장 파일로 저장')),
     h('div',{class:'sec'},h('h2',{},`${y.year}년 지우기`),h('button',{class:'danger',onclick:async()=>{if(y.up)return toast('‘게시’에서 온라인 자료를 먼저 지워 주세요.');if(!await ask(`${y.year}년 일기장을 지울까요?`,'이 해의 글과 편지, 답장이 모두 사라지고 되돌릴 수 없어요.','일기장 지우기'))return;delete V.years[c];T.c='';T.tab='home';await keep().catch(fail);desk()}},'지우기'))));
 }
-function plain(y){const srt=o=>Object.values(o).sort((a,b)=>a.date<b.date?-1:1),b='━━━━━━━━━━━━━━━━━━━━';return`${y.year}년 ${y.title}\n\n${b}\n1년 간의 기록\n\n`+srt(y.log).map(e=>`${e.date} ${day(e.date).split(' ').pop()}\n${e.text}\n`).join('\n')+`\n${b}\n1년 간의 기억\n\n`+srt(y.memo).map(e=>`${e.title||'제목 없는 글'} (${e.date})\n${e.text}\n`).join('\n')+`\n${b}\n1년 간의 추억\n`+kids(y.students).map(n=>`\n${b}\n${nm(y,n)}\n\n[선생님이 기억하는 나]\n${y.notes[n]?.about||'-'}\n\n[편지]\n${y.notes[n]?.letter||'-'}\n\n[답장]\n${y.replies[n]?.text||'-'}\n\n[기억되고 싶은 모습]\n${y.wall[n]?.text||'-'}\n`).join('')}
+function plain(y){const srt=o=>Object.values(o).sort((a,b)=>a.date<b.date?-1:1),b='━━━━━━━━━━━━━━━━━━━━';return`${y.year}년 ${y.title}\n\n${b}\n1년 간의 기록\n\n`+srt(y.log).map(e=>`${e.date} ${day(e.date).split(' ').pop()}\n${e.cal?e.cal.map(c=>'- '+c+'\n').join(''):''}${e.text}\n`).join('\n')+`\n${b}\n1년 간의 기억\n\n`+srt(y.memo).map(e=>`${e.title||'제목 없는 글'} (${e.date})\n${e.text}\n`).join('\n')+`\n${b}\n1년 간의 추억\n`+kids(y.students).map(n=>`\n${b}\n${nm(y,n)}\n\n[선생님이 기억하는 나]\n${y.notes[n]?.about||'-'}\n\n[편지]\n${y.notes[n]?.letter||'-'}\n\n[답장]\n${y.replies[n]?.text||'-'}\n\n[기억되고 싶은 모습]\n${y.wall[n]?.text||'-'}\n`).join('')}
 function printCards(c,ids){if(trial)return toast('데모에서는 인쇄할 수 없어요.');const y=V.years[c];$('#cards').replaceChildren(...ids.map(n=>h('div',{class:'pc'},h('h2',{},'지난 날의 기억'),h('div',{},location.protocol==='file:'?'주소: 선생님이 알려 주세요':location.href.split(/[?#]/)[0]),h('div',{},`연도 ${y.year}   학번 ${n}`),h('div',{},'첫 번호 ',h('code',{},y.students[n].code)))));print()}
 
 /* ── 흐름 ── */
@@ -509,7 +515,7 @@ function demoApi(){
     if(i<4)y.notes[num]={sealed:i<3,at:n,letter:'한 해 동안 네가 교실 문을 열며 하던 인사가 선생님에게는 하루의 시작이었어. 어려운 문제 앞에서 “한 번만 더 해 볼게요” 하던 목소리도 오래 기억할 거야.\n\n내년에도 서두르지 말고, 지금처럼 네 걸음으로 가면 돼. 새해 복 많이 받아.'};if(i<3)D.notes[c][num]=pubNote(y,num)});
   y.replies['20502']=D.replies[c]['20502']={text:'선생님, 1년 동안 제 질문을 다 받아 주셔서 감사합니다. 3학년 때도 질문하러 가도 되죠?',at:n-H/2};
   sample={years:{[c]:y,y2025:{year:2025,title:'1학년 3반 (예시)',sign:'선생님이',w:{0:z,1:z,2:z},memo:{},log:{p1:{date:'2025-12-31',title:'한 권을 덮으며',text:'한 권을 덮는다. 내년 첫 장은 조금 더 천천히 써야지.',at:n}},students:{},notes:{},replies:{},wall:{},state:{}}}};
-  if(PACK){V=sample;mergePack(PACK);V=null;delete sample.years.y2025;{const z=sample.years.y2024;for(const n in z.students){z.notes[n].about='(예시) 선생님이 이 학생을 기억하며 쓴 글이 이 자리에 보여요.';z.wall[n]={name:n,text:'(예시) 늘 열심히 하는 학생',color:0,at:n}}}seed(D,acc,'y2024',sample.years.y2024);lastY='2024'}
+  if(PACK){V=sample;if(PACK.years[c]?.cal)y.log={};mergePack(PACK);V=null;delete sample.years.y2025;{const z=sample.years.y2024;for(const n in z.students){z.notes[n].about='(예시) 선생님이 이 학생을 기억하며 쓴 글이 이 자리에 보여요.';z.wall[n]={name:n,text:'(예시) 늘 열심히 하는 학생',color:0,at:n}}}seed(D,acc,'y2024',sample.years.y2024);lastY='2024'}
   A.raw=D;ready=true;return A}
 function demoBar(){const d=$('#demo');d.hidden=false;const g=(t,f,k)=>h('button',{class:k||'',onclick:async()=>{await flush();dirty=()=>false;V=null;unlock?.();unlock=null;await api.logout();const now=Date.now();for(const p of Object.values(api.raw.pub))p.w[0]={label:'',open:now-36e5,close:now+3*36e5};pubs=structuredClone(api.raw.pub);await f()}},t);
   const c=PACK?'y2024':'y2026',num=PACK?'20801':'20501',pw=PACK?'2024':'240815';
